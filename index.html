@@ -262,6 +262,7 @@ mark{background:var(--accent-soft);color:inherit;padding:0 1px;border-radius:2px
 </main>
 <div class="toast" id="toast" hidden></div>
 
+<script src="shim.js"></script>
 <script>
 "use strict";
 /* ---------- utilities ---------- */
@@ -660,7 +661,7 @@ function detailHTML(x){
 function commentBox(x){
   const list = comments.filter(c => c.target === x.id).sort((a, b) => a.createdAt < b.createdAt ? -1 : 1);
   const listHTML = list.map(cmtHTML).join("");
-  if (!db) return `<div class="cbox"><h4>Comments</h4>${listHTML}<div class="note-why">${window.claude ? "Commenting needs you to open this page signed in to claude.ai with at least “can interact” access. Ask the workshop organiser to share it with you." : "Commenting isn't switched on for this web version yet."}</div></div>`;
+  if (!db) return `<div class="cbox"><h4>Comments</h4>${listHTML}<div class="note-why">${window.claude && !window.claude.__web ? "Commenting needs you to open this page signed in to claude.ai with at least “can interact” access. Ask the workshop organiser to share it with you." : "Commenting isn't switched on for this web version yet."}</div></div>`;
   return `<div class="cbox"><h4>Comments ${list.length ? `<span class="muted">· ${list.length}</span>` : ""}</h4>${listHTML}
     <label class="eyebrow" for="ckind">Type of comment</label>
     <select class="input" id="ckind">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
@@ -782,7 +783,7 @@ function vComments(){
   const sel = (id, opts, v) => `<select class="input" id="${id}" style="width:auto">${opts.map(([k, l]) => `<option value="${k}" ${k === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
   return `<div><div class="eyebrow">Workshop comments</div><h2 style="font-size:1.5rem">${fmt(comments.length)} comment${comments.length === 1 ? "" : "s"} so far</h2>
     <p class="muted" style="max-width:85ch;margin:6px 0 0">Each comment is stored with the exact issue or plan item it was made on, and with any similar wording the tool found in the plans when it was posted. That record is the starting point for checking whether a comment points to a real gap or a conflict between plans.</p></div>
-    ${!db ? `<div class="note-why">${window.claude ? "Comments can't load here. Open the page signed in to claude.ai with access to it." : "Commenting isn't switched on for this web version yet."}</div>` : ""}
+    ${!db ? `<div class="note-why">${window.claude && !window.claude.__web ? "Comments can't load here. Open the page signed in to claude.ai with access to it." : "Commenting isn't switched on for this web version yet."}</div>` : ""}
     <div class="chips">${counts}</div>
     <div class="toolbar">${sel("fplan", [["", "All plans"], ...ORDER.map(k => [k, P[k].name])], f.plan)}${sel("fkind", [["", "All types"], ...Object.entries(KINDS)], f.kind)}${sel("fstatus", [["", "Any status"], ...Object.entries(STATUS)], f.status)}
       ${downloads ? `<button class="btn ghost" id="csv">Download as CSV</button>` : ""}</div>

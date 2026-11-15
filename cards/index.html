@@ -145,6 +145,7 @@ textarea{min-height:90px;resize:vertical}
 </div></div>
 <div class="toast" id="toast" hidden></div>
 
+<script src="../shim.js"></script>
 <script>
 "use strict";
 const $ = (s, r = document) => r.querySelector(s);
@@ -204,7 +205,7 @@ function welcome(){
 
 /* ---------- card ---------- */
 function liveBar(){
-  if (!db) return `<div class="live">${window.claude ? "Open this page signed in to claude.ai to save answers. You can still read the cards." : "Saving answers isn't switched on for this web version yet. You can read every card."}</div>`;
+  if (!db) return `<div class="live">${window.claude && !window.claude.__web ? "Open this page signed in to claude.ai to save answers. You can still read the cards." : "Saving answers isn't switched on for this web version yet. You can read every card."}</div>`;
   const lv = live && live.card && byId[live.card];
   return `<div class="live"><span class="dot ${lv ? "on" : ""}"></span>${lv ? `Facilitator is on: <b>${esc(SHORT[lv.plan])} · ${esc(lv.title)}</b>` : "No facilitator is leading right now"}
     <label class="switch"><input type="checkbox" id="follow" ${S.follow ? "checked" : ""}> Follow the facilitator</label>
@@ -341,7 +342,7 @@ function results(){
   const sel = (id, opts, v) => `<select id="${id}" style="width:auto">${opts.map(([k, l]) => `<option value="${esc(k)}" ${k === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
   return `<div style="display:flex;flex-direction:column;gap:14px">
     <div><h2 style="font-size:1.5rem">Live results</h2><p class="hint" style="margin:4px 0 0">Cards are ranked by level of concern: the share of “No” answers, with “Partly” counted as half. “Not sure” is left out. Use this to see where the plans may not be responding to what was raised.</p></div>
-    ${!db ? `<div class="note">${window.claude ? "Results need you to be signed in to claude.ai with access to this page." : "Answers aren't collected on this web version yet, so there are no results to show."}</div>` : ""}
+    ${!db ? `<div class="note">${window.claude && !window.claude.__web ? "Results need you to be signed in to claude.ai with access to this page." : "Answers aren't collected on this web version yet, so there are no results to show."}</div>` : ""}
     <div class="stats"><div class="stat"><b>${people.length}</b>participants</div><div class="stat"><b>${answers}</b>card answers</div><div class="stat"><b>${list.filter(x => x.t.concern != null && x.t.concern >= 0.5).length}</b>cards with high concern</div></div>
     <div class="row">${sel("rplan", [["", "All plans"], ...ORDER.map(k => [k, C.plans[k].name])], S.rplan)}${sel("rgroup", [["", "All groups"], ...groups.map(g => [g, g])], S.rgroup)}${sel("rsort", [["concern", "Sort by concern"], ["comments", "Sort by number of comments"], ["order", "Workshop order"]], S.rsort)}
       ${downloads ? `<button class="btn ghost" id="csv">Download all answers (CSV)</button>` : ""}</div>
@@ -373,7 +374,7 @@ function about(){
     <h2 style="font-size:1.4rem">About these cards</h2>
     <p>There is one card for each theme, consultation category or focus area in the five masterplans, plus the vision of each plan and of the Urban Development Framework. ${cards.length} cards in all.</p>
     <p><b>Nothing on a card is written by this tool.</b> Issue and response text is quoted from the validation drafts, including their spelling and numbering. A card only pairs issues with responses where the document itself places them together: Environment issues with the actions Appendix G names, Transport key issues with the strategic directions of the same focus area, and Social and Landscape issues with the objectives in the same theme chapter. ${v.checked ? `All plan text was checked word for word against the source documents (${v.checked.toLocaleString("en-GB")} text segments, ${v.failed} not found).` : ""}</p>
-    <p>Answers are stored with your group, not your name, and everyone with access to this page can see the combined results. Facilitators with edit access can lead the room: participants who leave “Follow the facilitator” on move to the same card.</p>
+    <p>Answers are stored with your group, not your name, and everyone with access to this page can see the combined results. Facilitators with edit access can lead the room: participants who leave “Follow the facilitator” on move to the same card.${window.claude && window.claude.__web ? ' On this web version, facilitators sign in at <a href="../facilitator.html">the facilitator page</a>.' : ""}</p>
     <h3 style="font-size:1rem">Source documents</h3>
     <ul>${ORDER.map(k => `<li>${esc(C.plans[k].name)} · <span class="hint">${esc(C.plans[k].file)}</span></li>`).join("")}</ul>
   </div>`;

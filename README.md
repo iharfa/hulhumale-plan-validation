@@ -25,6 +25,16 @@ python build/build_cards.py build/data_cards.json cards/cards.json
 
 Requires Python 3.9+ and `python-docx`.
 
-## Comments and answers
+## Comments, answers and facilitation
 
-On claude.ai these pages save comments and card answers through the artifact runtime. That runtime is not available on a normal web host, so this deployment is read-only until a backend is added.
+On claude.ai these pages save through the artifact runtime. On Vercel, `shim.js` provides the same interface backed by `api/store.js`, which stores data in **Upstash Redis** and enforces the access rules:
+
+| Data | Who can read | Who can write |
+|---|---|---|
+| Comments (explorer) | everyone | anyone can add; only the author can delete theirs; only a facilitator can set status |
+| Card answers | everyone (shown by stakeholder group, never by name) | each participant, their own answers only |
+| Live card | everyone | facilitator only |
+
+Participants get an anonymous ID kept in their browser. Facilitators sign in at `/facilitator.html` with the passcode in the `FACILITATOR_KEY` environment variable.
+
+**Setup:** in the Vercel project, open **Storage**, create an **Upstash Redis** database (free tier is enough), connect it to this project, then redeploy. The API reads `KV_REST_API_URL` / `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`). Until a database is connected, the site stays read-only and says so.
