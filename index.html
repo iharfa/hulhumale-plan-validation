@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="en">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important}</style>
+<meta charset="utf-8">
+<title>Hulhumalé Plans Validation</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a lagoon-ink workbench — sticky tab bar, then one view at a time; Browse is a three-pane reader (issues | responses | detail+comments). */
+:root{
+  --bg:#f4f7f7; --surface:#ffffff; --sunk:#e8eff0; --line:#d3dfe1; --line-strong:#a9bfc3;
+  --ink:#0f2a36; --ink-2:#3d5761; --ink-3:#6a828a;
+  --accent:#0b6f78; --accent-ink:#ffffff; --accent-soft:#d6ecee;
+  --udf:#2e3f8f; --udmp:#0b6f78; --sdmp:#8a3f7a; --tmp:#b36a00; --emp:#2f7d32; --lmp:#6b7d1f;
+  --c1:#0b6f78; --c2:#c0563a; --c3:#5a4fb0; --c4:#b88a00; --c5:#2f7d32; --c6:#b0417a; --c7:#3b7fb8; --c8:#7a5a3a;
+  --ok:#2f7d32; --warn:#9a6400; --bad:#b3261e; --none:#8c9ba0;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --r:6px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1a20; --surface:#13242b; --sunk:#0a151a; --line:#24404a; --line-strong:#3a5d68;
+  --ink:#e4eef0; --ink-2:#b2c6cb; --ink-3:#7f979e;
+  --accent:#4fc0c8; --accent-ink:#06262a; --accent-soft:#16383d;
+  --udf:#8f9ef0; --udmp:#4fc0c8; --sdmp:#e08fce; --tmp:#f0a64a; --emp:#74c477; --lmp:#b9cc5c;
+  --c1:#4fc0c8; --c2:#f08a6c; --c3:#a59bf2; --c4:#e6c150; --c5:#74c477; --c6:#ef86b8; --c7:#7cb6ea; --c8:#c9a47c;
+  --ok:#74c477; --warn:#e6b450; --bad:#f2827a; --none:#6f8187; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1a20; --surface:#13242b; --sunk:#0a151a; --line:#24404a; --line-strong:#3a5d68;
+  --ink:#e4eef0; --ink-2:#b2c6cb; --ink-3:#7f979e;
+  --accent:#4fc0c8; --accent-ink:#06262a; --accent-soft:#16383d;
+  --udf:#8f9ef0; --udmp:#4fc0c8; --sdmp:#e08fce; --tmp:#f0a64a; --emp:#74c477; --lmp:#b9cc5c;
+  --c1:#4fc0c8; --c2:#f08a6c; --c3:#a59bf2; --c4:#e6c150; --c5:#74c477; --c6:#ef86b8; --c7:#7cb6ea; --c8:#c9a47c;
+  --ok:#74c477; --warn:#e6b450; --bad:#f2827a; --none:#6f8187; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;font-weight:700;letter-spacing:-.01em}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1440px;margin:0 auto}
+.mono{font-family:var(--f-mono);font-size:.82em}
+.eyebrow{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.muted{color:var(--ink-3)}
+.src-label{font-style:italic;color:var(--ink-3)}
+
+/* header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;flex-direction:column;min-width:0}
+.brand h1{font-size:1.15rem}
+.brand span{font-size:.78rem;color:var(--ink-3)}
+nav.tabs{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto}
+nav.tabs a{padding:7px 12px;border-radius:var(--r);color:var(--ink-2);text-decoration:none;font-weight:600;font-size:.9rem}
+nav.tabs a:hover{background:var(--sunk)}
+nav.tabs a[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+.whoami{font-size:.78rem;color:var(--ink-3)}
+
+main{padding-block:20px 60px}
+section.view{display:flex;flex-direction:column;gap:20px}
+
+/* plan chips */
+.pchip{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:99px;color:#fff;background:var(--pc,var(--accent));white-space:nowrap}
+[data-p="UDF"]{--pc:var(--udf)} [data-p="UDMP"]{--pc:var(--udmp)} [data-p="SDMP"]{--pc:var(--sdmp)} [data-p="TMP"]{--pc:var(--tmp)} [data-p="EMP"]{--pc:var(--emp)} [data-p="LMP"]{--pc:var(--lmp)}
+:root[data-theme="dark"] .pchip{color:#0b1418}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pchip{color:#0b1418}}
+
+/* basis badges */
+.basis{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:600;padding:1px 7px;border-radius:4px;border:1px solid currentColor;white-space:nowrap}
+.basis::before{content:"";width:7px;height:7px;border-radius:2px;background:currentColor}
+.b-action{color:var(--ok)} .b-direction{color:var(--accent)} .b-focus{color:var(--warn)} .b-theme{color:var(--c3)} .b-none{color:var(--none)}
+.b-resolved{color:var(--ok)}
+
+
+/* overview */
+.intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+.intro h2{font-size:clamp(1.6rem,3.2vw,2.3rem);line-height:1.12}
+.intro p{max-width:64ch;color:var(--ink-2);margin:.6em 0 0}
+.rule-box{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:14px 16px;font-size:.92rem}
+.rule-box h3{font-size:.95rem;margin-bottom:6px}
+.rule-box ul{margin:0;padding-left:18px;color:var(--ink-2)} .rule-box li{margin:3px 0}
+
+.tier{display:flex;flex-direction:column;gap:10px}
+.tier-label{display:flex;align-items:baseline;gap:10px}
+.tier-label h3{font-size:1rem}
+.connector{display:flex;align-items:center;gap:12px;color:var(--ink-3);font-size:.85rem;padding-left:22px}
+.connector .stem{width:2px;height:34px;background:var(--line-strong)}
+.connector q{font-style:italic;max-width:80ch}
+.plan-card{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--pc);border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.plan-card header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.plan-card h4{font-family:var(--f-display);font-size:1.12rem;margin:0}
+.plan-card .file{font-family:var(--f-mono);font-size:.72rem;color:var(--ink-3);word-break:break-all}
+.vision{font-size:.98rem;line-height:1.45;margin:0;border-left:3px solid var(--pc);padding-left:12px}
+.vision small{display:block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:700;margin-bottom:2px}
+.vision.missing{border-left-style:dashed;color:var(--ink-3);font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.8rem;padding:3px 9px;border-radius:4px;background:var(--sunk);border:1px solid var(--line);color:var(--ink-2)}
+button.chip:hover{border-color:var(--pc,var(--accent));color:var(--ink)}
+.stats{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.82rem;color:var(--ink-2)}
+.stats b{font-family:var(--f-mono);font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.linkbar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--sunk)}
+.linkbar span{display:block;height:100%}
+.sector-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.feedback{border:1px dashed var(--line-strong);border-radius:var(--r);padding:10px 14px;font-size:.88rem;color:var(--ink-2);display:flex;gap:10px;align-items:flex-start}
+.feedback .arrow{font-family:var(--f-mono);color:var(--accent);font-size:1.1rem;line-height:1.2}
+.lll{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lll div{background:var(--sunk);border-radius:4px;padding:8px 10px;font-size:.85rem;color:var(--ink-2)}
+.lll b{display:block;font-family:var(--f-display);color:var(--ink);font-size:.95rem}
+details.more summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:.85rem}
+
+/* flow */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface);flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:6px 12px;font-weight:600;font-size:.85rem;color:var(--ink-2);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--pc,var(--accent));color:#fff}
+:root[data-theme="dark"] .seg button[aria-pressed="true"]{color:#0b1418}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button[aria-pressed="true"]{color:#0b1418}}
+.flow-head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.flow-head p{margin:4px 0 0;max-width:80ch;color:var(--ink-2);font-size:.92rem}
+.flow-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow-x:auto}
+.flow-box svg{display:block}
+.flow-box text{fill:var(--ink);font-family:var(--f-body);font-size:12px}
+.flow-box text.sub{fill:var(--ink-3);font-size:11px}
+.flow-box text.colh{fill:var(--ink-3);font-size:11px;letter-spacing:.08em;font-weight:700}
+.flow-box .lk{cursor:pointer;transition:opacity .15s}
+.flow-box .nd{cursor:pointer}
+.flow-box.has-sel .lk{opacity:.12} .flow-box.has-sel .lk.on{opacity:.75}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.8rem;color:var(--ink-2)}
+.flow-list{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.flow-list h3{font-size:1rem;margin-bottom:8px}
+.flow-list ol{margin:0;padding-left:20px;columns:2 340px;column-gap:28px}
+.flow-list li{break-inside:avoid;margin:0 0 6px;font-size:.9rem}
+.flow-list li button{all:unset;cursor:pointer;color:var(--ink)} .flow-list li button:hover{color:var(--accent);text-decoration:underline}
+
+/* browse */
+.browse{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.25fr) minmax(300px,1.1fr);gap:14px;align-items:start}
+.pane{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-width:0;max-height:calc(100vh - 150px);position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px)}
+.pane > .ph{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.pane > .pb{overflow:auto;padding:6px 0 14px;min-height:0}
+.pane h2{font-size:1rem}
+.input{width:100%;padding:7px 10px;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--bg)}
+.grp{padding:10px 14px 2px;font-size:.74rem;font-weight:700;letter-spacing:.05em;color:var(--ink-3);text-transform:uppercase;position:sticky;top:0;background:var(--surface);z-index:1}
+.row{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;border:0;background:transparent;padding:7px 14px;border-left:3px solid transparent;color:var(--ink)}
+.row:hover{background:var(--sunk)}
+.row[aria-selected="true"]{background:var(--accent-soft);border-left-color:var(--accent)}
+.row .dot{flex:none;width:8px;height:8px;border-radius:2px;margin-top:7px;background:currentColor}
+.row .t{flex:1;min-width:0;font-size:.9rem}
+.row .n{flex:none;font-family:var(--f-mono);font-size:.72rem;color:var(--ink-3);margin-top:2px}
+.modebar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.resp{display:flex;flex-direction:column;gap:10px;padding:10px 14px}
+.rcard{border:1px solid var(--line);border-left:4px solid var(--tc,var(--accent));border-radius:var(--r);padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.crumb{font-size:.76rem;color:var(--ink-3)}
+.rcard .rt{font-weight:600}
+.code{font-family:var(--f-mono);font-size:.76rem;color:var(--ink-3);margin-right:6px}
+.tree{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.tree .tree{padding-left:16px;border-left:1px solid var(--line);margin:2px 0 4px 6px}
+.tree button.node{all:unset;cursor:pointer;display:block;padding:3px 6px;border-radius:4px;font-size:.88rem;line-height:1.4}
+.tree button.node:hover{background:var(--sunk)}
+.tree button.node[aria-selected="true"]{background:var(--accent-soft)}
+.tree .k{font-size:.68rem;font-weight:700;letter-spacing:.05em;color:var(--ink-3);text-transform:uppercase;margin-right:6px}
+.tree .lc{font-family:var(--f-mono);font-size:.7rem;color:var(--accent);margin-left:6px}
+.detail{padding:12px 16px;display:flex;flex-direction:column;gap:12px}
+.detail h3{font-size:1.08rem;line-height:1.3}
+.detail p{margin:0;white-space:pre-line}
+.kv{display:grid;grid-template-columns:minmax(90px,max-content) minmax(0,1fr);gap:4px 12px;font-size:.88rem;margin:0}
+.kv dt{color:var(--ink-3);font-weight:600}
+.kv dd{margin:0;white-space:pre-line}
+.srcbox{font-size:.8rem;color:var(--ink-3);border-top:1px solid var(--line);padding-top:8px}
+.srcbox .mono{color:var(--ink-2)}
+.note-why{font-size:.85rem;color:var(--ink-2);background:var(--sunk);border-radius:var(--r);padding:8px 10px}
+.empty{padding:24px 16px;color:var(--ink-3);font-size:.9rem}
+.mobile-tabs{display:none}
+
+/* comments */
+.cbox{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.cbox h4{font-family:var(--f-display);font-size:.98rem;margin:0}
+textarea.input{min-height:84px;resize:vertical}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:7px 14px;border-radius:var(--r);font-weight:700;font-size:.88rem}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.matches{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;font-size:.84rem;background:var(--bg)}
+.matches h5{margin:0 0 4px;font-size:.8rem;color:var(--ink-2)}
+.matches ul{margin:0;padding-left:16px} .matches li{margin:4px 0}
+.matches button{all:unset;cursor:pointer} .matches button:hover{text-decoration:underline;color:var(--accent)}
+mark{background:var(--accent-soft);color:inherit;padding:0 1px;border-radius:2px}
+.cmt{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;font-size:.88rem;display:flex;flex-direction:column;gap:4px;background:var(--surface)}
+.cmt .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.76rem;color:var(--ink-3)}
+.kind{font-size:.7rem;font-weight:700;padding:1px 6px;border-radius:3px;background:var(--sunk);color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em}
+.kind.gap{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.kind.conflict{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.kind.correction{background:color-mix(in srgb,var(--c3) 16%,transparent);color:var(--c3)}
+.kind.support{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.linkbtn{all:unset;cursor:pointer;color:var(--accent);font-size:.78rem;font-weight:600}
+.linkbtn:hover{text-decoration:underline}
+.ctable{width:100%;border-collapse:collapse;font-size:.88rem;background:var(--surface)}
+.ctable th,.ctable td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+.ctable th{font-size:.74rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);background:var(--sunk);position:sticky;top:0}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+
+/* search */
+.sres{display:flex;flex-direction:column;gap:14px}
+.sgroup{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.sgroup header{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.sitem{all:unset;display:block;cursor:pointer;padding:6px 8px;border-radius:4px;font-size:.9rem}
+.sitem:hover{background:var(--sunk)}
+.sitem .crumb{display:block}
+
+/* sources */
+.inote{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.inote q{display:block;font-size:.82rem;color:var(--ink-3);margin-top:3px}
+.verif{display:flex;gap:18px;flex-wrap:wrap;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.verif .big{font-family:var(--f-display);font-size:2rem;line-height:1}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+
+.loading{padding:60px 0;text-align:center;color:var(--ink-3)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:var(--r);font-size:.88rem;z-index:20}
+
+@media (max-width:1100px){
+  .browse{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+  .browse .pane.detailpane{grid-column:1 / -1;position:static;max-height:none}
+}
+@media (max-width:760px){
+  .intro{grid-template-columns:minmax(0,1fr)}
+  .lll{grid-template-columns:minmax(0,1fr)}
+  .browse{grid-template-columns:minmax(0,1fr)}
+  .pane{position:static;max-height:none}
+  .pane > .pb{max-height:65vh}
+  .browse[data-m="issues"] .pane:not(.issuepane),.browse[data-m="resp"] .pane:not(.resppane),.browse[data-m="detail"] .pane:not(.detailpane){display:none}
+  .mobile-tabs{display:flex}
+  nav.tabs{margin-left:0;width:100%}
+  nav.tabs a{padding:6px 9px;font-size:.84rem}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<header class="top">
+  <div class="wrap top-row">
+    <div class="brand">
+      <h1>Hulhumalé Plans Validation</h1>
+      <span>UDF · Urban Development Masterplan · four sectoral masterplans — validation drafts</span>
+    </div>
+    <nav class="tabs" aria-label="Views">
+      <a href="#overview">Vision &amp; hierarchy</a>
+      <a href="#flow">Issues → responses</a>
+      <a href="#browse">Browse</a>
+      <a href="#search">Search</a>
+      <a href="#comments">Comments</a>
+      <a href="#sources">Source check</a>
+      <a href="cards/">Validation cards</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <div class="loading" id="loading">Loading the six plan documents…</div>
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+"use strict";
+/* ---------- utilities ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => n.toLocaleString("en-GB");
+const ORDER = ["UDF", "UDMP", "SDMP", "TMP", "EMP", "LMP"];
+const SHORT = {UDF:"UDF", UDMP:"UDMP", SDMP:"Social", TMP:"Transport", EMP:"Environment", LMP:"Landscape"};
+const BASIS = {
+  action: ["Named action", "The plan's issue table names the actions that address this issue."],
+  direction: ["Same strategic direction", "Chapter 5 lists this issue under a strategic direction; Chapter 6 gives the actions for that same strategic direction."],
+  focus: ["Same focus area", "Chapter 5 and Chapter 6 name the strategic directions differently here, so the issue is linked to every Chapter 6 action in the same focus area."],
+  theme: ["Same theme", "The issue is listed in this theme's chapter. The plan does not say which objective or action addresses it."],
+  none: ["Not linked in source", "The document does not link this issue to any theme, objective or action."],
+};
+const KINDS = {gap:"Gap – not addressed", conflict:"Conflict between plans", correction:"Correction to wording", support:"Support / agree", other:"Other"};
+let D, P = {}, N = new Map(), REV = new Map(), comments = [], db = null, user = null, downloads = null, myId = null, canEdit = false, names = {};
+const S = {view: "overview", plan: "EMP", issue: null, node: null, bmode: "issues", flowPlan: "EMP", flowSel: null, q: "", m: "issues", cFilter: {plan:"", kind:"", status:""}};
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, 2600); }
+const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch {} } };
+
+/* ---------- index ---------- */
+function buildIndex(){
+  for (const p of D.plans){
+    P[p.key] = p;
+    const walk = (n, parent, theme, ti) => {
+      n._p = p.key; n._parent = parent; n._theme = theme || n; n._ci = ti;
+      N.set(n.id, n);
+      n.children.forEach(c => walk(c, n, theme || n, ti));
+    };
+    p.themes.forEach((t, i) => walk(t, null, null, i));
+    for (const i of p.issues){
+      i._p = p.key; i.kind = "issue"; N.set(i.id, i);
+      for (const l of i.links){ if (!REV.has(l)) REV.set(l, []); REV.get(l).push(i.id); }
+    }
+  }
+}
+const tcolor = n => `var(--c${(n._ci % 8) + 1})`;
+function countKind(n, k){ return (n.kind === k ? 1 : 0) + n.children.reduce((a, c) => a + countKind(c, k), 0); }
+function planCounts(p){
+  const c = {objective:0, strategy:0, action:0, subaction:0};
+  p.themes.forEach(t => Object.keys(c).forEach(k => c[k] += countKind(t, k)));
+  const b = {action:0, direction:0, focus:0, theme:0, none:0};
+  p.issues.forEach(i => b[i.basis]++);
+  return {...c, basis: b};
+}
+function label(p, kind){ return (P[p].labels || {})[kind] || kind; }
+function nodeText(n){ return n.title || n.text || ""; }
+function crumbs(n){
+  const out = []; let x = n._parent;
+  while (x){ out.unshift(x); x = x._parent; }
+  return out;
+}
+function crumbHTML(n){
+  return crumbs(n).map(x => `${esc(x.code ? x.code + " " : "")}${esc(trunc(nodeText(x), 60))}`).join(" › ");
+}
+const trunc = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
+function issueLabel(i){ return i.title || (i.missing ? "" : i.text); }
+function issueTitleHTML(i){
+  if (i.missing) return `<span class="src-label">No issue text in the source table (category: ${esc(i.group)})</span>`;
+  return esc(i.title);
+}
+function basisBadge(b, resolved){
+  if (resolved) return `<span class="basis b-resolved" title="${esc(resolved)}">Resolved (per source)</span>`;
+  return `<span class="basis b-${b}" title="${esc(BASIS[b][1])}">${BASIS[b][0]}</span>`;
+}
+
+/* ---------- routing ---------- */
+const VIEWS = ["overview", "flow", "browse", "search", "comments", "sources"];
+function route(){
+  const h = location.hash.slice(1);
+  S.view = VIEWS.includes(h) ? h : "overview";
+  document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + S.view ? "page" : "false"));
+  render();
+}
+function go(view){ if (location.hash === "#" + view) route(); else location.hash = view; window.scrollTo(0, 0); }
+
+function render(){
+  const app = $("#app");
+  if (!D) return;
+  const r = {overview: vOverview, flow: vFlow, browse: vBrowse, search: vSearch, comments: vComments, sources: vSources}[S.view];
+  app.innerHTML = `<section class="view">${r()}</section>`;
+  after[S.view]?.();
+}
+const after = {};
+
+/* ---------- overview ---------- */
+function planStats(p){
+  const c = planCounts(p), n = p.issues.length, b = c.basis;
+  const seg = (k, v) => v ? `<span style="width:${(v / n * 100).toFixed(2)}%;background:var(--${k === "none" ? "none" : k === "action" ? "ok" : k === "direction" ? "accent" : k === "focus" ? "warn" : "c3"})" title="${BASIS[k][0]}: ${v}"></span>` : "";
+  const parts = [];
+  parts.push(`<span><b>${fmt(n)}</b> issues</span>`);
+  parts.push(`<span><b>${p.themes.length}</b> ${esc(label(p.key, "theme").toLowerCase())}s</span>`);
+  if (c.objective) parts.push(`<span><b>${fmt(c.objective)}</b> ${esc(label(p.key, "objective").toLowerCase())}s</span>`);
+  if (c.strategy) parts.push(`<span><b>${fmt(c.strategy)}</b> strategies</span>`);
+  parts.push(`<span><b>${fmt(c.action)}</b> ${esc(label(p.key, "action").toLowerCase())}s</span>`);
+  if (c.subaction) parts.push(`<span><b>${fmt(c.subaction)}</b> sub-actions</span>`);
+  return `<div class="stats">${parts.join("")}</div>
+    <div class="linkbar" aria-label="How issues link to responses">${["action","direction","focus","theme","none"].map(k => seg(k, b[k])).join("")}</div>
+    <div class="legend">${["action","direction","focus","theme","none"].filter(k => b[k]).map(k => `<span class="basis b-${k}">${BASIS[k][0]} · ${fmt(b[k])}</span>`).join("")}</div>`;
+}
+function visionHTML(p, max = 3){
+  if (!p.vision.length) return `<p class="vision missing"><small>Vision</small>${esc(p.visionMissing || "No vision statement in this draft.")}</p>`;
+  return p.vision.slice(0, max).map(v => `<p class="vision"><small>${esc(v.label)}</small>${esc(v.text)}</p>`).join("") +
+    (p.vision.length > max ? `<details class="more"><summary>${p.vision.length - max} more statements</summary>${p.vision.slice(max).map(v => `<p class="vision" style="margin-top:8px"><small>${esc(v.label)}</small>${esc(v.text)}</p>`).join("")}</details>` : "");
+}
+function themeChips(p){
+  return `<div class="chips">${p.themes.map(t => `<button class="chip" data-open-node="${esc(t.id)}" style="--pc:${tcolor(t)}"><span class="code">${esc(t.code)}</span>${esc(t.title)}</button>`).join("")}</div>`;
+}
+function planCard(p, opts = {}){
+  return `<article class="plan-card" data-p="${p.key}" style="--pc:var(--${p.key.toLowerCase()})">
+    <header><span class="pchip" data-p="${p.key}">${SHORT[p.key]}</span><h4>${esc(p.name)}</h4></header>
+    <div class="file">${esc(p.file)}</div>
+    ${visionHTML(p, opts.max || 1)}
+    ${themeChips(p)}
+    ${planStats(p)}
+    <div class="toolbar"><button class="btn ghost" data-browse-plan="${p.key}">Browse issues</button><button class="btn ghost" data-flow-plan="${p.key}">See flow</button></div>
+  </article>`;
+}
+function vOverview(){
+  const udf = P.UDF, udmp = P.UDMP;
+  const totalIssues = D.plans.reduce((a, p) => a + p.issues.length, 0);
+  const lll = udmp.vision.filter(v => ["Live","Work","Play"].includes(v.label));
+  return `
+  <div class="intro">
+    <div>
+      <div class="eyebrow">Validation workshop · Housing Development Corporation</div>
+      <h2>${fmt(totalIssues)} issues identified in six plans, and what each plan proposes in response</h2>
+      <p>Browse the strategic vision, follow each issue from the consultations and assessments to the objectives and actions that respond to it, and leave comments. Every piece of plan text in this tool is quoted word for word from the six validation drafts.</p>
+    </div>
+    <div class="rule-box">
+      <h3>How to read the links</h3>
+      <ul>
+        <li><span class="basis b-action">Named action</span> the plan's own issue table names the action.</li>
+        <li><span class="basis b-direction">Same strategic direction</span> the issue and the actions sit under the same named heading.</li>
+        <li><span class="basis b-focus">Same focus area</span> headings differ between chapters, so the link is through the focus area.</li>
+        <li><span class="basis b-theme">Same theme</span> listed in the theme chapter, with no action named.</li>
+        <li><span class="basis b-none">Not linked in source</span> the document does not connect the issue to a response. These are worth discussing.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tier">
+    <div class="tier-label"><span class="eyebrow">Tier 1 · Strategic direction</span></div>
+    ${planCard(udf, {max: 2})}
+    <details class="more"><summary>UDF guiding principles (${udf.principles.length})</summary>
+      <dl class="kv" style="margin-top:8px">${udf.principles.map(x => `<dt>${esc(x.name)}</dt><dd>${esc(x.text)}</dd>`).join("")}</dl>
+    </details>
+  </div>
+  <div class="connector"><span class="stem"></span><q>${esc(udf.hierarchy[1] || "")}</q></div>
+
+  <div class="tier">
+    <div class="tier-label"><span class="eyebrow">Tier 2 · Spatial framework</span></div>
+    <article class="plan-card" data-p="UDMP" style="--pc:var(--udmp)">
+      <header><span class="pchip" data-p="UDMP">UDMP</span><h4>${esc(udmp.name)}</h4></header>
+      <div class="file">${esc(udmp.file)}</div>
+      ${visionHTML({vision: udmp.vision.slice(0, 1)})}
+      <div class="lll">${lll.map(v => `<div><b>${v.label}</b>${esc(v.text)}</div>`).join("")}</div>
+      ${themeChips(udmp)}
+      ${planStats(udmp)}
+      <div class="toolbar"><button class="btn ghost" data-browse-plan="UDMP">Browse issues</button><button class="btn ghost" data-flow-plan="UDMP">See flow</button></div>
+    </article>
+  </div>
+  <div class="connector"><span class="stem"></span><q>${esc(udmp.hierarchy[3] || "")}</q></div>
+
+  <div class="tier">
+    <div class="tier-label"><span class="eyebrow">Tier 3 · Sectoral masterplans</span></div>
+    <div class="sector-grid">${["SDMP","TMP","EMP","LMP"].map(k => planCard(P[k])).join("")}</div>
+  </div>
+  <div class="feedback"><span class="arrow">↺</span><div><b>Feeding back to the UDF.</b> <q>${esc((udf.feedback || [])[0] || "")}</q> <span class="muted">— UDF, Monitoring and Review</span></div></div>
+  `;
+}
+after.overview = () => {};
+function lllFix(){}
+
+/* ---------- flow (sankey) ---------- */
+function flowGroups(p){
+  const groups = new Map();
+  const gkey = i => {
+    if (p.key === "TMP"){ const parts = i.loc.split(" > "); return parts[1] + " · " + parts[2]; }
+    if (p.key === "UDF" || p.key === "UDMP") return i.title;
+    return i.group;
+  };
+  for (const i of p.issues){
+    const k = gkey(i);
+    if (!groups.has(k)) groups.set(k, {key: k, issues: [], targets: new Map()});
+    const g = groups.get(k); g.issues.push(i);
+    const th = new Set(i.links.map(l => N.get(l)?._theme?.id).filter(Boolean));
+    if (!th.size) th.add(i.resolved ? "__resolved" : "__none");
+    th.forEach(t => { if (!g.targets.has(t)) g.targets.set(t, []); g.targets.get(t).push(i.id); });
+  }
+  return [...groups.values()];
+}
+function vFlow(){
+  const p = P[S.flowPlan];
+  const btn = ORDER.map(k => `<button data-p="${k}" style="--pc:var(--${k.toLowerCase()})" aria-pressed="${k === S.flowPlan}" data-flowpick="${k}">${SHORT[k]}</button>`).join("");
+  const msg = p.linkMode === "none"
+    ? `<b>This document does not map its issues to its themes.</b> ${esc(p.linkNote)}`
+    : esc(p.linkNote);
+  return `
+  <div class="flow-head">
+    <div><div class="eyebrow">Issues → responses</div><h2 style="font-size:1.5rem">${esc(p.name)}</h2><p>${msg}</p>${p.linkQuote ? `<p class="muted" style="font-size:.85rem">Source: <q>${esc(p.linkQuote)}</q></p>` : ""}</div>
+    <div class="seg" role="group" aria-label="Choose a plan">${btn}</div>
+  </div>
+  <div class="flow-box" id="flowbox"></div>
+  <div class="legend">Band width = number of issues. Click a band or a box on the left to list its issues. Colours on the right are the plan's ${esc(label(p.key, "theme").toLowerCase())}s.</div>
+  <div id="flowlist"></div>`;
+}
+after.flow = () => drawFlow();
+function drawFlow(){
+  const p = P[S.flowPlan], box = $("#flowbox");
+  const groups = flowGroups(p);
+  const right = p.themes.map(t => ({id: t.id, label: `${t.code} ${t.title}`, color: tcolor(t), w: 0, sub: themeSub(p, t)}));
+  if (groups.some(g => g.targets.has("__none"))) right.push({id: "__none", label: "Not linked in source", color: "var(--none)", w: 0, sub: "no theme, objective or action named"});
+  if (groups.some(g => g.targets.has("__resolved"))) right.push({id: "__resolved", label: "Resolved (stated in source)", color: "var(--ok)", w: 0, sub: ""});
+  const R = new Map(right.map(r => [r.id, r]));
+  groups.forEach(g => g.targets.forEach((ids, t) => R.get(t).w += ids.length));
+  groups.forEach(g => g.w = [...g.targets.values()].reduce((a, x) => a + x.length, 0));
+  const W = Math.max(860, box.clientWidth - 2), gap = 6, padT = 34;
+  const nL = groups.length, nR = right.length;
+  const H = Math.max(420, Math.max(nL, nR) * 26 + 60);
+  const tot = Math.max(groups.reduce((a, g) => a + g.w, 0), right.reduce((a, r) => a + Math.max(r.w, 0), 0));
+  const minH = 4;
+  const k = Math.max(0.2, (H - padT - 20 - Math.max(nL, nR) * gap - Math.max(nL, nR) * minH) / tot);
+  const xL = Math.round(W * 0.36), xR = Math.round(W * 0.62), nw = 12;
+  let y = padT; groups.forEach(g => { g.h = Math.max(minH, g.w * k); g.y = y; y += g.h + gap; });
+  const hL = y;
+  y = padT; right.forEach(r => { r.h = r.w ? Math.max(minH, r.w * k) : 10; r.y = y; y += r.h + gap + (r.w ? 0 : 6); });
+  const totalH = Math.max(hL, y) + 16;
+  const outOff = new Map(groups.map(g => [g, g.y])), inOff = new Map(right.map(r => [r.id, r.y]));
+  let links = "";
+  groups.forEach((g, gi) => {
+    right.forEach(r => {
+      const ids = g.targets.get(r.id); if (!ids) return;
+      const th = ids.length * k, y0 = outOff.get(g), y1 = inOff.get(r.id);
+      outOff.set(g, y0 + th); inOff.set(r.id, y1 + th);
+      const x0 = xL + nw, x1 = xR, cx = (x0 + x1) / 2, t = Math.max(th, 1.2);
+      const d = `M${x0},${y0} C${cx},${y0} ${cx},${y1} ${x1},${y1} L${x1},${y1 + t} C${cx},${y1 + t} ${cx},${y0 + t} ${x0},${y0 + t} Z`;
+      links += `<path class="lk" d="${d}" fill="${r.color}" opacity=".42" data-g="${gi}" data-t="${esc(r.id)}"><title>${esc(g.key)} → ${esc(r.label)}: ${ids.length} issue${ids.length > 1 ? "s" : ""}</title></path>`;
+    });
+  });
+  const lw = xL - 12, rw = W - xR - nw - 14;
+  const fit = (s, px) => { const max = Math.floor(px / 6.3); return s.length > max ? s.slice(0, max - 1) + "…" : s; };
+  let nodes = "";
+  groups.forEach((g, gi) => {
+    nodes += `<g class="nd" data-g="${gi}"><rect x="${xL}" y="${g.y}" width="${nw}" height="${g.h}" rx="2" fill="var(--ink-2)"></rect>
+      <text x="${xL - 8}" y="${g.y + g.h / 2 + 4}" text-anchor="end">${esc(fit(g.key, lw))} <tspan class="sub">${g.issues.length}</tspan></text><title>${esc(g.key)} — ${g.issues.length} issues</title></g>`;
+  });
+  right.forEach(r => {
+    nodes += `<g class="nd" data-t="${esc(r.id)}"><rect x="${xR}" y="${r.y}" width="${nw}" height="${r.h}" rx="2" fill="${r.color}" ${r.w ? "" : `fill-opacity=".25" stroke="${r.color}"`}></rect>
+      <text x="${xR + nw + 8}" y="${r.y + Math.min(r.h / 2, 14) + 4}">${esc(fit(r.label, r.w ? rw : rw - 120))}${r.w ? "" : ` <tspan class="sub">· no issues linked</tspan>`}</text>
+      ${r.h > 22 ? `<text class="sub" x="${xR + nw + 8}" y="${r.y + Math.min(r.h / 2, 14) + 18}">${fmt(r.w)} issue links · ${esc(fit(r.sub, rw - 90))}</text>` : ""}
+      <title>${esc(r.label)}</title></g>`;
+  });
+  const colL = p.key === "TMP" ? "ISSUES BY FOCUS AREA (CHAPTER 5)" : p.key === "EMP" ? "CONSULTATION CATEGORIES (APPENDIX G)" : (p.key === "UDF" || p.key === "UDMP") ? "ISSUES AS LISTED" : "ISSUE GROUPS";
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${totalH}" width="${W}" height="${totalH}" role="img" aria-label="Flow from issues to ${esc(p.name)} themes">
+    <text class="colh" x="${xL + nw}" y="18" text-anchor="end">${colL}</text>
+    <text class="colh" x="${xR}" y="18">${esc(label(p.key, "theme").toUpperCase())}S</text>
+    ${links}${nodes}</svg>`;
+  box.classList.remove("has-sel");
+  box.onclick = e => {
+    const el = e.target.closest("[data-g],[data-t]"); if (!el) return;
+    const gi = el.dataset.g, t = el.dataset.t;
+    box.classList.add("has-sel");
+    box.querySelectorAll(".lk").forEach(l => l.classList.toggle("on", (gi == null || l.dataset.g === gi) && (t == null || l.dataset.t === t)));
+    let ids = [], title = "";
+    if (gi != null && t != null){ ids = groups[gi].targets.get(t) || []; title = `${groups[gi].key} → ${R.get(t).label}`; }
+    else if (gi != null){ ids = groups[gi].issues.map(i => i.id); title = groups[gi].key; }
+    else { groups.forEach(g => (g.targets.get(t) || []).forEach(x => ids.push(x))); title = R.get(t).label; }
+    ids = [...new Set(ids)];
+    $("#flowlist").innerHTML = `<div class="flow-list"><h3>${esc(title)} <span class="muted">· ${ids.length} issue${ids.length === 1 ? "" : "s"}</span></h3>
+      <ol>${ids.map(id => { const i = N.get(id); return `<li><button data-open-issue="${esc(id)}">${issueTitleHTML(i)}</button> ${basisBadge(i.basis, i.resolved)}</li>`; }).join("")}</ol></div>`;
+  };
+}
+function themeSub(p, t){
+  const o = countKind(t, "objective"), a = countKind(t, "action");
+  return [o ? `${o} ${label(p.key, "objective").toLowerCase()}s` : "", `${a} ${label(p.key, "action").toLowerCase()}s`].filter(Boolean).join(", ");
+}
+
+/* ---------- browse ---------- */
+function vBrowse(){
+  const p = P[S.plan];
+  const picks = ORDER.map(k => `<button data-p="${k}" style="--pc:var(--${k.toLowerCase()})" aria-pressed="${k === S.plan}" data-planpick="${k}">${SHORT[k]}</button>`).join("");
+  return `
+  <div class="toolbar"><div class="seg" role="group" aria-label="Choose a plan">${picks}</div>
+    <div class="seg" role="group" aria-label="Browse by"><button aria-pressed="${S.bmode === "issues"}" data-bmode="issues">Start from issues</button><button aria-pressed="${S.bmode === "structure"}" data-bmode="structure">Start from the plan structure</button></div>
+  </div>
+  <div class="seg mobile-tabs" role="group" aria-label="Pane"><button data-m="issues" aria-pressed="${S.m === "issues"}">${S.bmode === "issues" ? "Issues" : "Structure"}</button><button data-m="resp" aria-pressed="${S.m === "resp"}">${S.bmode === "issues" ? "Responses" : "Linked issues"}</button><button data-m="detail" aria-pressed="${S.m === "detail"}">Detail &amp; comments</button></div>
+  <div class="browse" data-m="${S.m}">
+    <div class="pane issuepane">
+      <div class="ph"><h2>${S.bmode === "issues" ? `Issues <span class="muted">· ${fmt(p.issues.length)}</span>` : `${esc(p.name)}`}</h2>
+        ${S.bmode === "issues" ? `<input class="input" id="ifilter" type="search" placeholder="Filter these issues" value="${esc(S.ifilter || "")}">` : ""}
+        <div class="note-why">${esc(p.linkNote)}</div>
+      </div>
+      <div class="pb" id="leftlist"></div>
+    </div>
+    <div class="pane resppane"><div class="ph"><h2 id="midtitle"></h2></div><div class="pb" id="midlist"></div></div>
+    <div class="pane detailpane"><div class="ph"><h2>Detail &amp; comments</h2></div><div class="pb" id="detail"></div></div>
+  </div>`;
+}
+after.browse = () => { drawLeft(); drawMid(); drawDetail(); };
+function drawLeft(){
+  const p = P[S.plan], el = $("#leftlist");
+  if (S.bmode === "structure"){ el.innerHTML = `<ul class="tree" style="padding:6px 10px">${p.themes.map(t => treeHTML(t, 0)).join("")}</ul>`; return; }
+  const f = (S.ifilter || "").toLowerCase().trim();
+  let html = "", last = null, shown = 0;
+  for (const i of p.issues){
+    const hay = (i.title + " " + i.text + " " + i.group).toLowerCase();
+    if (f && !f.split(/\s+/).every(w => hay.includes(w))) continue;
+    if (i.group !== last){ html += `<div class="grp">${esc(i.group)}</div>`; last = i.group; }
+    const nc = comments.filter(c => c.target === i.id).length;
+    html += `<button class="row b-${i.resolved ? "resolved" : i.basis}" data-issue="${esc(i.id)}" aria-selected="${S.issue === i.id}"><span class="dot"></span><span class="t">${issueTitleHTML(i)}</span>${nc ? `<span class="n">💬${nc}</span>` : ""}</button>`;
+    shown++;
+  }
+  el.innerHTML = html || `<div class="empty">No issues match “${esc(f)}”.</div>`;
+}
+function treeHTML(n, depth){
+  const lab = label(n._p, n.kind);
+  const linked = (REV.get(n.id) || []).length;
+  const kids = n.children.length && (n.kind !== "action" || S.node === n.id || depth < 0) ? `<ul class="tree">${n.children.map(c => treeHTML(c, depth + 1)).join("")}</ul>` : "";
+  return `<li><button class="node" data-node="${esc(n.id)}" aria-selected="${S.node === n.id}" style="${n.kind === "theme" ? `border-left:3px solid ${tcolor(n)};padding-left:8px;font-weight:600` : ""}"><span class="k">${esc(lab)}</span>${n.code ? `<span class="code">${esc(n.code)}</span>` : ""}${esc(trunc(nodeText(n), 160))}${linked ? `<span class="lc" title="Issues linked directly">← ${linked}</span>` : ""}${n.kind === "action" && n.children.length ? `<span class="lc">+${n.children.length}</span>` : ""}</button>${kids}</li>`;
+}
+function drawMid(){
+  const el = $("#midlist"), t = $("#midtitle");
+  if (S.bmode === "structure"){
+    t.textContent = "Issues linked to the selection";
+    if (!S.node){ el.innerHTML = `<div class="empty">Pick a theme, objective or action on the left to see which issues the plan links to it.</div>`; return; }
+    const n = N.get(S.node);
+    const chain = [n, ...crumbs(n).reverse()];
+    let html = "";
+    for (const x of chain){
+      const ids = REV.get(x.id) || [];
+      if (!ids.length) continue;
+      html += `<div class="grp">${x === n ? "Linked to this item" : "Linked to its " + esc(label(x._p, x.kind).toLowerCase())} · ${esc(trunc(nodeText(x), 50))}</div>`;
+      html += ids.map(id => { const i = N.get(id); return `<button class="row b-${i.basis}" data-issue="${esc(id)}" data-keepmode="1"><span class="dot"></span><span class="t">${issueTitleHTML(i)}</span></button>`; }).join("");
+    }
+    if (P[n._p].linkMode === "theme" || P[n._p].linkMode === "none" || !html){
+      if (!html) html = `<div class="empty">${P[n._p].linkMode === "none" ? "This document does not link its issues to themes, objectives or actions." : "No issues are linked to this item or the items above it."}</div>`;
+    }
+    el.innerHTML = html; return;
+  }
+  t.textContent = "What the plan proposes";
+  if (!S.issue){ el.innerHTML = `<div class="empty">Pick an issue on the left. Its linked objectives and actions appear here, with the basis for the link.</div>`; return; }
+  const i = N.get(S.issue), p = P[i._p];
+  let html = `<div class="resp"><div>${basisBadge(i.basis, i.resolved)}</div><div class="note-why">${esc(i.resolved ? "The source table records this as resolved: " + i.resolved : BASIS[i.basis][1])}</div>`;
+  if (i.basis === "none" && !i.resolved){
+    html += `<p class="muted" style="margin:0">The ${esc(p.name)} lists this issue but does not say which ${esc(label(p.key, "theme").toLowerCase())} responds to it. Its ${esc(label(p.key, "theme").toLowerCase())}s are:</p>`;
+    html += `<ul class="tree">${p.themes.map(t => `<li><button class="node" data-node="${esc(t.id)}" style="border-left:3px solid ${tcolor(t)};padding-left:8px"><span class="code">${esc(t.code)}</span>${esc(t.title)}</button></li>`).join("")}</ul>`;
+  }
+  for (const l of i.links){
+    const n = N.get(l); if (!n) continue;
+    html += `<div class="rcard" style="--tc:${tcolor(n)}"><div class="crumb">${crumbHTML(n) || esc(label(n._p, n.kind))}</div>
+      <ul class="tree"><li><button class="node rt" data-node="${esc(n.id)}"><span class="k">${esc(label(n._p, n.kind))}</span><span class="code">${esc(n.code)}</span>${esc(nodeText(n))}</button></li></ul>
+      ${n.kind === "action" || !n.children.length ? "" : `<ul class="tree">${n.children.map(c => treeHTML(c, n.kind === "theme" ? 1 : 0)).join("")}</ul>`}</div>`;
+  }
+  html += `</div>`;
+  el.innerHTML = html;
+}
+function fieldsHTML(f){
+  const ks = Object.keys(f || {}); if (!ks.length) return "";
+  return `<dl class="kv">${ks.map(k => `<dt>${esc(k)}</dt><dd>${Array.isArray(f[k]) ? f[k].map(esc).join("<br>") : esc(f[k])}</dd>`).join("")}</dl>`;
+}
+function drawDetail(){
+  const el = $("#detail");
+  const id = S.bmode === "structure" ? (S.issueDetail || S.node) : (S.node || S.issue);
+  if (!id){ el.innerHTML = `<div class="empty">Details of the selected issue or action appear here, with its source location and comments.</div>`; return; }
+  el.innerHTML = detailHTML(N.get(id));
+  wireComment(el, id);
+}
+function detailHTML(x){
+  const p = P[x._p];
+  if (x.kind === "issue"){
+    return `<div class="detail">
+      <div class="toolbar"><span class="pchip" data-p="${p.key}">${SHORT[p.key]}</span><span class="eyebrow">Issue</span>${basisBadge(x.basis, x.resolved)}</div>
+      <h3>${issueTitleHTML(x)}</h3>
+      ${x.text ? `<p>${esc(x.text)}</p>` : ""}
+      <dl class="kv"><dt>Group</dt><dd>${esc(x.group)}</dd>${x.addressedBy ? `<dt>Addressed by (as written)</dt><dd>${esc(x.addressedBy)}</dd>` : ""}${x.sd && x.basis === "focus" ? `<dt>Chapter 5 heading</dt><dd>${esc(x.sd)}</dd>` : ""}</dl>
+      ${x.sdText ? `<details class="more"><summary>Chapter 5 text for “${esc(trunc(x.sd, 60))}”</summary><p style="margin-top:6px">${esc(x.sdText)}</p></details>` : ""}
+      <div class="srcbox">Source: <span class="mono">${esc(p.file)}</span><br>${esc(x.loc)}</div>
+      ${commentBox(x)}</div>`;
+  }
+  const lab = label(x._p, x.kind), linked = REV.get(x.id) || [];
+  return `<div class="detail">
+    <div class="toolbar"><span class="pchip" data-p="${p.key}">${SHORT[p.key]}</span><span class="eyebrow">${esc(lab)}</span>${x.code ? `<span class="code">${esc(x.code)}</span>` : ""}</div>
+    ${crumbs(x).length ? `<div class="crumb">${crumbHTML(x)}</div>` : ""}
+    ${x.title ? `<h3>${esc(x.title)}</h3>` : ""}
+    ${x.text ? `<p>${esc(x.text)}</p>` : ""}
+    ${fieldsHTML(x.fields)}
+    ${x.kind === "action" && x.children.length ? `<div><div class="eyebrow" style="margin-bottom:4px">${esc(label(x._p, "subaction"))}s · ${x.children.length}</div><ul class="tree">${x.children.map(c => `<li><button class="node" data-node="${esc(c.id)}"><span class="code">${esc(c.code)}</span>${esc(c.text)}</button></li>`).join("")}</ul></div>` : ""}
+    ${linked.length ? `<div class="muted" style="font-size:.85rem">${linked.length} issue${linked.length > 1 ? "s" : ""} linked directly · <button class="linkbtn" data-show-linked="${esc(x.id)}">show</button></div>` : ""}
+    <div class="srcbox">Source: <span class="mono">${esc(p.file)}</span><br>${esc(x.loc)}</div>
+    ${commentBox(x)}</div>`;
+}
+
+/* ---------- comments ---------- */
+function commentBox(x){
+  const list = comments.filter(c => c.target === x.id).sort((a, b) => a.createdAt < b.createdAt ? -1 : 1);
+  const listHTML = list.map(cmtHTML).join("");
+  if (!db) return `<div class="cbox"><h4>Comments</h4>${listHTML}<div class="note-why">${window.claude ? "Commenting needs you to open this page signed in to claude.ai with at least “can interact” access. Ask the workshop organiser to share it with you." : "Commenting isn't switched on for this web version yet."}</div></div>`;
+  return `<div class="cbox"><h4>Comments ${list.length ? `<span class="muted">· ${list.length}</span>` : ""}</h4>${listHTML}
+    <label class="eyebrow" for="ckind">Type of comment</label>
+    <select class="input" id="ckind">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
+    <label class="eyebrow" for="ctext">Your comment</label>
+    <textarea class="input" id="ctext" placeholder="What is missing, conflicting or needs changing? Name the plan or place if you can."></textarea>
+    <div id="cmatches"></div>
+    <div class="toolbar"><button class="btn" id="csend" disabled>Post comment</button><span class="muted" style="font-size:.8rem">Posted comments are visible to everyone with access to this page.</span></div></div>`;
+}
+function cmtHTML(c){
+  const nm = names[c.author] || (c.author === myId ? "You" : "Participant");
+  const mine = c.author === myId;
+  return `<div class="cmt"><div class="meta"><span class="kind ${esc(c.kind)}">${esc(KINDS[c.kind] || c.kind)}</span><b>${esc(nm)}</b><span>${esc(new Date(c.createdAt).toLocaleString("en-GB", {dateStyle:"medium", timeStyle:"short"}))}</span>${c.status && c.status !== "open" ? `<span class="kind">${esc(STATUS[c.status] || c.status)}</span>` : ""}${mine ? `<button class="linkbtn" data-del="${esc(c.id)}">Delete</button>` : ""}</div><div style="white-space:pre-line">${esc(c.text)}</div>
+  ${c.matches?.length ? `<div class="muted" style="font-size:.78rem">Similar wording found when posted: ${c.matches.slice(0, 3).map(m => { const t = N.get(m.id); return t ? `<button class="linkbtn" data-open-any="${esc(m.id)}">${SHORT[t._p]}: ${esc(trunc(t.kind === "issue" ? issueLabel(t) : nodeText(t), 50))}</button>` : ""; }).join(" · ")}</div>` : ""}</div>`;
+}
+const STATUS = {open:"Open", covered:"Already covered", gap:"Confirmed gap", conflict:"Confirmed conflict", na:"Not applicable"};
+function wireComment(root, targetId){
+  const ta = $("#ctext", root), send = $("#csend", root); if (!ta) return;
+  let deb;
+  const draftKey = "draft:" + targetId;
+  ta.value = store.get(draftKey) || "";
+  const update = () => {
+    send.disabled = ta.value.trim().length < 3;
+    store.set(draftKey, ta.value);
+    clearTimeout(deb); deb = setTimeout(() => {
+      const m = findSimilar(ta.value, targetId);
+      $("#cmatches", root).innerHTML = m.length ? `<div class="matches"><h5>Before you post: similar wording already in the plans. Check whether these cover your point.</h5><ul>${m.map(x => { const t = N.get(x.id); return `<li><span class="pchip" data-p="${t._p}">${SHORT[t._p]}</span> <button data-open-any="${esc(x.id)}">${hl(t.kind === "issue" ? issueLabel(t) : nodeText(t), x.terms)}</button> <span class="muted">(${esc(t.kind === "issue" ? "issue" : label(t._p, t.kind).toLowerCase())})</span></li>`; }).join("")}</ul></div>` : (ta.value.trim().split(/\s+/).length > 3 ? `<div class="matches"><h5>No closely similar wording found in the six plans.</h5></div>` : "");
+    }, 350);
+  };
+  ta.addEventListener("input", update); update();
+  send.addEventListener("click", async () => {
+    const text = ta.value.trim(); if (!text) return;
+    send.disabled = true;
+    const t = N.get(targetId);
+    const matches = findSimilar(text, targetId).map(m => ({id: m.id, score: Math.round(m.score * 100) / 100, terms: m.terms}));
+    try {
+      await db.collection("comments").add({
+        target: targetId, plan: t._p, targetKind: t.kind, kind: $("#ckind", root).value, text,
+        author: myId, createdAt: new Date().toISOString(), status: "open", matches,
+      });
+      store.set(draftKey, ""); ta.value = ""; toast("Comment posted");
+    } catch (e){
+      toast(e?.code === "permission_denied" || e?.code === "not_granted" ? "You don't have permission to post. Ask for “can interact” access." : "Couldn't post: " + (e?.message || "try again"));
+      send.disabled = false;
+    }
+  });
+}
+function hl(s, terms){
+  let h = esc(trunc(s, 180));
+  (terms || []).forEach(t => { h = h.replace(new RegExp(`\\b(${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\w*)`, "gi"), "<mark>$1</mark>"); });
+  return h;
+}
+/* similarity: deterministic word overlap with rarity weighting; no AI, no new content */
+const STOP = new Set("the and for with that this from are was were been have has had not but all any can our their there which into such than then them they its also more most other some what when where who will would should could about over under very much many each per via upon onto out off own same both few how why only just being does did done doing your you we us it is be to of in on at by or as an a no so if do up".split(" "));
+const stem = w => w.replace(/(ies)$/, "y").replace(/(ing|edly|ed|es|s)$/, "").replace(/(al|ive|ity)$/, "");
+const toks = s => (s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/[a-z]{3,}/g) || []).filter(w => !STOP.has(w)).map(stem).filter(w => w.length > 2);
+let SIDX = null;
+function simIndex(){
+  if (SIDX) return SIDX;
+  const docs = [], df = new Map();
+  N.forEach((x, id) => {
+    const t = x.kind === "issue" ? issueLabel(x) + " " + x.text : nodeText(x) + " " + (x.title ? x.text : "");
+    const set = new Set(toks(t)); if (!set.size) return;
+    docs.push({id, set, len: set.size});
+    set.forEach(w => df.set(w, (df.get(w) || 0) + 1));
+  });
+  SIDX = {docs, df, n: docs.length}; return SIDX;
+}
+function findSimilar(text, exclude){
+  const q = [...new Set(toks(text))]; if (q.length < 2) return [];
+  const {docs, df, n} = simIndex();
+  const idf = w => Math.log(1 + n / (1 + (df.get(w) || 0)));
+  const qw = q.reduce((a, w) => a + idf(w), 0);
+  const out = [];
+  for (const d of docs){
+    if (d.id === exclude) continue;
+    let s = 0, hit = [];
+    for (const w of q) if (d.set.has(w)){ s += idf(w); hit.push(w); }
+    if (hit.length < Math.min(2, q.length)) continue;
+    const score = s / qw * (1 / Math.sqrt(Math.max(1, d.len / 12)));
+    out.push({id: d.id, score, terms: hit});
+  }
+  out.sort((a, b) => b.score - a.score);
+  return out.filter(x => x.score > 0.22).slice(0, 6);
+}
+
+/* ---------- search ---------- */
+const TOPICS = ["drainage", "flood", "shade", "parking", "accessib", "waste", "heat", "walk", "cycling", "public transport", "housing", "coastal", "data", "maintenance"];
+function vSearch(){
+  return `<div><div class="eyebrow">Search all six plans</div><h2 style="font-size:1.5rem">Find where a topic appears, across every plan</h2>
+    <p class="muted" style="max-width:80ch;margin:6px 0 0">Matches words in the source text of issues, themes, objectives, actions and sub-actions. A shared word doesn't mean the plans link the items to each other; the documents contain no cross-plan links.</p></div>
+    <input class="input" id="sq" type="search" placeholder="Try: drainage, shade, parking…" value="${esc(S.q)}" style="max-width:640px;font-size:1.05rem;padding:10px 12px">
+    <div class="chips"><span class="muted" style="font-size:.8rem;align-self:center">Quick searches:</span>${TOPICS.map(t => `<button class="chip" data-topic="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+    <div id="sres" class="sres"></div>`;
+}
+after.search = () => { const i = $("#sq"); i.addEventListener("input", () => { S.q = i.value; runSearch(); }); runSearch(); if (!S.q) i.focus(); };
+function runSearch(){
+  const el = $("#sres"), q = S.q.toLowerCase().trim();
+  if (q.length < 3){ el.innerHTML = `<div class="empty">Type at least three letters.</div>`; return; }
+  const terms = q.split(/\s+/);
+  const by = {}; let total = 0;
+  N.forEach((x, id) => {
+    const t = (x.kind === "issue" ? issueLabel(x) + " " + x.text + " " + x.group : nodeText(x) + " " + (x.title ? x.text : "") + " " + Object.values(x.fields || {}).flat().join(" ")).toLowerCase();
+    if (terms.every(w => t.includes(w))){ (by[x._p] ||= []).push(x); total++; }
+  });
+  el.innerHTML = `<div class="muted">${fmt(total)} matching items</div>` + ORDER.filter(k => by[k]).map(k => {
+    const list = by[k], iss = list.filter(x => x.kind === "issue"), rest = list.filter(x => x.kind !== "issue");
+    const item = x => `<button class="sitem" data-open-any="${esc(x.id)}"><span class="crumb">${x.kind === "issue" ? "Issue · " + esc(x.group) : esc(label(k, x.kind)) + (crumbs(x).length ? " · " + crumbHTML(x) : "")}</span>${hl(x.kind === "issue" ? issueLabel(x) : (x.code ? x.code + " " : "") + nodeText(x), terms)}</button>`;
+    return `<div class="sgroup"><header><span class="pchip" data-p="${k}">${SHORT[k]}</span><b>${esc(P[k].name)}</b><span class="muted">${iss.length} issues · ${rest.length} plan items</span></header>
+      ${iss.length ? `<div class="eyebrow" style="margin:6px 0 2px">Issues</div>${iss.slice(0, 25).map(item).join("")}${iss.length > 25 ? `<div class="muted" style="font-size:.82rem;padding:4px 8px">+${iss.length - 25} more — narrow the search</div>` : ""}` : ""}
+      ${rest.length ? `<div class="eyebrow" style="margin:8px 0 2px">Objectives, actions and other plan items</div>${rest.slice(0, 25).map(item).join("")}${rest.length > 25 ? `<div class="muted" style="font-size:.82rem;padding:4px 8px">+${rest.length - 25} more — narrow the search</div>` : ""}` : ""}</div>`;
+  }).join("");
+}
+
+/* ---------- comments view ---------- */
+function vComments(){
+  const f = S.cFilter;
+  const list = comments.filter(c => (!f.plan || c.plan === f.plan) && (!f.kind || c.kind === f.kind) && (!f.status || (c.status || "open") === f.status)).sort((a, b) => a.createdAt < b.createdAt ? 1 : -1);
+  const counts = Object.keys(KINDS).map(k => `<span class="kind ${k}">${KINDS[k]} · ${comments.filter(c => c.kind === k).length}</span>`).join(" ");
+  const sel = (id, opts, v) => `<select class="input" id="${id}" style="width:auto">${opts.map(([k, l]) => `<option value="${k}" ${k === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+  return `<div><div class="eyebrow">Workshop comments</div><h2 style="font-size:1.5rem">${fmt(comments.length)} comment${comments.length === 1 ? "" : "s"} so far</h2>
+    <p class="muted" style="max-width:85ch;margin:6px 0 0">Each comment is stored with the exact issue or plan item it was made on, and with any similar wording the tool found in the plans when it was posted. That record is the starting point for checking whether a comment points to a real gap or a conflict between plans.</p></div>
+    ${!db ? `<div class="note-why">${window.claude ? "Comments can't load here. Open the page signed in to claude.ai with access to it." : "Commenting isn't switched on for this web version yet."}</div>` : ""}
+    <div class="chips">${counts}</div>
+    <div class="toolbar">${sel("fplan", [["", "All plans"], ...ORDER.map(k => [k, P[k].name])], f.plan)}${sel("fkind", [["", "All types"], ...Object.entries(KINDS)], f.kind)}${sel("fstatus", [["", "Any status"], ...Object.entries(STATUS)], f.status)}
+      ${downloads ? `<button class="btn ghost" id="csv">Download as CSV</button>` : ""}</div>
+    ${list.length ? `<div class="tbl-wrap"><table class="ctable"><thead><tr><th>Comment</th><th>On</th><th>Similar wording in plans</th><th>Status</th></tr></thead><tbody>
+      ${list.map(c => { const t = N.get(c.target); return `<tr><td style="min-width:260px">${cmtHTML(c)}</td>
+        <td style="min-width:220px">${t ? `<span class="pchip" data-p="${t._p}">${SHORT[t._p]}</span> <button class="linkbtn" data-open-any="${esc(c.target)}">${esc(trunc(t.kind === "issue" ? (issueLabel(t) || "(no issue text)") : (t.code ? t.code + " " : "") + nodeText(t), 110))}</button><div class="muted" style="font-size:.76rem">${t.kind === "issue" ? "Issue" : esc(label(t._p, t.kind))}</div>` : esc(c.target)}</td>
+        <td style="min-width:200px;font-size:.82rem">${(c.matches || []).slice(0, 4).map(m => { const x = N.get(m.id); return x ? `<div><span class="pchip" data-p="${x._p}">${SHORT[x._p]}</span> <button class="linkbtn" data-open-any="${esc(m.id)}">${esc(trunc(x.kind === "issue" ? issueLabel(x) : nodeText(x), 70))}</button></div>` : ""; }).join("") || `<span class="muted">None found</span>`}</td>
+        <td>${canEdit ? `<select class="input" data-status="${esc(c.id)}" style="width:auto">${Object.entries(STATUS).map(([k, l]) => `<option value="${k}" ${k === (c.status || "open") ? "selected" : ""}>${l}</option>`).join("")}</select>` : esc(STATUS[c.status || "open"])}</td></tr>`; }).join("")}
+    </tbody></table></div>` : `<div class="panel empty">No comments yet${f.plan || f.kind || f.status ? " for this filter" : ""}. Open any issue or action in <a href="#browse">Browse</a> and use the comment box under its details.</div>`}`;
+}
+after.comments = () => {
+  ["fplan", "fkind", "fstatus"].forEach(id => $("#" + id).addEventListener("change", e => { S.cFilter[{fplan:"plan", fkind:"kind", fstatus:"status"}[id]] = e.target.value; render(); }));
+  $("#csv")?.addEventListener("click", exportCSV);
+};
+async function exportCSV(){
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = [["created_at", "plan", "target_id", "target_kind", "target_text", "comment_type", "comment", "author", "status", "similar_items"]];
+  comments.forEach(c => { const t = N.get(c.target);
+    rows.push([c.createdAt, c.plan, c.target, c.targetKind, t ? (t.kind === "issue" ? issueLabel(t) : nodeText(t)) : "", KINDS[c.kind] || c.kind, c.text, names[c.author] || c.author, STATUS[c.status || "open"], (c.matches || []).map(m => m.id).join(" ")]); });
+  try { await downloads.save({filename: "hulhumale-plan-comments.csv", data: "﻿" + rows.map(r => r.map(q).join(",")).join("\r\n")}); }
+  catch (e){ if (e?.code !== "dismissed" && e?.code !== "declined") toast("Download didn't start: " + (e?.message || e?.code || "")); }
+}
+
+/* ---------- sources ---------- */
+function vSources(){
+  const v = D.verification;
+  const by = {}; D.integrity.forEach(n => (by[n.plan] ||= []).push(n));
+  return `<div><div class="eyebrow">Source check</div><h2 style="font-size:1.5rem">Nothing here is written by the tool</h2>
+    <p class="muted" style="max-width:85ch;margin:6px 0 0">All plan content is read out of the six Word documents by a script and shown as written, including spelling and numbering. Links between issues and responses are only those the documents state, and each link shows its basis. Where a document is silent, the tool says so instead of filling the gap.</p></div>
+    <div class="verif"><div><div class="big">${fmt(v.checked)}</div><div class="muted">text segments checked</div></div><div><div class="big" style="color:var(--ok)">${fmt(v.failed)}</div><div class="muted">not found word for word</div></div><div style="flex:1;min-width:240px;font-size:.9rem">${esc(v.method)} Checked ${esc(v.date)}. Labels, headings and help text in the interface are the tool's own and are not plan content.</div></div>
+    <div class="panel"><h3 style="font-size:1rem;margin-bottom:8px">Documents</h3><dl class="kv">${ORDER.map(k => `<dt><span class="pchip" data-p="${k}">${SHORT[k]}</span></dt><dd>${esc(P[k].name)} · <span class="mono">${esc(P[k].file)}</span></dd>`).join("")}</dl></div>
+    <div class="panel"><h3 style="font-size:1rem">Things found in the documents while reading them (${D.integrity.length})</h3>
+      <p class="muted" style="font-size:.88rem;margin:4px 0 8px">Placeholders, gaps and inconsistencies the script ran into. These may be worth fixing before the plans are finalised.</p>
+      ${ORDER.filter(k => by[k]).map(k => `<div style="margin-top:10px"><span class="pchip" data-p="${k}">${SHORT[k]}</span>${by[k].map(n => `<div class="inote"><span class="muted mono">•</span><div>${esc(n.note)}${n.quote ? `<q>${esc(trunc(n.quote, 300))}</q>` : ""}</div></div>`).join("")}</div>`).join("")}
+    </div>
+    <div class="panel"><h3 style="font-size:1rem;margin-bottom:6px">How the plans relate, as the documents state it</h3>
+      ${P.UDF.hierarchy.map(t => `<p style="margin:6px 0;max-width:90ch">${esc(t)}</p>`).join("")}<p class="muted" style="font-size:.8rem">— UDF, Relationship with Other Planning Instruments</p>
+      ${P.UDMP.hierarchy.map(t => `<p style="margin:6px 0;max-width:90ch">${esc(t)}</p>`).join("")}<p class="muted" style="font-size:.8rem">— Urban Development Masterplan, Planning Hierarchy</p>
+      ${(P.SDMP.consultation || []).slice(1, 2).map(t => `<p style="margin:6px 0;max-width:90ch">${esc(t)}</p>`).join("")}<p class="muted" style="font-size:.8rem">— Social Development Masterplan, on the joint consultations</p>
+    </div>`;
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => {
+  const t = e.target.closest("button, a"); if (!t) return;
+  const d = t.dataset;
+  if (d.flowpick){ S.flowPlan = d.flowpick; render(); }
+  else if (d.planpick){ S.plan = d.planpick; S.issue = S.node = S.issueDetail = null; S.ifilter = ""; S.m = "issues"; render(); }
+  else if (d.bmode){ S.bmode = d.bmode; S.issue = S.node = S.issueDetail = null; S.m = "issues"; render(); }
+  else if (d.m){ S.m = d.m; $(".browse").dataset.m = d.m; document.querySelectorAll("[data-m]").forEach(b => b.tagName === "BUTTON" && b.setAttribute("aria-pressed", b.dataset.m === d.m)); }
+  else if (d.issue){
+    if (S.bmode === "structure" && d.keepmode){ S.issueDetail = d.issue; drawDetail(); setM("detail"); }
+    else { S.issue = d.issue; S.node = null; drawLeftSel(); drawMid(); drawDetail(); setM("resp"); }
+  }
+  else if (d.node){
+    if (S.bmode === "structure"){ S.node = d.node; S.issueDetail = null; drawLeft(); drawMid(); drawDetail(); setM("resp"); }
+    else { S.node = d.node; drawMid(); drawDetail(); setM("detail"); }
+  }
+  else if (d.browsePlan){ S.plan = d.browsePlan; S.bmode = "issues"; S.issue = S.node = null; go("browse"); }
+  else if (d.flowPlan){ S.flowPlan = d.flowPlan; go("flow"); }
+  else if (d.openIssue){ openAny(d.openIssue); }
+  else if (d.openAny){ openAny(d.openAny); }
+  else if (d.openNode){ openAny(d.openNode); }
+  else if (d.topic){ S.q = d.topic; $("#sq").value = d.topic; runSearch(); }
+  else if (d.showLinked){ S.plan = N.get(d.showLinked)._p; S.bmode = "structure"; S.node = d.showLinked; S.m = "resp"; render(); }
+  else if (d.del){ delComment(d.del, t); }
+});
+document.addEventListener("change", async e => {
+  const s = e.target.closest("[data-status]"); if (!s || !db) return;
+  try { await db.collection("comments").doc(s.dataset.status).update({status: s.value, statusBy: myId, statusAt: new Date().toISOString()}); toast("Status updated"); }
+  catch (err){ toast("Couldn't update status"); }
+});
+document.addEventListener("input", e => { if (e.target.id === "ifilter"){ S.ifilter = e.target.value; drawLeft(); } });
+async function delComment(id, btn){
+  if (btn.dataset.confirm !== "1"){ btn.dataset.confirm = "1"; btn.textContent = "Click again to delete"; setTimeout(() => { btn.dataset.confirm = ""; btn.textContent = "Delete"; }, 3000); return; }
+  try { await db.collection("comments").doc(id).delete(); toast("Comment deleted"); } catch { toast("Couldn't delete"); }
+}
+function setM(m){ if (window.matchMedia("(max-width:760px)").matches){ S.m = m; const b = $(".browse"); if (b){ b.dataset.m = m; document.querySelectorAll(".mobile-tabs button").forEach(x => x.setAttribute("aria-pressed", x.dataset.m === m)); } } }
+function drawLeftSel(){ document.querySelectorAll("#leftlist .row").forEach(r => r.setAttribute("aria-selected", r.dataset.issue === S.issue)); }
+function openAny(id){
+  const x = N.get(id); if (!x) return;
+  S.plan = x._p;
+  if (x.kind === "issue"){ S.bmode = "issues"; S.issue = id; S.node = null; S.ifilter = ""; S.m = "resp"; }
+  else { S.bmode = "structure"; S.node = id; S.issueDetail = null; S.m = "detail"; }
+  go("browse");
+  setTimeout(() => document.querySelector(`[data-issue="${CSS.escape(id)}"],[data-node="${CSS.escape(id)}"]`)?.scrollIntoView({block: "center"}), 30);
+}
+
+/* ---------- capabilities ---------- */
+async function initCaps(){
+  if (!window.claude?.use) return;
+  try {
+    const [d, u, dl] = await Promise.all([claude.use("db"), claude.use("user"), claude.use("downloads")]);
+    db = d; user = u; downloads = dl;
+    if (user){ myId = await user.id(); canEdit = await user.canEdit(); }
+    if (db){
+      const timer = setTimeout(() => toast("Comments are taking a while to load…"), 10000);
+      db.collection("comments").onSnapshot(async snap => {
+        clearTimeout(timer);
+        comments = snap.docs.filter(x => x.exists).map(x => ({id: x.id, ...x.data()}));
+        await resolveNames();
+        refreshComments();
+      }, err => { clearTimeout(timer); toast("Comments couldn't load: " + (err?.message || err?.code || "")); });
+    }
+    refreshComments();
+  } catch (e){ /* page works read-only */ }
+}
+async function resolveNames(){
+  if (!user) return;
+  const ids = [...new Set(comments.map(c => c.author).filter(Boolean))];
+  if (!ids.length) return;
+  try { const ps = await user.profiles(ids); ids.forEach(id => names[id] = (ps[id] && ps[id].name) || (id === myId ? "You" : "Participant")); } catch {}
+}
+function refreshComments(){
+  if (S.view === "comments") return render();
+  if (S.view === "browse"){
+    const ae = document.activeElement, typing = ae && (ae.id === "ctext");
+    drawLeft(); if (!typing) drawDetail();
+  }
+}
+
+/* ---------- boot ---------- */
+window.addEventListener("hashchange", route);
+fetch("data.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => {
+  D = j; buildIndex();
+  const sp = store.get("plan"); if (sp && P[sp]) S.plan = sp;
+  route();
+}).catch(err => { $("#app").innerHTML = `<div class="loading">The plan data didn't load (${esc(err.message)}). Reload the page to try again.</div>`; });
+initCaps();
+</script>
