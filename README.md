@@ -2,11 +2,17 @@
 
 Static web tools for the validation workshop on HDC's Urban Development Framework, Urban Development Masterplan and the four sectoral masterplans (Social Development, Transport, Environment, Landscape).
 
+The site is a walkthrough for the public and the institutions consulted:
+
 | Page | What it is |
 |---|---|
-| `/` | **Plan explorer**: vision and plan hierarchy, issue → response flow diagrams, browse, cross-plan search, source check |
-| `/#engagement` | **Engagement**: the six sessions, the feedback analysis, and the issue journey (sessions → collated issues → plans) |
-| `/#public-issues` | **Public issues**: the 60 collated issues with the session notes they were built from, and every session note |
+| `/#home` | **Home**: the plan hierarchy (UDF → Urban Development Masterplan → four sectoral plans) and the steps below |
+| `/#told` | **What you told us**: the six sessions and the feedback analysis |
+| `/#grouped` | **How it was grouped**: sessions → 7 groups → 20 sub-groups; `#public-issues` lists every collated issue and session note |
+| `/#respond` | **How the plans respond**: groups → sub-groups → master plan themes → UDF pillars; one plan in detail down to its objectives, strategies or actions; and how every plan response supports the UDF |
+| `/#overview` | **The plans**: vision and hierarchy, browse, search, and each plan's own issue lists |
+| `/#say` | **Have your say**: validation cards and comments |
+| `/#sources` | **About this information**: documents, checks and problems found in them |
 | `/cards/` | **Validation cards**: one card per theme, consultation category or focus area, for participants to rate whether each plan responds to the issues raised |
 
 ## Content rule

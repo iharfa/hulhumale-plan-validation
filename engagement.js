@@ -126,14 +126,14 @@ function vEngagement(){
     <div class="points">${A.sections.map(s => `<div class="panel"><h4>${esc(s.plan)}</h4><div class="muted" style="font-size:.78rem">${esc(s.total || "")} · page ${s.page}</div><ul>${s.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>${s.note ? `<div class="muted" style="font-size:.78rem;margin-top:4px">${esc(s.note)}</div>` : ""}</div>`).join("")}</div></div></section>
   ${noMatch.length ? `<section class="panel"><h3 style="font-size:1rem">Collated issues with no clear match in any plan</h3><p class="muted" style="font-size:.88rem;margin:4px 0 8px">Their notes carry no plan tag, no plan lists the same wording, and no plan response is a medium or strong word match${FBS.weak ? "" : " (weak matches are hidden)"}. Worth checking at the workshop.</p><ul>${noMatch.map(c => `<li><button class="linkbtn" data-fbopen="${c.id}" style="font-size:.92rem">${esc(c.summary)}</button></li>`).join("")}</ul></section>` : ""}`;
 }
-function groupingSection(){
+function groupingSection(withFlow = true){
   if (!FB.grouping) return "";
   return `<section class="tier"><div class="tier-label"><h3>The issues in ${FB.grouping.groups.length} groups</h3><span class="muted">${FB.grouping.groups.reduce((a, g) => a + g.subs.length, 0)} sub-groups · all ${FB.compiled.length} collated issues</span></div>
     <div class="note-why">${esc(FB.grouping.note)}</div>
     <div class="grp-grid">${FB.grouping.groups.map(g => `<div class="grp-card" style="--gc:${GCOL(g)}"><h4>${esc(g.name)} <span class="muted" style="font-weight:400;font-size:.82rem">· ${g.subs.reduce((a, s) => a + s.issues.length, 0)} issues</span></h4>
       ${g.subs.map(sb => `<div class="sub-row"><button data-fbsub="${sb.key}">${esc(sb.name)} <span class="muted" style="font-weight:400">· ${sb.issues.length}</span></button><div class="iss">${sb.issues.map(id => `<button data-fbopen="${id}" title="${esc(FBI.get(id).summary)}">${esc(trunc(FBI.get(id).summary.replace(/\s*\n\s*/g, " "), 34))}</button>`).join("")}</div></div>`).join("")}</div>`).join("")}</div>
-    <div class="tier-label" style="margin-top:6px"><h3 style="font-size:.95rem">Groups → sub-groups → plans</h3><span class="muted">Band width = number of issue links</span></div>
-    <div class="flow-box" id="grpflow"></div><div id="grpflowlist"></div></section>`;
+    ${withFlow ? `<div class="tier-label" style="margin-top:6px"><h3 style="font-size:.95rem">Groups → sub-groups → plans</h3><span class="muted">Band width = number of issue links</span></div>
+    <div class="flow-box" id="grpflow"></div><div id="grpflowlist"></div>` : ""}</section>`;
 }
 function drawGroupFlow(){
   const box = $("#grpflow"); if (!box || !FB.grouping) return;
