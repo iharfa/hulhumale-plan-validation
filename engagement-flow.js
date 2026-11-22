@@ -78,7 +78,7 @@ window.drawFbPlanFlow = function(){
   const band = (x0, y0, x1, y1, color, style, attrs, tip) => {
     const cx = (x0 + x1) / 2, th = kk;
     const d = `M${x0},${y0} C${cx},${y0} ${cx},${y1} ${x1},${y1} L${x1},${y1 + th} C${cx},${y1 + th} ${cx},${y0 + th} ${x0},${y0 + th} Z`;
-    const st = style === "proposed" ? `fill="${color}" fill-opacity=".14" stroke="${color}" stroke-dasharray="3 3" stroke-width=".8"` : `fill="${color}" fill-opacity="${style === "none" ? ".3" : ".5"}"`;
+    const st = `fill="${color}" fill-opacity="${style === "none" ? ".3" : ".45"}"`;
     return `<path class="lk" d="${d}" ${st} ${attrs}><title>${esc(tip)}</title></path>`;
   };
   const SO = {stated: 0, proposed: 1, none: 2};

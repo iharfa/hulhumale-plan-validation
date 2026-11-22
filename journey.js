@@ -67,7 +67,7 @@ function issueResponses(c){  // [{r, plan, style}]
 }
 const pillars = () => P.UDF.themes.map(t => ({id: t.id, label: `${t.code} · ${t.title}`, color: "var(--udf)"}));
 const NOUDF = {id: "__noudf", label: "No clear framework link", color: "var(--none)"};
-const planThemes = () => PLAN_ORDER.flatMap(k => P[k].themes.map(t => ({id: t.id, label: `${SHORT[k]} · ${t.code} ${t.title}`, color: `var(--${k.toLowerCase()})`})));
+const planThemes = () => PLAN_ORDER.flatMap(k => P[k].themes.map(t => ({id: t.id, label: `${SHORT[k]} · ${t.code} ${t.title}`, color: `var(--${k.toLowerCase()})`, grp: k})));
 
 /* ---------- Home ---------- */
 function vHome(){
@@ -155,10 +155,10 @@ function vRespond(){
   const btn = PLAN_ORDER.map(p => `<button data-p="${p}" style="--pc:var(--${p.toLowerCase()})" aria-pressed="${p === RS.plan}" data-rsplan="${p}">${SHORT[p]}</button>`).join("");
   return `<div><div class="eyebrow">Step 3</div><h2 style="font-size:1.6rem">How the plans respond, and how they support the framework</h2>
     <p class="lede">Follow each group of issues into the themes of the five master plans, and on to the Urban Development Framework pillar those plans serve. The UDF sits above the master plans: it is supported by them rather than linked to issues directly.</p></div>
-  <div class="callout">No document maps the collated issues to plan objectives, or plan objectives to UDF pillars. Solid bands are documented (a plan repeats the issue's wording). Dashed bands are <b>proposed</b> by shared words and need confirming by the plan teams. <label style="margin-left:8px"><input type="checkbox" id="rsweak" ${RS.weak ? "checked" : ""}> Include weak matches</label></div>
+  <div class="callout">No document maps the collated issues to plan objectives, or plan objectives to UDF pillars. Apart from three Environment issues whose wording the plan repeats, these links are <b>proposed</b> by shared words and need confirming by the plan teams; the list under each diagram marks every link as documented or proposed. Hover over any box to follow its chain; click it to list what's behind it. <label style="margin-left:8px"><input type="checkbox" id="rsweak" ${RS.weak ? "checked" : ""}> Include weak matches</label></div>
   <section class="tier"><div class="tier-label"><h3>All five plans</h3><span class="muted">groups → sub-groups → plan themes → UDF pillars</span></div>
     <div class="flow-box" id="masterflow"></div>
-    <div class="legend"><span><b>Band width</b> = issue–response links.</span><span class="basis b-action">Documented</span><span class="basis b-proposed">Proposed</span><span>Colours in the theme column show the plan. Click any box or band for the issues and responses behind it.</span></div>
+    <div class="legend"><span><b>Band width</b> = issue–response links.</span><span>Each band takes the colour of the box it leaves, so you can follow a group across, then a plan into the UDF.</span><span>Grey = no matching response, or no clear framework link.</span></div>
     <div id="masterlist"></div></section>
   <section class="tier"><div class="tier-label"><h3>One plan in detail</h3><span class="muted">sub-groups → themes → objectives, strategies or actions → UDF pillars</span></div>
     <div class="seg" role="group" aria-label="Choose a plan">${btn}</div>

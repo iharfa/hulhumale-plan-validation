@@ -155,51 +155,85 @@ function drawGroupFlow(){
     $("#grpflowlist").innerHTML = `<div class="flow-list"><h3>${esc(title)} <span class="muted">· ${ids.length} collated issue${ids.length === 1 ? "" : "s"}</span></h3><ol>${ids.map(id => `<li><button data-fbopen="${id}">${esc(FBI.get(id).summary)}</button> <span class="muted" style="font-size:.8rem">${esc(SUBS[FBI.get(id).group.sub].name)}</span></li>`).join("")}</ol></div>`;
   });
 }
-/* Generic three-column Sankey. cols: [[{id,label,color}]...]; segs: [{col, from, to, style, c}], col = index of the left column. */
+/* Generic multi-column Sankey. cols: [[{id,label,color,grp?}]...]; segs: [{col, from, to, c, ...}], col = index of the left column.
+   Links between the same two nodes are merged into one band; bands take the colour of the node they leave;
+   columns after the first are ordered to reduce crossings (nodes whose id starts with "__" stay last; nodes
+   sharing a grp stay together). Hover a node to highlight everything connected to it; click to list it. */
 function drawSankeyN(box, cols, segs, heads, xs, onSelect){
-  const used = cols.map((nodes, ci) => nodes.filter(n => segs.some(s => (s.col === ci && s.from === n.id) || (s.col === ci - 1 && s.to === n.id))));
+  const used = cols.map((nodes, ci) => nodes.filter(n => segs.some(s => (s.col === ci && s.from === n.id) || (s.col === ci - 1 && s.to === n.id))).map(n => ({...n})));
   used.forEach((nodes, ci) => nodes.forEach(n => { n.inU = segs.filter(s => s.col === ci - 1 && s.to === n.id).length; n.outU = segs.filter(s => s.col === ci && s.from === n.id).length; }));
-  const W = Math.max(1100, box.clientWidth - 2), padT = 30, minH = 12, nw = 10;
+  // order columns 1.. by the average position of the nodes feeding them
+  for (let ci = 1; ci < used.length; ci++){
+    const prev = new Map(used[ci - 1].map((n, i) => [n.id, i]));
+    used[ci].forEach((n, i) => {
+      const inc = segs.filter(s => s.col === ci - 1 && s.to === n.id);
+      n.bary = inc.length ? inc.reduce((a, s) => a + prev.get(s.from), 0) / inc.length : 1e6 + i;
+      if (n.id.startsWith("__")) n.bary = 2e6 + i;
+    });
+    if (used[ci].some(n => n.grp)){
+      const gb = {}; used[ci].forEach(n => { if (n.grp && !n.id.startsWith("__")) (gb[n.grp] ||= []).push(n.bary); });
+      const gm = Object.fromEntries(Object.entries(gb).map(([g, a]) => [g, a.reduce((x, y) => x + y, 0) / a.length]));
+      used[ci].sort((a, b) => (a.id.startsWith("__") - b.id.startsWith("__")) || ((gm[a.grp] ?? a.bary) - (gm[b.grp] ?? b.bary)) || a.bary - b.bary);
+    } else used[ci].sort((a, b) => a.bary - b.bary);
+  }
+  const W = Math.max(1100, box.clientWidth - 2), padT = 32, minH = 14, nw = 12;
   const X = xs.map(x => Math.round(W * x));
   const rows = Math.max(...used.map(a => a.length));
-  const gaps = used.map(a => a.length > 25 ? 4 : 10);
-  const H = Math.max(480, rows * 24 + 60);
+  const gaps = used.map(a => a.length > 25 ? 7 : 14);
+  const H = Math.max(480, rows * 28 + 60);
   const tot = Math.max(...used.map(a => a.reduce((t, n) => t + Math.max(n.inU, n.outU), 0)));
-  const k = Math.max(1.5, Math.min(16, (H - padT - rows * (Math.min(...gaps) + minH)) / tot));
+  const k = Math.max(1.5, Math.min(18, (H - padT - rows * (Math.min(...gaps) + minH)) / tot));
   let bottom = 0;
   used.forEach((nodes, ci) => { let y = padT; nodes.forEach(n => { n.h = Math.max(minH, Math.max(n.inU, n.outU) * k); n.y = y; y += n.h + gaps[ci]; }); bottom = Math.max(bottom, y); });
   const pos = used.map(nodes => new Map(nodes.map((n, i) => [n.id, i])));
-  const oOut = used.map(nodes => new Map(nodes.map(n => [n.id, n.y]))), oIn = used.map(nodes => new Map(nodes.map(n => [n.id, n.y])));
   const nodeBy = used.map(nodes => new Map(nodes.map(n => [n.id, n])));
-  const SO = {stated: 0, proposed: 1, none: 2};
+  // merge links between the same pair of nodes
+  const bands = new Map();
+  segs.forEach(s => { const key = s.col + "|" + s.from + "|" + s.to; if (!bands.has(key)) bands.set(key, {col: s.col, from: s.from, to: s.to, n: 0, none: true}); const b = bands.get(key); b.n++; if (s.style !== "none") b.none = false; });
+  const list = [...bands.values()].sort((a, b) => a.col - b.col || pos[a.col].get(a.from) - pos[b.col].get(b.from) || pos[a.col + 1].get(a.to) - pos[b.col + 1].get(b.to));
+  const oOut = used.map(nodes => new Map(nodes.map(n => [n.id, n.y + Math.max(0, (n.h - n.outU * k) / 2)])));
+  const oIn = used.map(nodes => new Map(nodes.map(n => [n.id, n.y + Math.max(0, (n.h - n.inU * k) / 2)])));
+  // incoming bands are stacked in the order of their source so they don't cross at the node
+  const inOrder = [...list].sort((a, b) => a.col - b.col || pos[a.col + 1].get(a.to) - pos[b.col + 1].get(b.to) || pos[a.col].get(a.from) - pos[b.col].get(b.from));
+  const yIn = new Map(); inOrder.forEach(b => { const y = oIn[b.col + 1].get(b.to); yIn.set(b, y); oIn[b.col + 1].set(b.to, y + b.n * k); });
   let svg = "";
-  [...segs].sort((a, b) => a.col - b.col || pos[a.col].get(a.from) - pos[b.col].get(b.from) || pos[a.col + 1].get(a.to) - pos[b.col + 1].get(b.to) || SO[a.style] - SO[b.style]).forEach(s => {
-    const y0 = oOut[s.col].get(s.from), y1 = oIn[s.col + 1].get(s.to);
-    oOut[s.col].set(s.from, y0 + k); oIn[s.col + 1].set(s.to, y1 + k);
-    const x0 = X[s.col] + nw, x1 = X[s.col + 1], cx = (x0 + x1) / 2;
-    const color = s.col === 0 ? nodeBy[0].get(s.from).color : nodeBy[s.col + 1].get(s.to).color;
-    const d = `M${x0},${y0} C${cx},${y0} ${cx},${y1} ${x1},${y1} L${x1},${y1 + k} C${cx},${y1 + k} ${cx},${y0 + k} ${x0},${y0 + k} Z`;
-    const st = s.style === "proposed" ? `fill="${color}" fill-opacity=".13" stroke="${color}" stroke-dasharray="3 3" stroke-width=".8"` : `fill="${color}" fill-opacity="${s.style === "none" ? ".3" : ".45"}"`;
-    svg += `<path class="lk" d="${d}" ${st} data-col="${s.col}" data-from="${esc(s.from)}" data-to="${esc(s.to)}"><title>${esc(nodeBy[s.col].get(s.from).label)} → ${esc(nodeBy[s.col + 1].get(s.to).label)}${s.style === "proposed" ? " (proposed)" : ""}</title></path>`;
+  list.forEach(b => {
+    const t = b.n * k, y0 = oOut[b.col].get(b.from), y1 = yIn.get(b);
+    oOut[b.col].set(b.from, y0 + t);
+    const x0 = X[b.col] + nw, x1 = X[b.col + 1], cx = (x0 + x1) / 2;
+    const color = b.none ? "var(--none)" : nodeBy[b.col].get(b.from).color;
+    const d = `M${x0},${y0} C${cx},${y0} ${cx},${y1} ${x1},${y1} L${x1},${y1 + t} C${cx},${y1 + t} ${cx},${y0 + t} ${x0},${y0 + t} Z`;
+    svg += `<path class="lk" d="${d}" fill="${color}" fill-opacity="${b.none ? ".28" : ".42"}" data-col="${b.col}" data-from="${esc(b.from)}" data-to="${esc(b.to)}"><title>${esc(nodeBy[b.col].get(b.from).label)} → ${esc(nodeBy[b.col + 1].get(b.to).label)}: ${b.n}</title></path>`;
   });
-  const fit = (t, px) => { const m = Math.floor(px / 6.1); return t.length > m ? t.slice(0, m - 1) + "…" : t; };
+  const fit = (t, px) => { const m = Math.floor(px / 6.2); return t.length > m ? t.slice(0, m - 1) + "…" : t; };
   used.forEach((nodes, ci) => nodes.forEach(n => {
     const last = ci === used.length - 1, first = ci === 0;
-    const tx = first ? X[ci] - 6 : X[ci] + nw + 6, anchor = first ? "end" : "start";
-    const room = first ? X[ci] - 12 : (last ? W - X[ci] - 24 : X[ci + 1] - X[ci] - 30);
-    svg += `<g class="nd" data-colnode="${ci}" data-id="${esc(n.id)}"><rect x="${X[ci]}" y="${n.y}" width="${nw}" height="${n.h}" rx="2" fill="${n.color}"></rect><text x="${tx}" y="${n.y + Math.min(n.h / 2, 10) + 4}" text-anchor="${anchor}" style="font-size:11.5px">${esc(fit(n.label, room))}</text><title>${esc(n.label)}</title></g>`;
+    const tx = first ? X[ci] - 7 : X[ci] + nw + 7, anchor = first ? "end" : "start";
+    const room = first ? X[ci] - 14 : (last ? W - X[ci] - 26 : X[ci + 1] - X[ci] - 34);
+    const ty = n.y + Math.min(n.h / 2, 12) + 4;
+    svg += `<g class="nd" data-colnode="${ci}" data-id="${esc(n.id)}"><rect x="${X[ci]}" y="${n.y}" width="${nw}" height="${n.h}" rx="3" fill="${n.color}"></rect><text x="${tx}" y="${ty}" text-anchor="${anchor}" style="font-size:12px;paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round">${esc(fit(n.label, room))}</text><title>${esc(n.label)}</title></g>`;
   }));
   box.innerHTML = `<svg viewBox="0 0 ${W} ${bottom + 12}" width="${W}" height="${bottom + 12}" role="img" aria-label="${esc(heads.join(" to "))}">${heads.map((h, i) => `<text class="colh" x="${i === 0 ? X[i] + nw : X[i]}" y="16" text-anchor="${i === 0 ? "end" : "start"}">${esc(h)}</text>`).join("")}${svg}</svg>`;
-  box.classList.remove("has-sel");
-  box.onclick = e => {
-    const el = e.target.closest("[data-colnode],[data-col]"); if (!el) return;
-    let sel, title;
-    if (el.dataset.colnode != null){ const ci = +el.dataset.colnode, id = el.dataset.id; sel = segs.filter(s => (s.col === ci && s.from === id) || (s.col === ci - 1 && s.to === id)); title = nodeBy[ci].get(id).label; }
-    else { const ci = +el.dataset.col; sel = segs.filter(s => s.col === ci && s.from === el.dataset.from && s.to === el.dataset.to); title = `${nodeBy[ci].get(el.dataset.from).label} → ${nodeBy[ci + 1].get(el.dataset.to).label}`; }
+  const selectFor = el => {
+    if (el.dataset.colnode != null){ const ci = +el.dataset.colnode, id = el.dataset.id; return {sel: segs.filter(s => (s.col === ci && s.from === id) || (s.col === ci - 1 && s.to === id)), title: nodeBy[ci].get(id).label}; }
+    const ci = +el.dataset.col; return {sel: segs.filter(s => s.col === ci && s.from === el.dataset.from && s.to === el.dataset.to), title: `${nodeBy[ci].get(el.dataset.from).label} → ${nodeBy[ci + 1].get(el.dataset.to).label}`};
+  };
+  const highlight = sel => {
     const cs = new Set(sel.map(s => s.c));
+    const on = new Set(segs.filter(s => cs.has(s.c)).map(s => s.col + "|" + s.from + "|" + s.to));
     box.classList.add("has-sel");
-    box.querySelectorAll(".lk").forEach(p => p.classList.toggle("on", segs.some(s => cs.has(s.c) && String(s.col) === p.dataset.col && s.from === p.dataset.from && s.to === p.dataset.to)));
-    onSelect(sel, title);
+    box.querySelectorAll(".lk").forEach(p => p.classList.toggle("on", on.has(p.dataset.col + "|" + p.dataset.from + "|" + p.dataset.to)));
+    const nodesOn = new Set(); segs.filter(s => cs.has(s.c)).forEach(s => { nodesOn.add(s.col + ":" + s.from); nodesOn.add((s.col + 1) + ":" + s.to); });
+    box.querySelectorAll(".nd").forEach(g => g.style.opacity = nodesOn.has(g.dataset.colnode + ":" + g.dataset.id) ? "1" : ".35");
+  };
+  const clear = () => { box.classList.remove("has-sel"); box.querySelectorAll(".lk").forEach(p => p.classList.remove("on")); box.querySelectorAll(".nd").forEach(g => g.style.opacity = ""); };
+  let pinned = null;
+  box.onmouseover = e => { const el = e.target.closest(".nd,.lk"); if (el && !pinned) highlight(selectFor(el).sel); };
+  box.onmouseout = e => { if (!pinned && !e.relatedTarget?.closest?.(".nd,.lk")) clear(); };
+  box.onclick = e => {
+    const el = e.target.closest("[data-colnode],[data-col]");
+    if (!el){ pinned = null; clear(); return; }
+    const r = selectFor(el); pinned = r; highlight(r.sel); onSelect(r.sel, r.title);
   };
 }
 
