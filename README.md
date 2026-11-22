@@ -9,7 +9,7 @@ The site is a walkthrough for the public and the institutions consulted:
 | `/#home` | **Home**: the plan hierarchy (UDF → Urban Development Masterplan → four sectoral plans) and the steps below |
 | `/#told` | **What you told us**: the six sessions and the feedback analysis |
 | `/#grouped` | **How it was grouped**: sessions → 7 groups → 20 sub-groups; `#public-issues` lists every collated issue and session note |
-| `/#respond` | **How the plans respond**: groups → sub-groups → master plan themes → UDF pillars; one plan in detail down to its objectives, strategies or actions; and how every plan response supports the UDF |
+| `/#respond` | **How the plans respond**: groups → sub-groups → master plan themes; one plan in detail down to its objectives, strategies or actions |
 | `/#overview` | **The plans**: vision and hierarchy, browse, search, and each plan's own issue lists |
 | `/#say` | **Have your say**: validation cards and comments |
 | `/#sources` | **About this information**: documents, checks and problems found in them |

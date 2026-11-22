@@ -1,4 +1,4 @@
-/* Public walkthrough: Home → What you told us → How it was grouped → How the plans respond (→ UDF) → Have your say.
+/* Public walkthrough: Home → What you told us → How it was grouped → How the plans respond → Have your say.
    Issue and plan text is quoted from the source documents. Issue→response and response→UDF links are either
    documented or labelled as proposed. Loaded last; shares globals with the main script, engagement.js and
    engagement-flow.js. */
@@ -74,14 +74,13 @@ function vHome(){
   if (!FB) return `<div class="loading">Loading…</div>`;
   const resp = new Set(), iss = new Set();
   FB.compiled.forEach(c => { const rs = issueResponses(c); if (rs.length) iss.add(c.id); rs.forEach(x => resp.add(x.r)); });
-  const nUdf = Object.values(FB.udfLinks).filter(l => l.conf !== "low").length;
   const udf = P.UDF, udmp = P.UDMP;
   return `
   <div class="intro">
     <div>
       <div class="eyebrow">Validation workshop · Hulhumalé master plans</div>
       <h2>Your voice in Hulhumalé's plans</h2>
-      <p>In October 2025, ${esc(FB.analysis.totalParticipants.replace("TOTAL PARTICIPANTS REACHED - ", ""))} people from HDC, government institutions, NGOs, students and the public told us what needs to change in Hulhumalé. This site shows how those issues were grouped, how five master plans respond to them, and how those plans support the Urban Development Framework that governs them.</p>
+      <p>In October 2025, ${esc(FB.analysis.totalParticipants.replace("TOTAL PARTICIPANTS REACHED - ", ""))} people from HDC, government institutions, NGOs, students and the public told us what needs to change in Hulhumalé. This site shows how those issues were grouped and how five master plans respond to them, under the Urban Development Framework that governs those plans.</p>
       <p>Everything quoted from the plans and the engagement records is shown exactly as written. Where a link between an issue and a plan is suggested by this site rather than stated in a document, it is marked <span class="basis b-proposed">Proposed</span>.</p>
     </div>
     <div class="hier" aria-label="How the plans fit together">
@@ -96,7 +95,6 @@ function vHome(){
     <div class="step"><h3>What you told us</h3><b class="big">${fmt(FB.raw.length)}</b><p>notes recorded across ${FB.meetings.length} sessions with ${esc(FB.analysis.totalParticipants.replace("TOTAL PARTICIPANTS REACHED - ", ""))} participants.</p><a class="btn ghost" href="#told">See the sessions</a></div>
     <div class="step"><h3>How it was grouped</h3><b class="big">${FB.compiled.length} → ${FB.grouping.groups.length}</b><p>${FB.compiled.length} collated issues, arranged into ${FB.grouping.groups.length} groups and ${FB.grouping.groups.reduce((a, g) => a + g.subs.length, 0)} sub-groups.</p><a class="btn ghost" href="#grouped">See the groups</a></div>
     <div class="step"><h3>How the plans respond</h3><b class="big">${iss.size}</b><p>collated issues connect to ${resp.size} objectives, strategies and actions across the five master plans.</p><a class="btn" href="#respond">Follow the flow</a></div>
-    <div class="step"><h3>How the plans support the framework</h3><b class="big">${nUdf}</b><p>plan objectives, strategies and actions line up with the UDF's eight policy pillars (proposed links).</p><a class="btn ghost" href="#respond-udf">See the framework links</a></div>
     <div class="step"><h3>Have your say</h3><b class="big">${fmt(FB.compiled.length)}</b><p>issues to check. Tell us if we grouped them right and whether the plans respond.</p><a class="btn ghost" href="#say">Take part</a></div>
   </div>`;
 }
@@ -153,20 +151,17 @@ function listIssues(target, sel, title, extra){
 function vRespond(){
   if (!FB) return `<div class="loading">Loading…</div>`;
   const btn = PLAN_ORDER.map(p => `<button data-p="${p}" style="--pc:var(--${p.toLowerCase()})" aria-pressed="${p === RS.plan}" data-rsplan="${p}">${SHORT[p]}</button>`).join("");
-  return `<div><div class="eyebrow">Step 3</div><h2 style="font-size:1.6rem">How the plans respond, and how they support the framework</h2>
-    <p class="lede">Follow each group of issues into the themes of the five master plans, and on to the Urban Development Framework pillar those plans serve. The UDF sits above the master plans: it is supported by them rather than linked to issues directly.</p></div>
-  <div class="callout">No document maps the collated issues to plan objectives, or plan objectives to UDF pillars. Apart from three Environment issues whose wording the plan repeats, these links are <b>proposed</b> by shared words and need confirming by the plan teams; the list under each diagram marks every link as documented or proposed. Hover over any box to follow its chain; click it to list what's behind it. <label style="margin-left:8px"><input type="checkbox" id="rsweak" ${RS.weak ? "checked" : ""}> Include weak matches</label></div>
-  <section class="tier"><div class="tier-label"><h3>All five plans</h3><span class="muted">groups → sub-groups → plan themes → UDF pillars</span></div>
+  return `<div><div class="eyebrow">Step 3</div><h2 style="font-size:1.6rem">How the plans respond</h2>
+    <p class="lede">Follow each group of issues into the themes of the five master plans, and then into the objectives, strategies or actions that respond to them.</p></div>
+  <div class="callout">No document maps the collated issues to plan objectives, strategies or actions. Apart from three Environment issues whose wording the plan repeats, these links are <b>proposed</b> by shared words and need confirming by the plan teams; the list under each diagram marks every link as documented or proposed. Hover over any box to follow its chain; click it to list what's behind it. <label style="margin-left:8px"><input type="checkbox" id="rsweak" ${RS.weak ? "checked" : ""}> Include weak matches</label></div>
+  <section class="tier"><div class="tier-label"><h3>All five plans</h3><span class="muted">groups → sub-groups → master plan themes</span></div>
     <div class="flow-box" id="masterflow"></div>
-    <div class="legend"><span><b>Band width</b> = issue–response links.</span><span>Each band takes the colour of the box it leaves, so you can follow a group across, then a plan into the UDF.</span><span>Grey = no matching response, or no clear framework link.</span></div>
+    <div class="legend"><span><b>Band width</b> = issue–response links.</span><span>Each band takes the colour of the box it leaves, so you can follow a group into its sub-groups and on into the plans.</span><span>Grey = no matching response in any plan.</span></div>
     <div id="masterlist"></div></section>
-  <section class="tier"><div class="tier-label"><h3>One plan in detail</h3><span class="muted">sub-groups → themes → objectives, strategies or actions → UDF pillars</span></div>
+  <section class="tier"><div class="tier-label"><h3>One plan in detail</h3><span class="muted">sub-groups → themes → objectives, strategies or actions</span></div>
     <div class="seg" role="group" aria-label="Choose a plan">${btn}</div>
     <div id="plansummary" class="muted" style="font-size:.9rem"></div>
     <div class="flow-box" id="planflow"></div><div id="planlist"></div></section>
-  <section class="tier" id="respond-udf-anchor"><div class="tier-label"><h3>How the plans support the Urban Development Framework</h3><span class="muted">every objective, strategy and action, whether or not an issue points to it</span></div>
-    <p class="lede" style="margin-top:0">${esc(FB.udfNote)}</p>
-    <div class="flow-box" id="udfflow"></div><div id="udflist"></div></section>
   <div class="toolbar"><a class="btn" href="#say">Next: have your say →</a></div>`;
 }
 function drawMaster(){
@@ -176,26 +171,24 @@ function drawMaster(){
     const sb = SUBS[c.group.sub], g = sb._g, rs = issueResponses(c);
     if (!rs.length){ segs.push({col: 0, from: g.key, to: sb.key, style: "stated", c: c.id}, {col: 1, from: sb.key, to: "__noresp", style: "none", c: c.id}); return; }
     rs.forEach(x => {
-      const th = N.get(x.r)._theme.id, ul = udfLink(x.r);
+      const th = N.get(x.r)._theme.id;
       segs.push({col: 0, from: g.key, to: sb.key, style: "stated", c: c.id, r: x.r});
       segs.push({col: 1, from: sb.key, to: th, style: x.style, c: c.id, r: x.r});
-      segs.push({col: 2, from: th, to: ul ? ul.pillar : "__noudf", style: ul ? "proposed" : "none", c: c.id, r: x.r});
     });
   });
   const cols = [
     FB.grouping.groups.map(g => ({id: g.key, label: g.name, color: GCOL(g)})),
     FB.grouping.groups.flatMap(g => g.subs.map(sb => ({id: sb.key, label: sb.name, color: GCOL(g)}))),
     [...planThemes(), {id: "__noresp", label: "No matching response in any plan", color: "var(--none)"}],
-    [...pillars(), NOUDF],
   ];
-  drawSankeyN(box, cols, segs, ["ISSUE GROUPS", "SUB-GROUPS", "MASTER PLAN THEMES", "UDF POLICY PILLARS"], [0.14, 0.35, 0.57, 0.78],
+  drawSankeyN(box, cols, segs, ["ISSUE GROUPS", "SUB-GROUPS", "MASTER PLAN THEMES"], [0.2, 0.47, 0.72],
     (sel, title) => listIssues("#masterlist", sel, title, (id, ss) => responseLines(ss)));
 }
 function responseLines(ss){
   const rs = [...new Map(ss.filter(s => s.r).map(s => [s.r, s])).values()];
   if (!rs.length) return `<div style="font-size:.82rem"><span class="basis b-none">No matching response in any plan</span></div>`;
-  return rs.map(s => { const n = N.get(s.r), ul = udfLink(s.r), u = ul && N.get(ul.udf);
-    return `<div style="font-size:.82rem;margin-top:2px"><span class="pchip" data-p="${n._p}">${SHORT[n._p]}</span> <button class="linkbtn" data-open-any="${esc(s.r)}">${esc((n.code ? n.code + " " : "") + trunc(n.title || n.text, 80))}</button>${u ? ` → <span class="basis b-proposed">UDF ${esc(u.code)}</span> <span class="muted">${esc(trunc(u.title, 60))}</span>` : ""}</div>`; }).join("");
+  return rs.map(s => { const n = N.get(s.r);
+    return `<div style="font-size:.82rem;margin-top:2px"><span class="pchip" data-p="${n._p}">${SHORT[n._p]}</span> ${s.style === "stated" ? `<span class="basis b-action">Documented</span>` : `<span class="basis b-proposed">Proposed</span>`} <button class="linkbtn" data-open-any="${esc(s.r)}">${esc((n.code ? n.code + " " : "") + trunc(n.title || n.text, 90))}</button></div>`; }).join("");
 }
 function drawPlan(){
   const box = $("#planflow"); if (!box) return;
@@ -206,10 +199,9 @@ function drawPlan(){
     if (!rs.length){ if (c.taggedPlans.includes(k)){ segs.push({col: 0, from: sb.key, to: "__gap", style: "none", c: c.id}); nGap++; } return; }
     nIss++;
     rs.forEach(x => {
-      const n = N.get(x.r), ul = udfLink(x.r);
+      const n = N.get(x.r);
       segs.push({col: 0, from: sb.key, to: n._theme.id, style: x.style, c: c.id, r: x.r});
       segs.push({col: 1, from: n._theme.id, to: x.r, style: x.style, c: c.id, r: x.r});
-      segs.push({col: 2, from: x.r, to: ul ? ul.pillar : "__noudf", style: ul ? "proposed" : "none", c: c.id, r: x.r});
     });
   });
   $("#plansummary").textContent = `${FB.planNames[k]}: ${nIss} collated issues connect to its responses. ${nGap} more were tagged to this plan by the engagement team, but nothing in the plan matches them.`;
@@ -217,32 +209,13 @@ function drawPlan(){
   const cols = [
     FB.grouping.groups.flatMap(g => g.subs.map(sb => ({id: sb.key, label: sb.name, color: GCOL(g)}))),
     [...P[k].themes.map(t => ({id: t.id, label: `${t.code} ${t.title}`, color: tcolor(t)})), {id: "__gap", label: "Tagged to this plan, no matching response", color: "var(--none)"}],
-    resp, [...pillars(), NOUDF],
+    resp,
   ];
   if (!segs.length){ box.innerHTML = `<div class="empty">No collated issue connects to this plan.</div>`; return; }
   const respHead = {EMP: "ACTIONS", SDMP: "OBJECTIVES", LMP: "OBJECTIVES", UDMP: "STRATEGIES", TMP: "STRATEGIC DIRECTIONS"}[k];
-  drawSankeyN(box, cols, segs, ["ISSUE SUB-GROUPS", `${label(k, "theme").toUpperCase()}S`, respHead, "UDF POLICY PILLARS"], [0.18, 0.34, 0.54, 0.78],
+  drawSankeyN(box, cols, segs, ["ISSUE SUB-GROUPS", `${label(k, "theme").toUpperCase()}S`, respHead], [0.24, 0.46, 0.66],
     (sel, title) => listIssues("#planlist", sel, title, (id, ss) => responseLines(ss)));
 }
-function drawUdf(){
-  const box = $("#udfflow"); if (!box) return;
-  const segs = [];
-  PLAN_ORDER.forEach(k => {
-    const walk = n => {
-      const isResp = (k === "EMP" && n.kind === "action") || (["SDMP", "LMP", "TMP"].includes(k) && n.kind === "objective") || (k === "UDMP" && n.kind === "strategy");
-      if (isResp){ const ul = udfLink(n.id); segs.push({col: 0, from: k, to: n._theme.id, style: "stated", c: n.id}, {col: 1, from: n._theme.id, to: ul ? ul.pillar : "__noudf", style: ul ? "proposed" : "none", c: n.id}); return; }
-      n.children.forEach(walk);
-    };
-    P[k].themes.forEach(walk);
-  });
-  const cols = [PLAN_ORDER.map(k => ({id: k, label: P[k].name, color: `var(--${k.toLowerCase()})`})), planThemes(), [...pillars(), NOUDF]];
-  drawSankeyN(box, cols, segs, ["MASTER PLANS", "THEMES", "UDF POLICY PILLARS"], [0.2, 0.5, 0.8], (sel, title) => {
-    const rs = [...new Set(sel.map(s => s.c))];
-    $("#udflist").innerHTML = `<div class="flow-list"><h3>${esc(title)} <span class="muted">· ${rs.length} objective${rs.length === 1 ? "" : "s"}, strateg${rs.length === 1 ? "y" : "ies"} or action${rs.length === 1 ? "" : "s"}</span></h3><ol>${rs.map(id => { const n = N.get(id), ul = udfLink(id), u = ul && N.get(ul.udf);
-      return `<li><span class="pchip" data-p="${n._p}">${SHORT[n._p]}</span> <button data-open-any="${esc(id)}">${esc((n.code ? n.code + " " : "") + trunc(n.title || n.text, 90))}</button>${u ? `<div class="muted" style="font-size:.8rem"><span class="basis b-proposed">Proposed · ${ul.conf}</span> UDF ${esc(u.code)} ${esc(u.title)} · shared: ${esc(ul.udfWords.join(", "))}</div>` : `<div class="muted" style="font-size:.8rem">No clear framework link found</div>`}</li>`; }).join("")}</ol></div>`;
-  });
-}
-
 /* ---------- Have your say ---------- */
 function vSay(){
   return `<div><div class="eyebrow">Step 4</div><h2 style="font-size:1.6rem">Have your say</h2>
@@ -263,14 +236,11 @@ EXTRA_VIEWS.respond = vRespond;
 EXTRA_VIEWS.say = vSay;
 EXTRA_VIEWS.engagement = vTold;
 after.grouped = () => drawGroupedFlow();
-after.respond = () => { drawMaster(); drawPlan(); drawUdf(); $("#rsweak")?.addEventListener("change", e => { RS.weak = e.target.checked; drawMaster(); drawPlan(); drawUdf(); });
-  if (S._scrollUdf){ S._scrollUdf = false; setTimeout(() => document.getElementById("respond-udf-anchor")?.scrollIntoView(), 50); } };
+after.respond = () => { drawMaster(); drawPlan(); $("#rsweak")?.addEventListener("change", e => { RS.weak = e.target.checked; drawMaster(); drawPlan(); }); };
 after.engagement = () => {};
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-rsplan]"); if (!t) return;
   RS.plan = t.dataset.rsplan; document.querySelectorAll("[data-rsplan]").forEach(b => b.setAttribute("aria-pressed", b.dataset.rsplan === RS.plan)); drawPlan();
 });
-window.addEventListener("hashchange", () => { if (location.hash === "#respond-udf"){ S._scrollUdf = true; history.replaceState(null, "", "#respond"); route(); } }, true);
-if (location.hash === "#respond-udf"){ S._scrollUdf = true; history.replaceState(null, "", "#respond"); }
 // re-render once the engagement data arrives
 (function waitFB(){ if (FB && ["home", "told", "grouped", "respond"].includes(S.view)) render(); else if (!FB) setTimeout(waitFB, 150); })();
