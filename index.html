@@ -475,12 +475,13 @@ function flowGroups(p){
   return [...groups.values()];
 }
 function vFlow(){
+  if (S.flowSrc !== "plan" && window.fbFlowView) return fbFlowView();
   const p = P[S.flowPlan];
   const btn = ORDER.map(k => `<button data-p="${k}" style="--pc:var(--${k.toLowerCase()})" aria-pressed="${k === S.flowPlan}" data-flowpick="${k}">${SHORT[k]}</button>`).join("");
   const msg = p.linkMode === "none"
     ? `<b>This document does not map its issues to its themes.</b> ${esc(p.linkNote)}`
     : esc(p.linkNote);
-  return `
+  return `${window.flowSrcToggle ? `<div class="toolbar">${flowSrcToggle()}</div>` : ""}
   <div class="flow-head">
     <div><div class="eyebrow">Issues → responses</div><h2 style="font-size:1.5rem">${esc(p.name)}</h2><p>${msg}</p>${p.linkQuote ? `<p class="muted" style="font-size:.85rem">Source: <q>${esc(p.linkQuote)}</q></p>` : ""}</div>
     <div class="seg" role="group" aria-label="Choose a plan">${btn}</div>
@@ -489,7 +490,7 @@ function vFlow(){
   <div class="legend">Band width = number of issues. Click a band or a box on the left to list its issues. Colours on the right are the plan's ${esc(label(p.key, "theme").toLowerCase())}s.</div>
   <div id="flowlist"></div>`;
 }
-after.flow = () => drawFlow();
+after.flow = () => (S.flowSrc !== "plan" && window.drawFbPlanFlow) ? drawFbPlanFlow() : drawFlow();
 function drawFlow(){
   const p = P[S.flowPlan], box = $("#flowbox");
   const groups = flowGroups(p);
@@ -934,3 +935,4 @@ fetch("data.json").then(r => { if (!r.ok) throw new Error(r.status); return r.js
 initCaps();
 </script>
 <script src="engagement.js"></script>
+<script src="engagement-flow.js"></script>

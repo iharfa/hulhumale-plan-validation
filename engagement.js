@@ -55,7 +55,7 @@ fetch("feedback.json").then(r => r.json()).then(j => {
   FB.meetings.forEach(m => FBM[m.key] = m);
   FB.raw.forEach(r => FBI.set(r.id, r));
   FB.compiled.forEach(c => { FBI.set(c.id, c); c.rawMatches.forEach(m => { if (!NOTE_USED.has(m.raw)) NOTE_USED.set(m.raw, []); NOTE_USED.get(m.raw).push(c.id); }); });
-  if (typeof S !== "undefined" && (S.view === "engagement" || S.view === "public-issues")) render();
+  if (typeof S !== "undefined" && ["engagement", "public-issues", "flow"].includes(S.view)) render();
 }).catch(() => {});
 
 const fbLines = s => (s || "").split(/\s*\n\s*|\s+\/\s+/).map(x => x.trim()).filter(x => x && x !== "/");
