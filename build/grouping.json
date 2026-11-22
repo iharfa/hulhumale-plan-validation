@@ -1,0 +1,39 @@
+{
+  "note": "Workshop grouping prepared by the tool. Group names are the session themes the engagement team used in the workbook's “Related theme” column. Sub-group names use only the sub-topic labels from the feedback analysis charts (pages 5–9), joined together. Placing each collated issue in a group is the tool's judgement and is not stated in either source; the session themes on each issue's notes are shown beside it for checking.",
+  "pdfLabels": {
+    "Social (page 5)": ["Services", "Health", "PWD", "Economy", "Security", "Amenities", "Awareness", "Youth", "Inclusion", "Culture", "Disaster", "Local Produce", "Identity", "Elderly", "Affordability", "Information sharing", "Childcare", "Ownership"],
+    "Landscape (page 6)": ["Beach", "Greenery", "Heat", "Noise", "Recreation"],
+    "Transport (page 7)": ["Parking", "Walkability", "Traffic", "Signage", "Pedestrian connectivity", "Enforcement", "Unused vehicles", "Public Transport"],
+    "Environment (page 8)": ["Waste", "Monitoring", "Drainage", "Erosion", "Pest", "Dust", "Flooding", "Coral", "Biodiversity", "Energy", "Hazardous Material"],
+    "Others (page 9)": ["Maintenance", "Frequent changes to plans", "Coordination", "Greater Malé", "Infrastructure", "Skill development", "Density"]
+  },
+  "groups": [
+    {"key": "GOV", "name": "Governance", "subs": [
+      {"labels": ["Coordination", "Greater Malé", "Frequent changes to plans"], "issues": [38, 39, 40, 44]},
+      {"labels": ["Monitoring", "Enforcement", "Maintenance"], "issues": [41, 42, 57]},
+      {"labels": ["Information sharing"], "issues": [34]}]},
+    {"key": "CIA", "name": "Community, Inclusivity & Accessibility", "subs": [
+      {"labels": ["Recreation", "Inclusion", "Youth", "Elderly"], "issues": [6, 11, 29, 30]},
+      {"labels": ["Services", "Health", "Childcare"], "issues": [5, 12, 37, 45]},
+      {"labels": ["Beach", "Amenities"], "issues": [15, 49, 52, 53]},
+      {"labels": ["Awareness", "Ownership", "PWD"], "issues": [10, 46, 48]}]},
+    {"key": "SSW", "name": "Safety, Security & Wellbeing", "subs": [
+      {"labels": ["Traffic", "Unused vehicles"], "issues": [3, 4, 47]},
+      {"labels": ["Security"], "issues": [23, 32]},
+      {"labels": ["Disaster"], "issues": [22, 27, 28]}]},
+    {"key": "ENV", "name": "Environment & Resilience", "subs": [
+      {"labels": ["Waste", "Dust", "Noise", "Hazardous Material"], "issues": [13, 14, 25, 33]},
+      {"labels": ["Drainage", "Flooding", "Erosion"], "issues": [24, 26, 50]},
+      {"labels": ["Greenery", "Biodiversity", "Coral"], "issues": [7, 55, 58]},
+      {"labels": ["Heat", "Energy", "Pest"], "issues": [43, 54, 56]}]},
+    {"key": "UFI", "name": "Urban Form, Infrastructure & Aesthetic", "subs": [
+      {"labels": ["Infrastructure", "Density"], "issues": [18, 35, 36]}]},
+    {"key": "UIM", "name": "Urban Infrastructure & Mobility", "subs": [
+      {"labels": ["Parking"], "issues": [1]},
+      {"labels": ["Public Transport"], "issues": [2, 16]},
+      {"labels": ["Walkability", "Pedestrian connectivity", "Signage"], "issues": [17, 31, 51]}]},
+    {"key": "ECI", "name": "Economy & Cultural Integration", "subs": [
+      {"labels": ["Economy", "Affordability", "Local Produce"], "issues": [9, 19, 20, 59]},
+      {"labels": ["Culture", "Identity", "Skill development"], "issues": [8, 21, 60]}]}
+  ]
+}

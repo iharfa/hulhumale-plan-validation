@@ -3,8 +3,9 @@
    responses are either documented (wording reused in a plan's issue table, or the engagement team's
    own plan tags) or labelled as proposed. Loaded after the main script; shares its globals. */
 "use strict";
-let FB = null, FBI = new Map(), FBM = {}, NOTE_USED = new Map();
-const FBS = {meetings: [], plan: "", q: "", sel: null, tab: "issues", nq: "", nmeet: "", nplan: "", basis: "both", weak: false};
+let FB = null, FBI = new Map(), FBM = {}, NOTE_USED = new Map(), GRP = {}, SUBS = {};
+const GCOL = g => `var(--c${(g._i % 8) + 1})`;
+const FBS = {sub: "", meetings: [], plan: "", q: "", sel: null, tab: "issues", nq: "", nmeet: "", nplan: "", basis: "both", weak: false};
 const MEET_SHORT = {HDC: "HDC internal", INST: "Institutions", NGO: "NGOs & associations", STU: "Students", PUB1: "Public session 1", PUB2: "Public session 2"};
 const PLAN_ORDER = ["SDMP", "LMP", "TMP", "EMP", "UDMP"];
 
@@ -44,6 +45,16 @@ const PLAN_ORDER = ["SDMP", "LMP", "TMP", "EMP", "UDMP"];
   .b-proposed{color:var(--c2);border-style:dashed} .b-proposed::before{background:transparent;border:1px dashed currentColor}
   .b-tagged{color:var(--accent)}
   .ntable td,.ntable th{font-size:.84rem}
+  .grp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+  .grp-card{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--gc);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+  .grp-card h4{margin:0;font-family:var(--f-display);font-size:1rem}
+  .sub-row{display:flex;flex-direction:column;gap:4px;border-top:1px dashed var(--line);padding-top:6px}
+  .sub-row > button{all:unset;cursor:pointer;font-weight:600;font-size:.88rem} .sub-row > button:hover{color:var(--accent);text-decoration:underline}
+  .sub-row .iss{display:flex;flex-wrap:wrap;gap:4px}
+  .sub-row .iss button{font-size:.76rem;padding:2px 7px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink-2);cursor:pointer}
+  .sub-row .iss button:hover{border-color:var(--gc);color:var(--ink)}
+  .ghead{padding:10px 14px 2px;font-size:.78rem;font-weight:700;color:var(--ink);border-left:4px solid var(--gc);margin-top:6px}
+  .shead{padding:6px 14px 2px 22px;font-size:.72rem;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase}
   .flow-legend-line{display:inline-block;width:22px;height:8px;border-radius:2px;vertical-align:middle;margin-right:4px}
   @media (max-width:860px){ .eng-strip{grid-template-columns:repeat(2,minmax(0,1fr))} .eng-strip > div:nth-child(2){border-right:0} .eng-strip > div:nth-child(2)::after{display:none} .ana,.fb-wrap{grid-template-columns:minmax(0,1fr)} }`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
@@ -54,6 +65,7 @@ fetch("feedback.json").then(r => r.json()).then(j => {
   FB = j;
   FB.meetings.forEach(m => FBM[m.key] = m);
   FB.raw.forEach(r => FBI.set(r.id, r));
+  (FB.grouping?.groups || []).forEach((g, gi) => { GRP[g.key] = g; g._i = gi; g.subs.forEach(sb => { SUBS[sb.key] = sb; sb._g = g; }); });
   FB.compiled.forEach(c => { FBI.set(c.id, c); c.rawMatches.forEach(m => { if (!NOTE_USED.has(m.raw)) NOTE_USED.set(m.raw, []); NOTE_USED.get(m.raw).push(c.id); }); });
   if (typeof S !== "undefined" && ["engagement", "public-issues", "flow"].includes(S.view)) render();
 }).catch(() => {});
@@ -95,6 +107,7 @@ function vEngagement(){
   <section class="tier"><div class="tier-label"><h3>The sessions</h3><span class="muted">From the feedback analysis, page 2</span></div>
     <div class="meet-grid">${FB.meetings.map(m => { const n = FB.raw.filter(r => r.meeting === m.key).length, ci = FB.compiled.filter(c => c.meetings.includes(m.key)).length;
       return `<div class="meet"><h4>${esc(MEET_SHORT[m.key])}</h4><div class="muted">${esc(m.date)}</div><div>${esc(m.participants)}</div><div class="muted">${n} notes · in ${ci} collated issues</div><button class="linkbtn" data-fbmeet="${m.key}">See this session's notes</button></div>`; }).join("")}</div></section>
+  ${groupingSection()}
   <section class="tier"><div class="tier-label"><h3>Issue journey</h3><span class="muted">sessions → collated issues → plans</span></div>
     <div class="toolbar"><div class="seg" role="group" aria-label="Plan links to show">
       <button data-fbbasis="both" aria-pressed="${FBS.basis === "both"}">Tags and proposed matches</button>
@@ -113,6 +126,83 @@ function vEngagement(){
     <div class="points">${A.sections.map(s => `<div class="panel"><h4>${esc(s.plan)}</h4><div class="muted" style="font-size:.78rem">${esc(s.total || "")} · page ${s.page}</div><ul>${s.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>${s.note ? `<div class="muted" style="font-size:.78rem;margin-top:4px">${esc(s.note)}</div>` : ""}</div>`).join("")}</div></div></section>
   ${noMatch.length ? `<section class="panel"><h3 style="font-size:1rem">Collated issues with no clear match in any plan</h3><p class="muted" style="font-size:.88rem;margin:4px 0 8px">Their notes carry no plan tag, no plan lists the same wording, and no plan response is a medium or strong word match${FBS.weak ? "" : " (weak matches are hidden)"}. Worth checking at the workshop.</p><ul>${noMatch.map(c => `<li><button class="linkbtn" data-fbopen="${c.id}" style="font-size:.92rem">${esc(c.summary)}</button></li>`).join("")}</ul></section>` : ""}`;
 }
+function groupingSection(){
+  if (!FB.grouping) return "";
+  return `<section class="tier"><div class="tier-label"><h3>The issues in ${FB.grouping.groups.length} groups</h3><span class="muted">${FB.grouping.groups.reduce((a, g) => a + g.subs.length, 0)} sub-groups · all ${FB.compiled.length} collated issues</span></div>
+    <div class="note-why">${esc(FB.grouping.note)}</div>
+    <div class="grp-grid">${FB.grouping.groups.map(g => `<div class="grp-card" style="--gc:${GCOL(g)}"><h4>${esc(g.name)} <span class="muted" style="font-weight:400;font-size:.82rem">· ${g.subs.reduce((a, s) => a + s.issues.length, 0)} issues</span></h4>
+      ${g.subs.map(sb => `<div class="sub-row"><button data-fbsub="${sb.key}">${esc(sb.name)} <span class="muted" style="font-weight:400">· ${sb.issues.length}</span></button><div class="iss">${sb.issues.map(id => `<button data-fbopen="${id}" title="${esc(FBI.get(id).summary)}">${esc(trunc(FBI.get(id).summary.replace(/\s*\n\s*/g, " "), 34))}</button>`).join("")}</div></div>`).join("")}</div>`).join("")}</div>
+    <div class="tier-label" style="margin-top:6px"><h3 style="font-size:.95rem">Groups → sub-groups → plans</h3><span class="muted">Band width = number of issue links</span></div>
+    <div class="flow-box" id="grpflow"></div><div id="grpflowlist"></div></section>`;
+}
+function drawGroupFlow(){
+  const box = $("#grpflow"); if (!box || !FB.grouping) return;
+  const segs = [];
+  FB.compiled.forEach(c => {
+    const sb = SUBS[c.group.sub], g = sb._g;
+    segs.push({col: 0, from: g.key, to: sb.key, style: "stated", c: c.id});
+    const rp = respPlans(c);
+    if (!rp.size) segs.push({col: 1, from: sb.key, to: "__none", style: "none", c: c.id});
+    rp.forEach((how, k) => segs.push({col: 1, from: sb.key, to: k, style: how === "proposed" ? "proposed" : "stated", c: c.id}));
+  });
+  const cols = [
+    FB.grouping.groups.map(g => ({id: g.key, label: g.name, color: GCOL(g)})),
+    FB.grouping.groups.flatMap(g => g.subs.map(sb => ({id: sb.key, label: sb.name, color: GCOL(g)}))),
+    [...PLAN_ORDER.map(k => ({id: k, label: FB.planNames[k], color: `var(--${k.toLowerCase()})`})), {id: "__none", label: "No clear match", color: "var(--none)"}],
+  ];
+  drawSankeyN(box, cols, segs, ["GROUPS", "SUB-GROUPS", "PLANS"], [0.22, 0.50, 0.78], (sel, title) => {
+    const ids = [...new Set(sel.map(u => u.c))];
+    $("#grpflowlist").innerHTML = `<div class="flow-list"><h3>${esc(title)} <span class="muted">· ${ids.length} collated issue${ids.length === 1 ? "" : "s"}</span></h3><ol>${ids.map(id => `<li><button data-fbopen="${id}">${esc(FBI.get(id).summary)}</button> <span class="muted" style="font-size:.8rem">${esc(SUBS[FBI.get(id).group.sub].name)}</span></li>`).join("")}</ol></div>`;
+  });
+}
+/* Generic three-column Sankey. cols: [[{id,label,color}]...]; segs: [{col, from, to, style, c}], col = index of the left column. */
+function drawSankeyN(box, cols, segs, heads, xs, onSelect){
+  const used = cols.map((nodes, ci) => nodes.filter(n => segs.some(s => (s.col === ci && s.from === n.id) || (s.col === ci - 1 && s.to === n.id))));
+  used.forEach((nodes, ci) => nodes.forEach(n => { n.inU = segs.filter(s => s.col === ci - 1 && s.to === n.id).length; n.outU = segs.filter(s => s.col === ci && s.from === n.id).length; }));
+  const W = Math.max(1100, box.clientWidth - 2), padT = 30, minH = 12, nw = 10;
+  const X = xs.map(x => Math.round(W * x));
+  const rows = Math.max(...used.map(a => a.length));
+  const gaps = used.map(a => a.length > 25 ? 4 : 10);
+  const H = Math.max(480, rows * 24 + 60);
+  const tot = Math.max(...used.map(a => a.reduce((t, n) => t + Math.max(n.inU, n.outU), 0)));
+  const k = Math.max(1.5, Math.min(16, (H - padT - rows * (Math.min(...gaps) + minH)) / tot));
+  let bottom = 0;
+  used.forEach((nodes, ci) => { let y = padT; nodes.forEach(n => { n.h = Math.max(minH, Math.max(n.inU, n.outU) * k); n.y = y; y += n.h + gaps[ci]; }); bottom = Math.max(bottom, y); });
+  const pos = used.map(nodes => new Map(nodes.map((n, i) => [n.id, i])));
+  const oOut = used.map(nodes => new Map(nodes.map(n => [n.id, n.y]))), oIn = used.map(nodes => new Map(nodes.map(n => [n.id, n.y])));
+  const nodeBy = used.map(nodes => new Map(nodes.map(n => [n.id, n])));
+  const SO = {stated: 0, proposed: 1, none: 2};
+  let svg = "";
+  [...segs].sort((a, b) => a.col - b.col || pos[a.col].get(a.from) - pos[b.col].get(b.from) || pos[a.col + 1].get(a.to) - pos[b.col + 1].get(b.to) || SO[a.style] - SO[b.style]).forEach(s => {
+    const y0 = oOut[s.col].get(s.from), y1 = oIn[s.col + 1].get(s.to);
+    oOut[s.col].set(s.from, y0 + k); oIn[s.col + 1].set(s.to, y1 + k);
+    const x0 = X[s.col] + nw, x1 = X[s.col + 1], cx = (x0 + x1) / 2;
+    const color = s.col === 0 ? nodeBy[0].get(s.from).color : nodeBy[s.col + 1].get(s.to).color;
+    const d = `M${x0},${y0} C${cx},${y0} ${cx},${y1} ${x1},${y1} L${x1},${y1 + k} C${cx},${y1 + k} ${cx},${y0 + k} ${x0},${y0 + k} Z`;
+    const st = s.style === "proposed" ? `fill="${color}" fill-opacity=".13" stroke="${color}" stroke-dasharray="3 3" stroke-width=".8"` : `fill="${color}" fill-opacity="${s.style === "none" ? ".3" : ".45"}"`;
+    svg += `<path class="lk" d="${d}" ${st} data-col="${s.col}" data-from="${esc(s.from)}" data-to="${esc(s.to)}"><title>${esc(nodeBy[s.col].get(s.from).label)} → ${esc(nodeBy[s.col + 1].get(s.to).label)}${s.style === "proposed" ? " (proposed)" : ""}</title></path>`;
+  });
+  const fit = (t, px) => { const m = Math.floor(px / 6.1); return t.length > m ? t.slice(0, m - 1) + "…" : t; };
+  used.forEach((nodes, ci) => nodes.forEach(n => {
+    const last = ci === used.length - 1, first = ci === 0;
+    const tx = first ? X[ci] - 6 : X[ci] + nw + 6, anchor = first ? "end" : "start";
+    const room = first ? X[ci] - 12 : (last ? W - X[ci] - 24 : X[ci + 1] - X[ci] - 30);
+    svg += `<g class="nd" data-colnode="${ci}" data-id="${esc(n.id)}"><rect x="${X[ci]}" y="${n.y}" width="${nw}" height="${n.h}" rx="2" fill="${n.color}"></rect><text x="${tx}" y="${n.y + Math.min(n.h / 2, 10) + 4}" text-anchor="${anchor}" style="font-size:11.5px">${esc(fit(n.label, room))}</text><title>${esc(n.label)}</title></g>`;
+  }));
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${bottom + 12}" width="${W}" height="${bottom + 12}" role="img" aria-label="${esc(heads.join(" to "))}">${heads.map((h, i) => `<text class="colh" x="${i === 0 ? X[i] + nw : X[i]}" y="16" text-anchor="${i === 0 ? "end" : "start"}">${esc(h)}</text>`).join("")}${svg}</svg>`;
+  box.classList.remove("has-sel");
+  box.onclick = e => {
+    const el = e.target.closest("[data-colnode],[data-col]"); if (!el) return;
+    let sel, title;
+    if (el.dataset.colnode != null){ const ci = +el.dataset.colnode, id = el.dataset.id; sel = segs.filter(s => (s.col === ci && s.from === id) || (s.col === ci - 1 && s.to === id)); title = nodeBy[ci].get(id).label; }
+    else { const ci = +el.dataset.col; sel = segs.filter(s => s.col === ci && s.from === el.dataset.from && s.to === el.dataset.to); title = `${nodeBy[ci].get(el.dataset.from).label} → ${nodeBy[ci + 1].get(el.dataset.to).label}`; }
+    const cs = new Set(sel.map(s => s.c));
+    box.classList.add("has-sel");
+    box.querySelectorAll(".lk").forEach(p => p.classList.toggle("on", segs.some(s => cs.has(s.c) && String(s.col) === p.dataset.col && s.from === p.dataset.from && s.to === p.dataset.to)));
+    onSelect(sel, title);
+  };
+}
+
 function drawFbFlow(){
   const box = $("#fbflow"); if (!box || !FB) return;
   const units = [];
@@ -212,8 +302,18 @@ function drawFbList(){
     if (FBS.plan && FBS.plan !== "__none" && !rp.has(FBS.plan)) return false;
     return true;
   });
-  el.innerHTML = list.map(c => { const nc = comments.filter(x => x.target === "FB:" + c.id).length;
-    return `<button class="row" data-fbsel="${c.id}" aria-selected="${FBS.sel === c.id}"><span class="n" style="min-width:22px">${esc(c.n)}</span><span class="t">${esc(c.summary)}<br><span class="muted" style="font-size:.76rem">${c.meetings.length ? c.meetings.map(m => MEET_SHORT[m]).join(" · ") : "Session not recorded"}</span></span>${nc ? `<span class="n">💬${nc}</span>` : ""}</button>`; }).join("") || `<div class="empty">No collated issues match.</div>`;
+  const row = c => { const nc = comments.filter(x => x.target === "FB:" + c.id).length;
+    return `<button class="row" data-fbsel="${c.id}" aria-selected="${FBS.sel === c.id}"><span class="n" style="min-width:22px">${esc(c.n)}</span><span class="t">${esc(c.summary)}<br><span class="muted" style="font-size:.76rem">${c.meetings.length ? c.meetings.map(m => MEET_SHORT[m]).join(" · ") : "Session not recorded"}</span></span>${nc ? `<span class="n">💬${nc}</span>` : ""}</button>`; };
+  if (!FB.grouping){ el.innerHTML = list.map(row).join("") || `<div class="empty">No collated issues match.</div>`; return; }
+  const keep = new Set(list.filter(c => !FBS.sub || c.group.sub === FBS.sub).map(c => c.id));
+  let html = FBS.sub ? `<div class="toolbar" style="padding:8px 14px"><span class="mchip">${esc(SUBS[FBS.sub].name)}</span><button class="linkbtn" data-fbsub="">Show all groups</button></div>` : "";
+  FB.grouping.groups.forEach(g => {
+    const subs = g.subs.filter(sb => sb.issues.some(id => keep.has(id)));
+    if (!subs.length) return;
+    html += `<div class="ghead" style="--gc:${GCOL(g)}">${esc(g.name)}</div>`;
+    subs.forEach(sb => { html += `<div class="shead">${esc(sb.name)}</div>` + sb.issues.filter(id => keep.has(id)).map(id => row(FBI.get(id))).join(""); });
+  });
+  el.innerHTML = html || `<div class="empty">No collated issues match.</div>`;
 }
 function drawFbDetail(){
   const el = $("#fbdetail"); if (!el) return;
@@ -229,6 +329,9 @@ function drawFbDetail(){
     <h3>${esc(c.summary)}</h3>
     ${c.details ? `<ul class="fb-lines">${fbLines(c.details).map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}
     ${c.solution ? `<div class="fb-sec"><h4>Solutions proposed by stakeholders</h4><ul class="fb-lines">${fbLines(c.solution).map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>` : ""}
+    ${c.group ? (() => { const sb = SUBS[c.group.sub], g = sb._g, th = Object.entries(c.group.noteThemes);
+      return `<div class="fb-sec"><h4>Workshop group</h4><div style="font-size:.92rem"><span class="mchip" style="border-left:4px solid ${GCOL(g)}">${esc(g.name)}</span> › <button class="linkbtn" data-fbsub="${sb.key}">${esc(sb.name)}</button></div>
+        <div class="muted" style="font-size:.78rem">Placed by the tool for the workshop. ${th.length ? `Session themes on its notes: ${th.map(([t, n]) => `${esc(t)} (${n})`).join(", ")}${c.group.agrees ? " (matches the group)." : " (differs from the group; check this placement)."}` : "Its notes carry no session theme."}</div></div>`; })() : ""}
     <div class="fb-sec"><h4>Sessions</h4><div class="chips">${c.meetings.length ? c.meetings.map(m => `<span class="mchip">${esc(MEET_SHORT[m])} · ${esc(FBM[m].date.split(",")[0])}</span>`).join("") : `<span class="muted">Not recorded in the workbook</span>`}</div>${c.meetingCell ? `<div class="muted" style="font-size:.78rem">Recorded as: “${esc(c.meetingCell.replace(/\n/g, " "))}”</div>` : ""}</div>
     <div class="fb-sec"><h4>Built from these session notes · ${notes.length}</h4>
       ${notes.length ? notes.map(({r, shared}) => noteCard(r, shared)).join("") : `<div class="muted">No session note shares this issue's wording.</div>`}
@@ -297,7 +400,7 @@ window.fbSourcesHTML = () => !FB ? "" : `<div class="panel"><h3 style="font-size
 function fbOpen(id){ FBS.sel = id; FBS.tab = "issues"; if (S.view !== "public-issues") go("public-issues"); else render(); }
 EXTRA_VIEWS.engagement = vEngagement;
 EXTRA_VIEWS["public-issues"] = vPublic;
-after.engagement = () => { drawFbFlow(); $("#fbweak")?.addEventListener("change", e => { FBS.weak = e.target.checked; drawFbFlow(); }); };
+after.engagement = () => { drawGroupFlow(); drawFbFlow(); $("#fbweak")?.addEventListener("change", e => { FBS.weak = e.target.checked; drawFbFlow(); }); };
 after["public-issues"] = () => {
   if (FBS.tab === "notes"){
     $("#nq")?.addEventListener("input", e => { FBS.nq = e.target.value; const y = scrollY; render(); scrollTo(0, y); $("#nq").focus(); $("#nq").setSelectionRange(FBS.nq.length, FBS.nq.length); });
@@ -315,6 +418,7 @@ document.addEventListener("click", e => {
   else if (d.fbsel){ FBS.sel = d.fbsel; document.querySelectorAll("#fblist .row").forEach(r => r.setAttribute("aria-selected", r.dataset.fbsel === FBS.sel)); drawFbDetail(); if (matchMedia("(max-width:860px)").matches) $("#fbdetail")?.scrollIntoView(); }
   else if (d.fbm){ FBS.meetings = FBS.meetings.includes(d.fbm) ? FBS.meetings.filter(x => x !== d.fbm) : [...FBS.meetings, d.fbm]; render(); }
   else if (d.fbtab){ FBS.tab = d.fbtab; render(); }
+  else if (d.fbsub != null){ FBS.sub = d.fbsub; FBS.tab = "issues"; if (S.view !== "public-issues") go("public-issues"); else drawFbList(); }
   else if (d.fbbasis){ FBS.basis = d.fbbasis; document.querySelectorAll("[data-fbbasis]").forEach(b => b.setAttribute("aria-pressed", b.dataset.fbbasis === FBS.basis)); drawFbFlow(); }
   else if (d.fbmeet){ FBS.tab = "notes"; FBS.nmeet = d.fbmeet; go("public-issues"); }
 });
