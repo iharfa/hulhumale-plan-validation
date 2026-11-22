@@ -77,6 +77,7 @@ function respPlans(c){
   c.taggedPlans.forEach(k => out.set(k, "tagged"));
   (c.traces || []).forEach(t => out.set(t.plan, out.get(t.plan) === "tagged" ? "tagged" : "trace"));
   strongProps(c).forEach(p => { if (!out.has(p.plan)) out.set(p.plan, "proposed"); });
+  (c.related || []).forEach(r => { if (!out.has(r.plan)) out.set(r.plan, "related"); });
   return out;
 }
 
@@ -378,7 +379,11 @@ function drawFbDetail(){
           <div class="crumb">${crumbHTML(n)}</div><button class="linkbtn" data-open-any="${esc(n.id)}" style="color:var(--ink);font-size:.9rem;text-align:left"><span class="code">${esc(n.code)}</span>${esc(n.title || n.text)}</button>
           <div class="evid"><b>Shared words:</b> ${p.issueWords.map((w, i) => w.toLowerCase() === (p.targetWords[i] || "").toLowerCase() ? esc(w) : `${esc(w)} / ${esc(p.targetWords[i] || "")}`).join(", ")}</div></div>`; }).join("")).join("")
         : `<div class="note-why">No plan response shares this issue's headline words${FBS.weak ? "" : " (weak matches hidden)"}. This may be a gap.</div>`}
-      <div class="muted" style="font-size:.78rem">Proposed matches are found by shared words between the issue and the plan text. They are not stated in any document and need checking by the plan teams.</div></div>
+      ${(c.related || []).length ? `<div class="fb-sec" style="margin-top:6px"><h4>Related content in the plans</h4>${c.related.map(x => { const n = N.get(x.target); if (!n) return "";
+        return `<div class="resp-row" style="--tc:var(--${x.plan.toLowerCase()})"><div class="toolbar"><span class="pchip" data-p="${x.plan}">${esc(SHORT[x.plan])}</span><span class="basis" style="color:var(--c4)">Related content</span>${c.taggedPlans.includes(x.plan) ? `<span class="basis b-tagged">Plan tagged on notes</span>` : ""}</div>
+          <div class="crumb">${crumbHTML(n)}</div><button class="linkbtn" data-open-any="${esc(n.id)}" style="color:var(--ink);font-size:.9rem;text-align:left"><span class="code">${esc(n.code)}</span>${esc(n.title || n.text)}</button>
+          <div class="evid"><b>Related words:</b> ${window.relatedEvidence ? relatedEvidence(x) : ""}</div></div>`; }).join("")}</div>` : ""}
+      <div class="muted" style="font-size:.78rem">Proposed matches share words with the plan text; related content is found in a response's detail through groups of related words (listed under About this information). Neither is stated in any document; both need checking by the plan teams.</div></div>
     ${fbCommentBox("FB:" + c.id)}
   </div>`;
   wireFbComment(el, "FB:" + c.id);
@@ -426,7 +431,8 @@ function wireFbComment(root, target){
 window.fbTargetHTML = id => { const c = FB && FBI.get(String(id).replace(/^FB:/, "")); return c ? `<span class="mchip">Engagement</span> <button class="linkbtn" data-fbopen="${c.id}">${esc(c.summary)}</button><div class="muted" style="font-size:.76rem">Collated issue</div>` : esc(id); };
 
 /* ---------- source check addition ---------- */
-window.fbSourcesHTML = () => !FB ? "" : `<div class="panel"><h3 style="font-size:1rem">Engagement records: things found while reading them (${FB.notes.length})</h3>
+window.fbSourcesHTML = () => !FB ? "" : `${FB.relatedGroups ? `<div class="panel"><h3 style="font-size:1rem">Related words used to find related content</h3><p class="muted" style="font-size:.88rem;margin:4px 0 8px">${esc(FB.relatedNote)}</p>
+  <dl class="kv">${Object.entries(FB.relatedGroups).map(([g, ws]) => `<dt>${esc(g)}</dt><dd>${esc(ws.join(", "))}</dd>`).join("")}</dl></div>` : ""}<div class="panel"><h3 style="font-size:1rem">Engagement records: things found while reading them (${FB.notes.length})</h3>
   <p class="muted" style="font-size:.88rem;margin:4px 0 8px">From <span class="mono">${esc(FB.sources.workbook)}</span> and <span class="mono">${esc(FB.sources.analysis)}</span>.</p>
   ${FB.notes.map(n => `<div class="inote"><span class="muted mono">•</span><div>${esc(n.note)}</div></div>`).join("")}</div>`;
 

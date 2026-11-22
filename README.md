@@ -36,10 +36,13 @@ Engagement data, from `stakeholder engagement, compiled data.xlsx` and the text 
 ```bash
 python build/extract_feedback.py <workbook.xlsx> <analysis_pdf_text.txt> build/feedback_raw.json
 python build/compare_feedback.py data.json build/feedback_raw.json feedback.json
+python build/group_feedback.py build/grouping.json <workbook.xlsx> feedback.json feedback.json
+python build/map_udf.py data.json feedback.json
+python build/related_feedback.py data.json build/related_terms.json feedback.json
 python build/verify_feedback.py <workbook.xlsx> <analysis_pdf_text.txt> feedback.json
 ```
 
-How collated issues link to plans: **plan tags** come from the engagement team's tags on the session notes a collated issue reuses word for word; **documented traces** are feedback wording that a plan's own issue table repeats; **proposed** matches are shared headline words with a plan response and are not stated in any document.
+How collated issues link to plans: **plan tags** come from the engagement team's tags on the session notes a collated issue reuses word for word; **documented traces** are feedback wording that a plan's own issue table repeats; **proposed** matches are shared headline words with a plan response; **related content** is found anywhere in a response (including sub-actions, KPIs and outputs) through the word groups in `build/related_terms.json`, for issues with no proposed match in a plan they are tagged to. Only documented traces are stated in a document.
 
 Requires Python 3.9+, `python-docx` and `openpyxl`.
 

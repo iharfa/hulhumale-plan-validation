@@ -1,0 +1,278 @@
+{
+  "note": "Groups of related words used to find plan content that addresses an issue in different words. A plan response counts as related content when a word group found in the issue's headline also appears anywhere in the response, including its sub-actions, KPIs and outputs. These groups were written for this tool and can be edited.",
+  "groups": {
+    "Heat and cooling": [
+      "heat",
+      "cooling",
+      "cool",
+      "shade",
+      "shaded",
+      "shading",
+      "canopy",
+      "temperature",
+      "thermal"
+    ],
+    "Greening and trees": [
+      "greenery",
+      "greening",
+      "tree",
+      "trees",
+      "planting",
+      "vegetation",
+      "canopy",
+      "landscaping",
+      "native"
+    ],
+    "Flooding and drainage": [
+      "flood",
+      "flooding",
+      "floods",
+      "drainage",
+      "stormwater",
+      "pooling",
+      "rainfall",
+      "runoff",
+      "sewer",
+      "sewerage"
+    ],
+    "Waste and litter": [
+      "waste",
+      "litter",
+      "littering",
+      "dustbin",
+      "dustbins",
+      "bins",
+      "recycling",
+      "garbage",
+      "dumping",
+      "trash",
+      "cleanliness"
+    ],
+    "Parking and vehicles": [
+      "parking",
+      "parked",
+      "vehicle",
+      "vehicles",
+      "kerbside",
+      "curbside",
+      "congestion"
+    ],
+    "Walking and pavements": [
+      "walkability",
+      "walking",
+      "walkway",
+      "walkways",
+      "pedestrian",
+      "pedestrians",
+      "footpath",
+      "footpaths",
+      "pavement",
+      "pavements",
+      "sidewalk"
+    ],
+    "Accessibility": [
+      "accessible",
+      "accessibility",
+      "wheelchair",
+      "disability",
+      "disabilities",
+      "universal",
+      "tactile",
+      "ramps",
+      "pwd",
+      "inclusive"
+    ],
+    "Safety and security": [
+      "crime",
+      "security",
+      "cctv",
+      "surveillance",
+      "lighting",
+      "safety",
+      "unsafe",
+      "gang"
+    ],
+    "Biodiversity": [
+      "biodiversity",
+      "habitat",
+      "species",
+      "flora",
+      "fauna",
+      "ecological",
+      "ecology",
+      "coral",
+      "reef"
+    ],
+    "Coast and beach": [
+      "coastal",
+      "coast",
+      "shoreline",
+      "erosion",
+      "beach",
+      "beaches",
+      "waterfront",
+      "swimming",
+      "lagoon"
+    ],
+    "Maintenance": [
+      "maintenance",
+      "maintained",
+      "maintain",
+      "repair",
+      "repairs",
+      "upkeep"
+    ],
+    "Data and information": [
+      "data",
+      "information",
+      "transparency",
+      "transparent",
+      "dataset",
+      "datasets",
+      "dashboard",
+      "publish",
+      "inventory"
+    ],
+    "Community and participation": [
+      "community",
+      "communities",
+      "cohesion",
+      "belonging",
+      "participation",
+      "engagement",
+      "residents",
+      "association",
+      "associations",
+      "stewardship"
+    ],
+    "Health and wellbeing": [
+      "health",
+      "healthcare",
+      "clinic",
+      "clinics",
+      "hospital",
+      "hospitals",
+      "wellbeing",
+      "wellness",
+      "fitness"
+    ],
+    "Children, youth and older people": [
+      "children",
+      "child",
+      "childcare",
+      "daycare",
+      "youth",
+      "elderly",
+      "older",
+      "play",
+      "playground",
+      "playgrounds"
+    ],
+    "Economy and livelihoods": [
+      "sme",
+      "smes",
+      "business",
+      "businesses",
+      "entrepreneurship",
+      "market",
+      "markets",
+      "employment",
+      "jobs",
+      "livelihoods",
+      "economic",
+      "kiosks"
+    ],
+    "Noise, dust and air": [
+      "noise",
+      "dust",
+      "air",
+      "pollution",
+      "construction",
+      "emissions"
+    ],
+    "Pests and disease": [
+      "pest",
+      "pests",
+      "vector",
+      "mosquito",
+      "mosquitoes",
+      "rats",
+      "pigeons",
+      "dengue"
+    ],
+    "Disaster and emergency": [
+      "disaster",
+      "disasters",
+      "emergency",
+      "evacuation",
+      "preparedness",
+      "responders",
+      "ambulance"
+    ],
+    "Public transport": [
+      "bus",
+      "buses",
+      "transit",
+      "public transport",
+      "route",
+      "routes",
+      "stops",
+      "taxi"
+    ],
+    "Housing and affordability": [
+      "housing",
+      "affordable",
+      "affordability",
+      "rent",
+      "rental",
+      "homes"
+    ],
+    "Energy": [
+      "energy",
+      "solar",
+      "renewable",
+      "electricity",
+      "power"
+    ],
+    "Culture and identity": [
+      "culture",
+      "cultural",
+      "heritage",
+      "identity",
+      "art",
+      "arts",
+      "murals"
+    ],
+    "Telecommunications and utilities": [
+      "telecom",
+      "telecommunications",
+      "telco",
+      "telcos",
+      "utility",
+      "utilities"
+    ],
+    "Planning governance": [
+      "coordination",
+      "monitoring",
+      "enforcement",
+      "compliance",
+      "governance",
+      "mandate",
+      "mandates",
+      "policy",
+      "accountability"
+    ],
+    "Public amenities": [
+      "toilet",
+      "toilets",
+      "restroom",
+      "restrooms",
+      "seating",
+      "benches",
+      "fountain",
+      "fountains",
+      "refill",
+      "amenities"
+    ]
+  }
+}

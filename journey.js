@@ -26,6 +26,7 @@ const RS = {plan: "EMP", weak: false};
   .subnav a[aria-current="page"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   .subnav span{font-size:.78rem;color:var(--ink-3);margin-right:4px}
   .lede{max-width:72ch;color:var(--ink-2);margin:6px 0 0}
+  .b-related{color:var(--c4)}
   .callout{background:var(--accent-soft);border-radius:var(--r);padding:10px 14px;font-size:.9rem}
   @media (max-width:760px){ .hier .row4{grid-template-columns:repeat(2,minmax(0,1fr))} }`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
@@ -57,12 +58,15 @@ render = function(){
 };
 
 /* ---------- link helpers ---------- */
+window.relatedEvidence = r => r.groups.map(h => `${esc(h.group)}: ${esc(h.issueWords.join(", "))} ~ ${esc(h.planWords.join(", "))}${h.where === "title" ? "" : ` <span class="muted">(in ${esc(h.where)})</span>`}`).join("; ");
+
 const udfLink = rid => { const l = FB?.udfLinks?.[rid]; return l && (RS.weak || l.conf !== "low") ? l : null; };
 const props = c => c.proposals.filter(p => RS.weak || p.conf !== "low");
 function issueResponses(c){  // [{r, plan, style}]
   const out = [];
   (c.traces || []).forEach(t => t.links.forEach(l => { if (N.get(l)) out.push({r: l, plan: t.plan, style: "stated"}); }));
   props(c).forEach(p => { if (N.get(p.target) && !out.some(o => o.r === p.target)) out.push({r: p.target, plan: p.plan, style: "proposed", conf: p.conf, words: p.issueWords}); });
+  (c.related || []).forEach(x => { if (N.get(x.target) && !out.some(o => o.r === x.target)) out.push({r: x.target, plan: x.plan, style: "related", rel: x}); });
   return out;
 }
 const pillars = () => P.UDF.themes.map(t => ({id: t.id, label: `${t.code} · ${t.title}`, color: "var(--udf)"}));
@@ -153,10 +157,10 @@ function vRespond(){
   const btn = PLAN_ORDER.map(p => `<button data-p="${p}" style="--pc:var(--${p.toLowerCase()})" aria-pressed="${p === RS.plan}" data-rsplan="${p}">${SHORT[p]}</button>`).join("");
   return `<div><div class="eyebrow">Step 3</div><h2 style="font-size:1.6rem">How the plans respond</h2>
     <p class="lede">Follow each group of issues into the themes of the five master plans, and then into the objectives, strategies or actions that respond to them.</p></div>
-  <div class="callout">No document maps the collated issues to plan objectives, strategies or actions. Apart from three Environment issues whose wording the plan repeats, these links are <b>proposed</b> by shared words and need confirming by the plan teams; the list under each diagram marks every link as documented or proposed. Hover over any box to follow its chain; click it to list what's behind it. <label style="margin-left:8px"><input type="checkbox" id="rsweak" ${RS.weak ? "checked" : ""}> Include weak matches</label></div>
+  <div class="callout">No document maps the collated issues to plan objectives, strategies or actions. Apart from three Environment issues whose wording the plan repeats, these links are <b>proposed</b> by shared words, or are <b>related content</b> found in the detail of a plan response (its sub-actions, KPIs or outputs) through groups of related words, such as heat with shade, canopy and cooling. All need confirming by the plan teams; the list under each diagram marks every link and shows its evidence. Hover over any box to follow its chain; click it to list what's behind it. <label style="margin-left:8px"><input type="checkbox" id="rsweak" ${RS.weak ? "checked" : ""}> Include weak matches</label></div>
   <section class="tier"><div class="tier-label"><h3>All five plans</h3><span class="muted">groups → sub-groups → master plan themes</span></div>
     <div class="flow-box" id="masterflow"></div>
-    <div class="legend"><span><b>Band width</b> = issue–response links.</span><span>Each band takes the colour of the box it leaves, so you can follow a group into its sub-groups and on into the plans.</span><span>Grey = no matching response in any plan.</span></div>
+    <div class="legend"><span><b>Band width</b> = issue–response links.</span><span>Each band takes the colour of the box it leaves, so you can follow a group into its sub-groups and on into the plans.</span><span>Grey = nothing in any plan matches, even in related words.</span></div>
     <div id="masterlist"></div></section>
   <section class="tier"><div class="tier-label"><h3>One plan in detail</h3><span class="muted">sub-groups → themes → objectives, strategies or actions</span></div>
     <div class="seg" role="group" aria-label="Choose a plan">${btn}</div>
@@ -188,7 +192,8 @@ function responseLines(ss){
   const rs = [...new Map(ss.filter(s => s.r).map(s => [s.r, s])).values()];
   if (!rs.length) return `<div style="font-size:.82rem"><span class="basis b-none">No matching response in any plan</span></div>`;
   return rs.map(s => { const n = N.get(s.r);
-    return `<div style="font-size:.82rem;margin-top:2px"><span class="pchip" data-p="${n._p}">${SHORT[n._p]}</span> ${s.style === "stated" ? `<span class="basis b-action">Documented</span>` : `<span class="basis b-proposed">Proposed</span>`} <button class="linkbtn" data-open-any="${esc(s.r)}">${esc((n.code ? n.code + " " : "") + trunc(n.title || n.text, 90))}</button></div>`; }).join("");
+    const rel = s.style === "related" ? (FBI.get(s.c)?.related || []).find(x => x.target === s.r) : null;
+    return `<div style="font-size:.82rem;margin-top:2px"><span class="pchip" data-p="${n._p}">${SHORT[n._p]}</span> ${s.style === "stated" ? `<span class="basis b-action">Documented</span>` : s.style === "related" ? `<span class="basis b-related">Related content</span>` : `<span class="basis b-proposed">Proposed</span>`} <button class="linkbtn" data-open-any="${esc(s.r)}">${esc((n.code ? n.code + " " : "") + trunc(n.title || n.text, 90))}</button>${rel ? `<div class="muted" style="font-size:.76rem;margin-left:4px">${relatedEvidence(rel)}</div>` : ""}</div>`; }).join("");
 }
 function drawPlan(){
   const box = $("#planflow"); if (!box) return;
@@ -204,7 +209,7 @@ function drawPlan(){
       segs.push({col: 1, from: n._theme.id, to: x.r, style: x.style, c: c.id, r: x.r});
     });
   });
-  $("#plansummary").textContent = `${FB.planNames[k]}: ${nIss} collated issues connect to its responses. ${nGap} more were tagged to this plan by the engagement team, but nothing in the plan matches them.`;
+  $("#plansummary").textContent = `${FB.planNames[k]}: ${nIss} collated issues connect to its responses. ${nGap ? `${nGap} more ${nGap === 1 ? "was" : "were"} tagged to this plan by the engagement team, but nothing in the plan matches ${nGap === 1 ? "it" : "them"}, even in related words.` : "Every issue tagged to this plan has at least one matching or related response."}`;
   const resp = [...new Set(segs.filter(s => s.col === 1).map(s => s.to))].map(id => { const n = N.get(id); return {id, label: `${n.code ? n.code + " " : ""}${n.title || n.text}`, color: tcolor(n), th: n._theme._ci}; }).sort((a, b) => a.th - b.th || a.label.localeCompare(b.label, undefined, {numeric: true}));
   const cols = [
     FB.grouping.groups.flatMap(g => g.subs.map(sb => ({id: sb.key, label: sb.name, color: GCOL(g)}))),
