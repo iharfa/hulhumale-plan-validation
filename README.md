@@ -5,6 +5,8 @@ Static web tools for the validation workshop on HDC's Urban Development Framewor
 | Page | What it is |
 |---|---|
 | `/` | **Plan explorer**: vision and plan hierarchy, issue → response flow diagrams, browse, cross-plan search, source check |
+| `/#engagement` | **Engagement**: the six sessions, the feedback analysis, and the issue journey (sessions → collated issues → plans) |
+| `/#public-issues` | **Public issues**: the 60 collated issues with the session notes they were built from, and every session note |
 | `/cards/` | **Validation cards**: one card per theme, consultation category or focus area, for participants to rate whether each plan responds to the issues raised |
 
 ## Content rule
@@ -23,7 +25,17 @@ python build/extract.py <txt_folder> <docx_folder> build/data_cards.json
 python build/build_cards.py build/data_cards.json cards/cards.json
 ```
 
-Requires Python 3.9+ and `python-docx`.
+Engagement data, from `stakeholder engagement, compiled data.xlsx` and the text of `2025.12.29 Engagement feedback analysis.pdf`:
+
+```bash
+python build/extract_feedback.py <workbook.xlsx> <analysis_pdf_text.txt> build/feedback_raw.json
+python build/compare_feedback.py data.json build/feedback_raw.json feedback.json
+python build/verify_feedback.py <workbook.xlsx> <analysis_pdf_text.txt> feedback.json
+```
+
+How collated issues link to plans: **plan tags** come from the engagement team's tags on the session notes a collated issue reuses word for word; **documented traces** are feedback wording that a plan's own issue table repeats; **proposed** matches are shared headline words with a plan response and are not stated in any document.
+
+Requires Python 3.9+, `python-docx` and `openpyxl`.
 
 ## Comments, answers and facilitation
 

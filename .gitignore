@@ -2,3 +2,4 @@ build/data_cards.json
 __pycache__/
 .vercel
 .facilitator-passcode.txt
+build/feedback_raw.json

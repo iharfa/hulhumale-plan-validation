@@ -1,0 +1,322 @@
+/* Engagement views: how the public's issues were gathered, grouped, and how they compare with the plans.
+   All issue text is quoted from the engagement workbook and the feedback-analysis PDF. Links to plan
+   responses are either documented (wording reused in a plan's issue table, or the engagement team's
+   own plan tags) or labelled as proposed. Loaded after the main script; shares its globals. */
+"use strict";
+let FB = null, FBI = new Map(), FBM = {}, NOTE_USED = new Map();
+const FBS = {meetings: [], plan: "", q: "", sel: null, tab: "issues", nq: "", nmeet: "", nplan: "", basis: "both", weak: false};
+const MEET_SHORT = {HDC: "HDC internal", INST: "Institutions", NGO: "NGOs & associations", STU: "Students", PUB1: "Public session 1", PUB2: "Public session 2"};
+const PLAN_ORDER = ["SDMP", "LMP", "TMP", "EMP", "UDMP"];
+
+(function injectStyles(){
+  const css = `
+  .eng-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .eng-strip > div{padding:14px 16px;border-right:1px solid var(--line);position:relative}
+  .eng-strip > div:last-child{border-right:0}
+  .eng-strip b{display:block;font-family:var(--f-display);font-size:1.9rem;line-height:1.1;font-variant-numeric:tabular-nums}
+  .eng-strip span{font-size:.85rem;color:var(--ink-2)}
+  .eng-strip > div:not(:last-child)::after{content:"→";position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--surface);color:var(--accent);font-weight:700;z-index:1}
+  .meet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+  .meet{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+  .meet h4{margin:0;font-family:var(--f-display);font-size:1rem}
+  .meet .muted{font-size:.82rem}
+  .meet button{align-self:flex-start}
+  .ana{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;align-items:start}
+  .bars{display:flex;flex-direction:column;gap:8px}
+  .barrow{display:grid;grid-template-columns:110px minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:.88rem}
+  .barrow .track{height:14px;background:var(--sunk);border-radius:3px;overflow:hidden}
+  .barrow .track span{display:block;height:100%;background:var(--accent)}
+  .barrow b{font-family:var(--f-mono);font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+  .points{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+  .points .panel ul{margin:6px 0 0;padding-left:18px;font-size:.88rem;color:var(--ink-2)} .points .panel li{margin:3px 0}
+  .points .panel h4{margin:0;font-family:var(--f-display);font-size:.95rem}
+  .fb-wrap{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.6fr);gap:14px;align-items:start}
+  .fb-detail{display:flex;flex-direction:column;gap:12px;padding:14px 16px}
+  .fb-detail h3{font-size:1.15rem}
+  .fb-lines{margin:0;padding-left:18px} .fb-lines li{margin:3px 0}
+  .mchip{display:inline-flex;font-size:.74rem;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--ink);border:1px solid var(--line);white-space:nowrap}
+  .note-card{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;font-size:.88rem;display:flex;flex-direction:column;gap:3px;background:var(--bg)}
+  .note-card .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.76rem;color:var(--ink-3)}
+  .fb-sec{display:flex;flex-direction:column;gap:6px}
+  .fb-sec > h4{margin:0;font-size:.74rem;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+  .resp-row{border:1px solid var(--line);border-left:4px solid var(--tc,var(--accent));border-radius:var(--r);padding:8px 10px;display:flex;flex-direction:column;gap:4px;font-size:.88rem}
+  .resp-row.prop{border-left-style:dashed}
+  .b-proposed{color:var(--c2);border-style:dashed} .b-proposed::before{background:transparent;border:1px dashed currentColor}
+  .b-tagged{color:var(--accent)}
+  .ntable td,.ntable th{font-size:.84rem}
+  .flow-legend-line{display:inline-block;width:22px;height:8px;border-radius:2px;vertical-align:middle;margin-right:4px}
+  @media (max-width:860px){ .eng-strip{grid-template-columns:repeat(2,minmax(0,1fr))} .eng-strip > div:nth-child(2){border-right:0} .eng-strip > div:nth-child(2)::after{display:none} .ana,.fb-wrap{grid-template-columns:minmax(0,1fr)} }`;
+  const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+})();
+
+/* ---------- data ---------- */
+fetch("feedback.json").then(r => r.json()).then(j => {
+  FB = j;
+  FB.meetings.forEach(m => FBM[m.key] = m);
+  FB.raw.forEach(r => FBI.set(r.id, r));
+  FB.compiled.forEach(c => { FBI.set(c.id, c); c.rawMatches.forEach(m => { if (!NOTE_USED.has(m.raw)) NOTE_USED.set(m.raw, []); NOTE_USED.get(m.raw).push(c.id); }); });
+  if (typeof S !== "undefined" && (S.view === "engagement" || S.view === "public-issues")) render();
+}).catch(() => {});
+
+const fbLines = s => (s || "").split(/\s*\n\s*|\s+\/\s+/).map(x => x.trim()).filter(x => x && x !== "/");
+const strongProps = c => c.proposals.filter(p => FBS.weak || p.conf !== "low");
+function respPlans(c){
+  const out = new Map();
+  c.taggedPlans.forEach(k => out.set(k, "tagged"));
+  (c.traces || []).forEach(t => out.set(t.plan, out.get(t.plan) === "tagged" ? "tagged" : "trace"));
+  strongProps(c).forEach(p => { if (!out.has(p.plan)) out.set(p.plan, "proposed"); });
+  return out;
+}
+
+/* ---------- Engagement overview ---------- */
+function vEngagement(){
+  if (!FB) return `<div class="loading">Loading the engagement records…</div>`;
+  const A = FB.analysis, maxc = Math.max(...A.byPlan.map(b => b.count));
+  const linked = FB.compiled.filter(c => c.rawMatches.length).length;
+  const noMatch = FB.compiled.filter(c => !respPlans(c).size);
+  return `
+  <div class="intro">
+    <div>
+      <div class="eyebrow">Stakeholder engagement · October 2025</div>
+      <h2>What people told us, how it was grouped, and where the plans respond</h2>
+      <p>Six engagement sessions produced ${fmt(FB.raw.length)} recorded notes. The planning team collated them into ${FB.compiled.length} issues, each listing the sessions it came from. Follow any issue back to the original notes, and forward to the plans.</p>
+    </div>
+    <div class="rule-box"><h3>Sources</h3><ul>
+      <li><span class="mono">${esc(FB.sources.workbook)}</span>: the notes from each session and the collated list.</li>
+      <li><span class="mono">${esc(FB.sources.analysis)}</span>: session dates, participants and the issue analysis.</li>
+      <li>Issue wording is quoted as recorded, including spelling.</li></ul></div>
+  </div>
+  <div class="eng-strip" aria-label="From sessions to plans">
+    <div><b>${FB.meetings.length}</b><span>engagement sessions · ${esc(A.totalParticipants.replace("TOTAL PARTICIPANTS REACHED - ", ""))} participants</span></div>
+    <div><b>${fmt(FB.raw.length)}</b><span>notes recorded in the workbook</span></div>
+    <div><b>${FB.compiled.length}</b><span>collated issues (${linked} reuse the wording of specific notes)</span></div>
+    <div><b>5</b><span>masterplans compared · ${noMatch.length} issue${noMatch.length === 1 ? "" : "s"} with no clear match</span></div>
+  </div>
+  <section class="tier"><div class="tier-label"><h3>The sessions</h3><span class="muted">From the feedback analysis, page 2</span></div>
+    <div class="meet-grid">${FB.meetings.map(m => { const n = FB.raw.filter(r => r.meeting === m.key).length, ci = FB.compiled.filter(c => c.meetings.includes(m.key)).length;
+      return `<div class="meet"><h4>${esc(MEET_SHORT[m.key])}</h4><div class="muted">${esc(m.date)}</div><div>${esc(m.participants)}</div><div class="muted">${n} notes · in ${ci} collated issues</div><button class="linkbtn" data-fbmeet="${m.key}">See this session's notes</button></div>`; }).join("")}</div></section>
+  <section class="tier"><div class="tier-label"><h3>Issue journey</h3><span class="muted">sessions → collated issues → plans</span></div>
+    <div class="toolbar"><div class="seg" role="group" aria-label="Plan links to show">
+      <button data-fbbasis="both" aria-pressed="${FBS.basis === "both"}">Tags and proposed matches</button>
+      <button data-fbbasis="tagged" aria-pressed="${FBS.basis === "tagged"}">Engagement team's plan tags only</button>
+      <button data-fbbasis="proposed" aria-pressed="${FBS.basis === "proposed"}">Proposed matches only</button></div>
+      <label class="toolbar" style="font-size:.88rem"><input type="checkbox" id="fbweak" ${FBS.weak ? "checked" : ""}> Include weak matches</label></div>
+    <div class="flow-box" id="fbflow"></div>
+    <div class="legend"><span><span class="flow-legend-line" style="background:var(--ink-3);opacity:.5"></span>Session → issue, from “From Which Meeting”</span>
+      <span><span class="flow-legend-line" style="background:var(--accent)"></span>Issue → plan, from the plan tags on the notes it collates (or a documented trace)</span>
+      <span><span class="flow-legend-line" style="border:1px dashed var(--c2)"></span>Issue → plan, proposed by shared words; not stated in any document</span>
+      <span>Click any box or band to list its issues.</span></div>
+    <div id="fbflowlist"></div></section>
+  <section class="tier"><div class="tier-label"><h3>The analysis</h3><span class="muted">${esc(A.totalIssues)} · ${esc(A.crossCutting)}</span></div>
+    <div class="ana"><div class="panel"><h4 style="margin:0 0 10px;font-family:var(--f-display)">Issues by plan (page 3)</h4><div class="bars">${A.byPlan.map(b => `<div class="barrow"><span>${esc(b.label)}</span><div class="track"><span style="width:${b.count / maxc * 100}%"></span></div><b>${b.count}</b></div>`).join("")}</div>
+      <p class="muted" style="font-size:.8rem;margin:10px 0 0">The analysis counted 731 issues. The workbook holds the session notes (${fmt(FB.raw.length)}) and the collated list, not the coded 731, so these totals can't be traced item by item here.</p></div>
+    <div class="points">${A.sections.map(s => `<div class="panel"><h4>${esc(s.plan)}</h4><div class="muted" style="font-size:.78rem">${esc(s.total || "")} · page ${s.page}</div><ul>${s.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>${s.note ? `<div class="muted" style="font-size:.78rem;margin-top:4px">${esc(s.note)}</div>` : ""}</div>`).join("")}</div></div></section>
+  ${noMatch.length ? `<section class="panel"><h3 style="font-size:1rem">Collated issues with no clear match in any plan</h3><p class="muted" style="font-size:.88rem;margin:4px 0 8px">Their notes carry no plan tag, no plan lists the same wording, and no plan response is a medium or strong word match${FBS.weak ? "" : " (weak matches are hidden)"}. Worth checking at the workshop.</p><ul>${noMatch.map(c => `<li><button class="linkbtn" data-fbopen="${c.id}" style="font-size:.92rem">${esc(c.summary)}</button></li>`).join("")}</ul></section>` : ""}`;
+}
+function drawFbFlow(){
+  const box = $("#fbflow"); if (!box || !FB) return;
+  const units = [];
+  for (const c of FB.compiled){
+    const ms = c.meetings.length ? c.meetings : ["__nomeet"];
+    ms.forEach(m => units.push({l: m, m: c.id, r: null, style: "stated"}));
+    const rp = respPlans(c); let any = false;
+    rp.forEach((how, k) => {
+      if (FBS.basis === "tagged" && how === "proposed") return;
+      if (FBS.basis === "proposed" && how !== "proposed" && !strongProps(c).some(p => p.plan === k)) return;
+      const style = (FBS.basis === "proposed") ? "proposed" : (how === "proposed" ? "proposed" : "stated");
+      units.push({l: null, m: c.id, r: k, style}); any = true;
+    });
+    if (!any) units.push({l: null, m: c.id, r: "__none", style: "none"});
+  }
+  const L = [...FB.meetings.map(m => ({id: m.key, label: MEET_SHORT[m.key]})), ...(units.some(u => u.l === "__nomeet") ? [{id: "__nomeet", label: "Session not recorded"}] : [])];
+  const M = FB.compiled.map(c => ({id: c.id, label: c.summary.replace(/\s*\n\s*/g, " ")}));
+  const R = [...PLAN_ORDER.map(k => ({id: k, label: FB.planNames[k], color: `var(--${k.toLowerCase()})`})), {id: "__none", label: FBS.basis === "tagged" ? "No plan tag" : "No clear match", color: "var(--none)"}];
+  const cnt = (arr, key) => { const m = new Map(); units.forEach(u => { if (u[key] != null) m.set(u[key], (m.get(u[key]) || 0) + 1); }); arr.forEach(n => n.u = m.get(n.id) || 0); };
+  cnt(L, "l"); cnt(R, "r");
+  M.forEach(n => { n.inU = units.filter(u => u.m === n.id && u.l != null).length; n.outU = units.filter(u => u.m === n.id && u.r != null).length; });
+  const Rv = R.filter(n => n.u);
+  const W = Math.max(1100, box.clientWidth - 2), gap = 4, padT = 30, minH = 12;
+  const cols = [Math.round(W * 0.15), Math.round(W * 0.45), Math.round(W * 0.70)], nw = 10;
+  const H = Math.max(600, M.length * 22 + 60);
+  const tot = Math.max(L.reduce((a, n) => a + n.u, 0), M.reduce((a, n) => a + Math.max(n.inU, n.outU), 0), Rv.reduce((a, n) => a + n.u, 0));
+  const k = Math.max(1.2, (H - padT - M.length * (gap + minH)) / tot);
+  const place = (arr, hf, g) => { let y = padT; arr.forEach(n => { n.h = Math.max(minH, hf(n) * k); n.y = y; y += n.h + g; }); return y; };
+  const yL = place(L, n => n.u, 14), yM = place(M, n => Math.max(n.inU, n.outU), gap), yR = place(Rv, n => n.u, 14);
+  const totalH = Math.max(yL, yM, yR) + 12;
+  const offL = new Map(L.map(n => [n.id, n.y])), offMi = new Map(M.map(n => [n.id, n.y])), offMo = new Map(M.map(n => [n.id, n.y])), offR = new Map(Rv.map(n => [n.id, n.y]));
+  const Mi = new Map(M.map(n => [n.id, n])), Li = new Map(L.map(n => [n.id, n])), Ri = new Map(Rv.map(n => [n.id, n]));
+  const band = (x0, y0, x1, y1, t, color, style, attrs, tip) => {
+    const cx = (x0 + x1) / 2, th = Math.max(t, 1);
+    const d = `M${x0},${y0} C${cx},${y0} ${cx},${y1} ${x1},${y1} L${x1},${y1 + th} C${cx},${y1 + th} ${cx},${y0 + th} ${x0},${y0 + th} Z`;
+    const st = style === "proposed" ? `fill="${color}" fill-opacity=".12" stroke="${color}" stroke-dasharray="3 3" stroke-width=".8"` : `fill="${color}" fill-opacity="${style === "none" ? ".3" : ".4"}"`;
+    return `<path class="lk" d="${d}" ${st} ${attrs}><title>${esc(tip)}</title></path>`;
+  };
+  let svg = "";
+  units.filter(u => u.l != null).sort((a, b) => L.findIndex(n => n.id === a.l) - L.findIndex(n => n.id === b.l) || M.findIndex(n => n.id === a.m) - M.findIndex(n => n.id === b.m)).forEach(u => {
+    const y0 = offL.get(u.l), y1 = offMi.get(u.m); offL.set(u.l, y0 + k); offMi.set(u.m, y1 + k);
+    svg += band(cols[0] + nw, y0, cols[1], y1, k, "var(--ink-3)", "stated", `data-l="${u.l}" data-m="${u.m}"`, `${Li.get(u.l).label} → ${Mi.get(u.m).label}`);
+  });
+  units.filter(u => u.r != null).sort((a, b) => M.findIndex(n => n.id === a.m) - M.findIndex(n => n.id === b.m) || Rv.findIndex(n => n.id === a.r) - Rv.findIndex(n => n.id === b.r)).forEach(u => {
+    const y0 = offMo.get(u.m), y1 = offR.get(u.r); offMo.set(u.m, y0 + k); offR.set(u.r, y1 + k);
+    svg += band(cols[1] + nw, y0, cols[2], y1, k, Ri.get(u.r).color, u.style, `data-m="${u.m}" data-r="${u.r}"`, `${Mi.get(u.m).label} → ${Ri.get(u.r).label}${u.style === "proposed" ? " (proposed)" : ""}`);
+  });
+  const fit = (s, px) => { const max = Math.floor(px / 6.1); return s.length > max ? s.slice(0, max - 1) + "…" : s; };
+  L.forEach(n => svg += `<g class="nd" data-l="${n.id}"><rect x="${cols[0]}" y="${n.y}" width="${nw}" height="${n.h}" rx="2" fill="var(--accent)"></rect><text x="${cols[0] - 6}" y="${n.y + Math.min(n.h / 2, 12) + 4}" text-anchor="end">${esc(n.label)}</text><text class="sub" x="${cols[0] - 6}" y="${n.y + Math.min(n.h / 2, 12) + 18}" text-anchor="end">${n.u} issues</text></g>`);
+  M.forEach(n => svg += `<g class="nd" data-m="${n.id}"><rect x="${cols[1]}" y="${n.y}" width="${nw}" height="${n.h}" rx="2" fill="var(--ink-2)"></rect><text x="${cols[1] + nw + 5}" y="${n.y + n.h / 2 + 4}" style="font-size:11px">${esc(fit(n.label, cols[2] - cols[1] - 30))}</text><title>${esc(n.label)}</title></g>`);
+  Rv.forEach(n => svg += `<g class="nd" data-r="${n.id}"><rect x="${cols[2]}" y="${n.y}" width="${nw}" height="${n.h}" rx="2" fill="${n.color}"></rect><text x="${cols[2] + nw + 8}" y="${n.y + Math.min(n.h / 2, 12) + 4}">${esc(fit(n.label, W - cols[2] - 30))}</text><text class="sub" x="${cols[2] + nw + 8}" y="${n.y + Math.min(n.h / 2, 12) + 18}">${n.u} issue${n.u === 1 ? "" : "s"}</text></g>`);
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${totalH}" width="${W}" height="${totalH}" role="img" aria-label="Engagement sessions to collated issues to plans">
+    <text class="colh" x="${cols[0] + nw}" y="16" text-anchor="end">SESSIONS</text><text class="colh" x="${cols[1]}" y="16">COLLATED ISSUES (${M.length})</text><text class="colh" x="${cols[2]}" y="16">PLANS</text>${svg}</svg>`;
+  box.classList.remove("has-sel");
+  box.onclick = e => {
+    const el = e.target.closest("[data-l],[data-m],[data-r]"); if (!el) return;
+    const {l, m, r} = el.dataset;
+    if (m && !l && !r && el.classList.contains("nd")) return fbOpen(m);
+    box.classList.add("has-sel");
+    let ids;
+    if (l) ids = units.filter(u => u.l === l && (!m || u.m === m)).map(u => u.m);
+    else if (r) ids = units.filter(u => u.r === r && (!m || u.m === m)).map(u => u.m);
+    else ids = [m];
+    ids = [...new Set(ids)];
+    box.querySelectorAll(".lk").forEach(x => x.classList.toggle("on", ids.includes(x.dataset.m)));
+    const title = [l && Li.get(l).label, r && Ri.get(r).label].filter(Boolean).join(" · ") || Mi.get(m).label;
+    $("#fbflowlist").innerHTML = `<div class="flow-list"><h3>${esc(title)} <span class="muted">· ${ids.length} collated issue${ids.length === 1 ? "" : "s"}</span></h3><ol>${ids.map(id => { const c = FBI.get(id); const how = r ? respPlans(c).get(r) : null;
+      const pr = r ? strongProps(c).filter(p => p.plan === r) : [];
+      return `<li><button data-fbopen="${id}">${esc(c.summary)}</button> ${how === "tagged" ? `<span class="basis b-tagged">Plan tag on notes</span>` : how === "trace" ? `<span class="basis b-action">Documented trace</span>` : how === "proposed" ? `<span class="basis b-proposed">Proposed</span>` : ""}${pr.length ? `<div class="muted" style="font-size:.8rem">${pr.map(p => { const n = N.get(p.target); return n ? esc((n.code ? n.code + " " : "") + trunc(n.title || n.text, 70)) : ""; }).join(" · ")}</div>` : ""}</li>`; }).join("")}</ol></div>`;
+  };
+}
+
+/* ---------- Public issues browser ---------- */
+function vPublic(){
+  if (!FB) return `<div class="loading">Loading the engagement records…</div>`;
+  const tabs = `<div class="seg" role="group" aria-label="View"><button data-fbtab="issues" aria-pressed="${FBS.tab === "issues"}">Collated issues (${FB.compiled.length})</button><button data-fbtab="notes" aria-pressed="${FBS.tab === "notes"}">All session notes (${fmt(FB.raw.length)})</button></div>`;
+  if (FBS.tab === "notes") return `<div class="toolbar">${tabs}</div>${notesHTML()}`;
+  const mchips = FB.meetings.map(m => `<button class="chip" data-fbm="${m.key}" aria-pressed="${FBS.meetings.includes(m.key)}" style="${FBS.meetings.includes(m.key) ? "background:var(--accent);color:var(--accent-ink)" : ""}">${esc(MEET_SHORT[m.key])}</button>`).join("");
+  return `<div class="toolbar">${tabs}</div>
+  <div><h2 style="font-size:1.4rem">How the public's issues were collated</h2><p class="muted" style="max-width:85ch;margin:4px 0 0">Each collated issue lists the sessions it came from. Open one to see the session notes it was built from and the plan responses it can be compared with.</p></div>
+  <div class="fb-wrap">
+    <div class="pane" style="position:sticky"><div class="ph"><input class="input" id="fbq" type="search" placeholder="Filter collated issues" value="${esc(FBS.q)}">
+      <div class="chips">${mchips}</div>
+      <select class="input" id="fbplan"><option value="">Any plan</option>${PLAN_ORDER.map(k => `<option value="${k}" ${FBS.plan === k ? "selected" : ""}>${esc(FB.planNames[k])}</option>`).join("")}<option value="__none" ${FBS.plan === "__none" ? "selected" : ""}>No clear match in any plan</option></select></div>
+      <div class="pb" id="fblist"></div></div>
+    <div class="pane" style="position:static;max-height:none"><div id="fbdetail"></div></div>
+  </div>`;
+}
+function drawFbList(){
+  const el = $("#fblist"); if (!el) return;
+  const q = FBS.q.toLowerCase().trim();
+  const list = FB.compiled.filter(c => {
+    if (q && !(c.summary + " " + c.details + " " + c.solution).toLowerCase().includes(q)) return false;
+    if (FBS.meetings.length && !FBS.meetings.some(m => c.meetings.includes(m))) return false;
+    const rp = respPlans(c);
+    if (FBS.plan === "__none" && rp.size) return false;
+    if (FBS.plan && FBS.plan !== "__none" && !rp.has(FBS.plan)) return false;
+    return true;
+  });
+  el.innerHTML = list.map(c => { const nc = comments.filter(x => x.target === "FB:" + c.id).length;
+    return `<button class="row" data-fbsel="${c.id}" aria-selected="${FBS.sel === c.id}"><span class="n" style="min-width:22px">${esc(c.n)}</span><span class="t">${esc(c.summary)}<br><span class="muted" style="font-size:.76rem">${c.meetings.length ? c.meetings.map(m => MEET_SHORT[m]).join(" · ") : "Session not recorded"}</span></span>${nc ? `<span class="n">💬${nc}</span>` : ""}</button>`; }).join("") || `<div class="empty">No collated issues match.</div>`;
+}
+function drawFbDetail(){
+  const el = $("#fbdetail"); if (!el) return;
+  const c = FBI.get(FBS.sel);
+  if (!c){ el.innerHTML = `<div class="empty">Pick a collated issue to see where it came from and how the plans compare.</div>`; return; }
+  const notes = c.rawMatches.map(m => ({r: FBI.get(m.raw), shared: m.shared}));
+  const otherNotes = FB.raw.filter(r => c.meetings.includes(r.meeting) && !c.rawMatches.some(m => m.raw === r.id));
+  const byPlan = {};
+  strongProps(c).forEach(p => (byPlan[p.plan] ||= []).push(p));
+  const tagSet = new Set(c.taggedPlans);
+  el.innerHTML = `<div class="fb-detail">
+    <div class="toolbar"><span class="eyebrow">Collated issue ${esc(c.n)}</span>${c.type ? `<span class="kind">${esc(c.type)}</span>` : ""}</div>
+    <h3>${esc(c.summary)}</h3>
+    ${c.details ? `<ul class="fb-lines">${fbLines(c.details).map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}
+    ${c.solution ? `<div class="fb-sec"><h4>Solutions proposed by stakeholders</h4><ul class="fb-lines">${fbLines(c.solution).map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>` : ""}
+    <div class="fb-sec"><h4>Sessions</h4><div class="chips">${c.meetings.length ? c.meetings.map(m => `<span class="mchip">${esc(MEET_SHORT[m])} · ${esc(FBM[m].date.split(",")[0])}</span>`).join("") : `<span class="muted">Not recorded in the workbook</span>`}</div>${c.meetingCell ? `<div class="muted" style="font-size:.78rem">Recorded as: “${esc(c.meetingCell.replace(/\n/g, " "))}”</div>` : ""}</div>
+    <div class="fb-sec"><h4>Built from these session notes · ${notes.length}</h4>
+      ${notes.length ? notes.map(({r, shared}) => noteCard(r, shared)).join("") : `<div class="muted">No session note shares this issue's wording.</div>`}
+      ${otherNotes.length ? `<details class="more"><summary>Other notes from the same sessions (${otherNotes.length})</summary><div class="fb-sec" style="margin-top:6px">${otherNotes.map(r => noteCard(r)).join("")}</div></details>` : ""}</div>
+    <div class="fb-sec"><h4>Compared with the plans</h4>
+      ${c.taggedPlans.length ? `<div style="font-size:.88rem"><span class="basis b-tagged">Plan tags on its notes</span> ${c.taggedPlans.map(k => esc(FB.planNames[k])).join(", ")}</div>` : `<div class="muted" style="font-size:.88rem">Its notes carry no plan tags.</div>`}
+      ${(c.traces || []).map(t => { const pi = N.get(t.planIssue); return pi ? `<div class="resp-row" style="--tc:var(--${t.plan.toLowerCase()})"><div><span class="basis b-action">Documented trace</span> ${esc(FB.planNames[t.plan])} lists “${esc(pi.title)}” (${esc(pi.loc)})</div>${pi.links.length ? `<div>${pi.links.map(l => { const n = N.get(l); return n ? `<button class="linkbtn" data-open-any="${esc(l)}">${esc((n.code ? n.code + " " : "") + (n.title || n.text))}</button>` : ""; }).join(" · ")}</div>` : ""}</div>` : ""; }).join("")}
+      ${Object.keys(byPlan).length ? PLAN_ORDER.filter(k => byPlan[k]).map(k => byPlan[k].map(p => { const n = N.get(p.target); if (!n) return "";
+        return `<div class="resp-row prop" style="--tc:var(--${k.toLowerCase()})"><div class="toolbar"><span class="pchip" data-p="${k}">${esc(SHORT[k])}</span><span class="basis b-proposed">Proposed · ${p.conf} match</span>${tagSet.has(k) ? `<span class="basis b-tagged">Plan tagged on notes</span>` : ""}</div>
+          <div class="crumb">${crumbHTML(n)}</div><button class="linkbtn" data-open-any="${esc(n.id)}" style="color:var(--ink);font-size:.9rem;text-align:left"><span class="code">${esc(n.code)}</span>${esc(n.title || n.text)}</button>
+          <div class="evid"><b>Shared words:</b> ${p.issueWords.map((w, i) => w.toLowerCase() === (p.targetWords[i] || "").toLowerCase() ? esc(w) : `${esc(w)} / ${esc(p.targetWords[i] || "")}`).join(", ")}</div></div>`; }).join("")).join("")
+        : `<div class="note-why">No plan response shares this issue's headline words${FBS.weak ? "" : " (weak matches hidden)"}. This may be a gap.</div>`}
+      <div class="muted" style="font-size:.78rem">Proposed matches are found by shared words between the issue and the plan text. They are not stated in any document and need checking by the plan teams.</div></div>
+    ${fbCommentBox("FB:" + c.id)}
+  </div>`;
+  wireFbComment(el, "FB:" + c.id);
+}
+function noteCard(r, shared){
+  const used = (NOTE_USED.get(r.id) || []).filter(id => id !== FBS.sel);
+  let sum = esc(r.summary), det = esc(r.details);
+  (shared || []).forEach(s => { const e = esc(s); sum = sum.split(e).join(`<mark>${e}</mark>`); det = det.split(e).join(`<mark>${e}</mark>`); });
+  return `<div class="note-card"><div class="meta"><span class="mchip">${esc(MEET_SHORT[r.meeting])}</span><span>${esc(r.sheet)} sheet, row ${r.row}</span>${r.type ? `<span class="kind">${esc(r.type)}</span>` : ""}${r.tags.length ? `<span>Tagged: ${esc(r.tags.join(", "))}</span>` : ""}${r.theme ? `<span>Theme: ${esc(r.theme)}</span>` : ""}</div>
+    <div style="white-space:pre-line"><b>${sum}</b>${r.details ? `<br>${det}` : ""}</div>${r.solution ? `<div class="muted" style="white-space:pre-line">Suggested: ${esc(r.solution)}</div>` : ""}
+    ${used.length ? `<div class="muted" style="font-size:.76rem">Also used in: ${used.map(id => `<button class="linkbtn" data-fbopen="${id}">${esc(FBI.get(id).summary)}</button>`).join(", ")}</div>` : ""}</div>`;
+}
+function notesHTML(){
+  const q = FBS.nq.toLowerCase().trim();
+  const list = FB.raw.filter(r => (!FBS.nmeet || r.meeting === FBS.nmeet) && (!FBS.nplan || (FBS.nplan === "__untagged" ? !r.tags.length : r.plans.includes(FBS.nplan))) && (!q || (r.summary + " " + r.details + " " + r.solution).toLowerCase().includes(q)));
+  return `<div><h2 style="font-size:1.4rem">Every note recorded at the sessions</h2><p class="muted" style="margin:4px 0 0">As recorded in each session's sheet of the workbook, with the plan tags and themes the team gave them.</p></div>
+  <div class="toolbar"><input class="input" id="nq" type="search" placeholder="Search notes" value="${esc(FBS.nq)}" style="max-width:320px">
+    <select class="input" id="nmeet" style="width:auto"><option value="">All sessions</option>${FB.meetings.map(m => `<option value="${m.key}" ${FBS.nmeet === m.key ? "selected" : ""}>${esc(MEET_SHORT[m.key])}</option>`).join("")}</select>
+    <select class="input" id="nplan" style="width:auto"><option value="">Any plan tag</option>${PLAN_ORDER.map(k => `<option value="${k}" ${FBS.nplan === k ? "selected" : ""}>${esc(FB.planNames[k])}</option>`).join("")}<option value="__untagged" ${FBS.nplan === "__untagged" ? "selected" : ""}>No plan tag</option></select>
+    <span class="muted">${list.length} notes</span></div>
+  <div class="tbl-wrap"><table class="ctable ntable"><thead><tr><th>Session</th><th>Note</th><th>Plan tags / theme</th><th>Suggested solution</th><th>Used in collated issue</th></tr></thead><tbody>
+  ${list.map(r => `<tr><td style="white-space:nowrap">${esc(MEET_SHORT[r.meeting])}<div class="muted" style="font-size:.74rem">row ${r.row}</div></td><td style="min-width:260px;white-space:pre-line"><b>${esc(r.summary)}</b>${r.details ? `\n${esc(r.details)}` : ""}</td><td style="min-width:140px">${esc(r.tags.join(", "))}${r.theme ? `<div class="muted">${esc(r.theme)}</div>` : ""}</td><td style="min-width:200px;white-space:pre-line">${esc(r.solution)}</td><td style="min-width:160px">${(NOTE_USED.get(r.id) || []).map(id => `<button class="linkbtn" data-fbopen="${id}">${esc(FBI.get(id).summary)}</button>`).join("<br>") || `<span class="muted">–</span>`}</td></tr>`).join("")}
+  </tbody></table></div>`;
+}
+
+/* ---------- comments on collated issues ---------- */
+function fbCommentBox(target){
+  const list = comments.filter(c => c.target === target).sort((a, b) => a.createdAt < b.createdAt ? -1 : 1);
+  const body = list.map(cmtHTML).join("");
+  if (!db) return `<div class="cbox"><h4>Comments</h4>${body}<div class="note-why">${window.claude && !window.claude.__web ? "Commenting needs you to open this page signed in to claude.ai." : "Commenting isn't switched on for this version yet."}</div></div>`;
+  return `<div class="cbox"><h4>Comments ${list.length ? `<span class="muted">· ${list.length}</span>` : ""}</h4>${body}
+    <label class="eyebrow" for="fbkind">Type of comment</label><select class="input" id="fbkind">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
+    <label class="eyebrow" for="fbtext">Your comment</label><textarea class="input" id="fbtext" placeholder="Is this issue captured correctly? Is a plan missing a response?"></textarea>
+    <div class="toolbar"><button class="btn" id="fbsend" disabled>Post comment</button></div></div>`;
+}
+function wireFbComment(root, target){
+  const ta = $("#fbtext", root), send = $("#fbsend", root); if (!ta) return;
+  ta.addEventListener("input", () => send.disabled = ta.value.trim().length < 3);
+  send.addEventListener("click", async () => {
+    send.disabled = true;
+    try { await db.collection("comments").add({target, plan: "FB", targetKind: "feedback", kind: $("#fbkind", root).value, text: ta.value.trim(), author: myId, createdAt: new Date().toISOString(), status: "open", matches: []}); ta.value = ""; toast("Comment posted"); }
+    catch (e){ toast("Couldn't post the comment"); send.disabled = false; }
+  });
+}
+window.fbTargetHTML = id => { const c = FB && FBI.get(String(id).replace(/^FB:/, "")); return c ? `<span class="mchip">Engagement</span> <button class="linkbtn" data-fbopen="${c.id}">${esc(c.summary)}</button><div class="muted" style="font-size:.76rem">Collated issue</div>` : esc(id); };
+
+/* ---------- source check addition ---------- */
+window.fbSourcesHTML = () => !FB ? "" : `<div class="panel"><h3 style="font-size:1rem">Engagement records: things found while reading them (${FB.notes.length})</h3>
+  <p class="muted" style="font-size:.88rem;margin:4px 0 8px">From <span class="mono">${esc(FB.sources.workbook)}</span> and <span class="mono">${esc(FB.sources.analysis)}</span>.</p>
+  ${FB.notes.map(n => `<div class="inote"><span class="muted mono">•</span><div>${esc(n.note)}</div></div>`).join("")}</div>`;
+
+/* ---------- navigation ---------- */
+function fbOpen(id){ FBS.sel = id; FBS.tab = "issues"; if (S.view !== "public-issues") go("public-issues"); else render(); }
+EXTRA_VIEWS.engagement = vEngagement;
+EXTRA_VIEWS["public-issues"] = vPublic;
+after.engagement = () => { drawFbFlow(); $("#fbweak")?.addEventListener("change", e => { FBS.weak = e.target.checked; drawFbFlow(); }); };
+after["public-issues"] = () => {
+  if (FBS.tab === "notes"){
+    $("#nq")?.addEventListener("input", e => { FBS.nq = e.target.value; const y = scrollY; render(); scrollTo(0, y); $("#nq").focus(); $("#nq").setSelectionRange(FBS.nq.length, FBS.nq.length); });
+    ["nmeet", "nplan"].forEach(id => $("#" + id)?.addEventListener("change", e => { FBS[id] = e.target.value; render(); }));
+    return;
+  }
+  drawFbList(); drawFbDetail();
+  $("#fbq")?.addEventListener("input", e => { FBS.q = e.target.value; drawFbList(); });
+  $("#fbplan")?.addEventListener("change", e => { FBS.plan = e.target.value; drawFbList(); });
+};
+document.addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  const d = t.dataset;
+  if (d.fbopen){ fbOpen(d.fbopen); }
+  else if (d.fbsel){ FBS.sel = d.fbsel; document.querySelectorAll("#fblist .row").forEach(r => r.setAttribute("aria-selected", r.dataset.fbsel === FBS.sel)); drawFbDetail(); if (matchMedia("(max-width:860px)").matches) $("#fbdetail")?.scrollIntoView(); }
+  else if (d.fbm){ FBS.meetings = FBS.meetings.includes(d.fbm) ? FBS.meetings.filter(x => x !== d.fbm) : [...FBS.meetings, d.fbm]; render(); }
+  else if (d.fbtab){ FBS.tab = d.fbtab; render(); }
+  else if (d.fbbasis){ FBS.basis = d.fbbasis; document.querySelectorAll("[data-fbbasis]").forEach(b => b.setAttribute("aria-pressed", b.dataset.fbbasis === FBS.basis)); drawFbFlow(); }
+  else if (d.fbmeet){ FBS.tab = "notes"; FBS.nmeet = d.fbmeet; go("public-issues"); }
+});
+const _fbRefresh = refreshComments;
+refreshComments = function(){ _fbRefresh(); if (S.view === "public-issues" && FBS.tab === "issues" && document.activeElement?.id !== "fbtext"){ drawFbList(); drawFbDetail(); } };

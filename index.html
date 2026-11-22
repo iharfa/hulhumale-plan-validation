@@ -261,6 +261,8 @@ mark{background:var(--accent-soft);color:inherit;padding:0 1px;border-radius:2px
       <span>UDF · Urban Development Masterplan · four sectoral masterplans — validation drafts</span>
     </div>
     <nav class="tabs" aria-label="Views">
+      <a href="#engagement">Engagement</a>
+      <a href="#public-issues">Public issues</a>
       <a href="#overview">Vision &amp; hierarchy</a>
       <a href="#flow">Issues → responses</a>
       <a href="#browse">Browse</a>
@@ -346,10 +348,11 @@ function basisBadge(b, resolved){
 }
 
 /* ---------- routing ---------- */
-const VIEWS = ["overview", "flow", "browse", "search", "comments", "sources"];
+const VIEWS = ["engagement", "public-issues", "overview", "flow", "browse", "search", "comments", "sources"];
+const EXTRA_VIEWS = {};
 function route(){
   const h = location.hash.slice(1);
-  S.view = VIEWS.includes(h) ? h : "overview";
+  S.view = VIEWS.includes(h) ? h : "engagement";
   document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + S.view ? "page" : "false"));
   render();
 }
@@ -358,7 +361,7 @@ function go(view){ if (location.hash === "#" + view) route(); else location.hash
 function render(){
   const app = $("#app");
   if (!D) return;
-  const r = {overview: vOverview, flow: vFlow, browse: vBrowse, search: vSearch, comments: vComments, sources: vSources}[S.view];
+  const r = {...EXTRA_VIEWS, overview: vOverview, flow: vFlow, browse: vBrowse, search: vSearch, comments: vComments, sources: vSources}[S.view];
   app.innerHTML = `<section class="view">${r()}</section>`;
   after[S.view]?.();
 }
@@ -804,7 +807,7 @@ function vComments(){
       ${downloads ? `<button class="btn ghost" id="csv">Download as CSV</button>` : ""}</div>
     ${list.length ? `<div class="tbl-wrap"><table class="ctable"><thead><tr><th>Comment</th><th>On</th><th>Similar wording in plans</th><th>Status</th></tr></thead><tbody>
       ${list.map(c => { const t = N.get(c.target); return `<tr><td style="min-width:260px">${cmtHTML(c)}</td>
-        <td style="min-width:220px">${t ? `<span class="pchip" data-p="${t._p}">${SHORT[t._p]}</span> <button class="linkbtn" data-open-any="${esc(c.target)}">${esc(trunc(t.kind === "issue" ? (issueLabel(t) || "(no issue text)") : (t.code ? t.code + " " : "") + nodeText(t), 110))}</button><div class="muted" style="font-size:.76rem">${t.kind === "issue" ? "Issue" : esc(label(t._p, t.kind))}</div>` : esc(c.target)}</td>
+        <td style="min-width:220px">${t ? `<span class="pchip" data-p="${t._p}">${SHORT[t._p]}</span> <button class="linkbtn" data-open-any="${esc(c.target)}">${esc(trunc(t.kind === "issue" ? (issueLabel(t) || "(no issue text)") : (t.code ? t.code + " " : "") + nodeText(t), 110))}</button><div class="muted" style="font-size:.76rem">${t.kind === "issue" ? "Issue" : esc(label(t._p, t.kind))}</div>` : (window.fbTargetHTML ? fbTargetHTML(c.target) : esc(c.target))}</td>
         <td style="min-width:200px;font-size:.82rem">${(c.matches || []).slice(0, 4).map(m => { const x = N.get(m.id); return x ? `<div><span class="pchip" data-p="${x._p}">${SHORT[x._p]}</span> <button class="linkbtn" data-open-any="${esc(m.id)}">${esc(trunc(x.kind === "issue" ? issueLabel(x) : nodeText(x), 70))}</button></div>` : ""; }).join("") || `<span class="muted">None found</span>`}</td>
         <td>${canEdit ? `<select class="input" data-status="${esc(c.id)}" style="width:auto">${Object.entries(STATUS).map(([k, l]) => `<option value="${k}" ${k === (c.status || "open") ? "selected" : ""}>${l}</option>`).join("")}</select>` : esc(STATUS[c.status || "open"])}</td></tr>`; }).join("")}
     </tbody></table></div>` : `<div class="panel empty">No comments yet${f.plan || f.kind || f.status ? " for this filter" : ""}. Open any issue or action in <a href="#browse">Browse</a> and use the comment box under its details.</div>`}`;
@@ -834,6 +837,7 @@ function vSources(){
       <p class="muted" style="font-size:.88rem;margin:4px 0 8px">Placeholders, gaps and inconsistencies the script ran into. These may be worth fixing before the plans are finalised.</p>
       ${ORDER.filter(k => by[k]).map(k => `<div style="margin-top:10px"><span class="pchip" data-p="${k}">${SHORT[k]}</span>${by[k].map(n => `<div class="inote"><span class="muted mono">•</span><div>${esc(n.note)}${n.quote ? `<q>${esc(trunc(n.quote, 300))}</q>` : ""}</div></div>`).join("")}</div>`).join("")}
     </div>
+    ${window.fbSourcesHTML ? fbSourcesHTML() : ""}
     <div class="panel"><h3 style="font-size:1rem;margin-bottom:6px">How the plans relate, as the documents state it</h3>
       ${P.UDF.hierarchy.map(t => `<p style="margin:6px 0;max-width:90ch">${esc(t)}</p>`).join("")}<p class="muted" style="font-size:.8rem">— UDF, Relationship with Other Planning Instruments</p>
       ${P.UDMP.hierarchy.map(t => `<p style="margin:6px 0;max-width:90ch">${esc(t)}</p>`).join("")}<p class="muted" style="font-size:.8rem">— Urban Development Masterplan, Planning Hierarchy</p>
@@ -929,3 +933,4 @@ fetch("data.json").then(r => { if (!r.ok) throw new Error(r.status); return r.js
 }).catch(err => { $("#app").innerHTML = `<div class="loading">The plan data didn't load (${esc(err.message)}). Reload the page to try again.</div>`; });
 initCaps();
 </script>
+<script src="engagement.js"></script>
