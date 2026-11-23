@@ -1,9 +1,7 @@
 /* Public walkthrough: Home → What you told us → How it was grouped → How the plans respond → Have your say.
    Issue and plan text is quoted from the source documents. Issue→response and response→UDF links are either
-   documented or labelled as proposed. Loaded last; shares globals with the main script, engagement.js and
-   engagement-flow.js. */
+   documented or labelled as proposed. Loaded last; shares globals with the main script and engagement.js. */
 "use strict";
-S.flowSrc = "plan";   // the detailed Issues → responses tab now shows each plan's own issue lists; public issues live in "How the plans respond"
 const RS = {plan: "EMP", weak: false};
 
 (function styles(){
@@ -16,8 +14,9 @@ const RS = {plan: "EMP", weak: false};
   .step p{margin:0;color:var(--ink-2);font-size:.88rem}
   .step .btn{align-self:flex-start;margin-top:auto}
   .hier{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-  .hier .lvl{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--pc);border-radius:var(--r);padding:10px 14px}
+  .hier .lvl{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
   .hier .lvl h4{margin:0;font-family:var(--f-display);font-size:1rem}
+  .hier .lvl h4::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--pc);margin-right:8px;vertical-align:1px}
   .hier .lvl p{margin:4px 0 0;font-size:.86rem;color:var(--ink-2)}
   .hier .row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
   .hier .arrow{text-align:center;color:var(--ink-3);font-size:.82rem}
@@ -82,8 +81,7 @@ function vHome(){
   return `
   <div class="intro">
     <div>
-      <div class="eyebrow">Validation workshop · Hulhumalé master plans</div>
-      <h2>Your voice in Hulhumalé's plans</h2>
+      <h2>What you told us, and how the plans respond</h2>
       <p>In October 2025, ${esc(FB.analysis.totalParticipants.replace("TOTAL PARTICIPANTS REACHED - ", ""))} people from HDC, government institutions, NGOs, students and the public told us what needs to change in Hulhumalé. This site shows how those issues were grouped and how five master plans respond to them, under the Urban Development Framework that governs those plans.</p>
       <p>Everything quoted from the plans and the engagement records is shown exactly as written. Where a link between an issue and a plan is suggested by this site rather than stated in a document, it is marked <span class="basis b-proposed">Proposed</span>.</p>
     </div>
@@ -108,7 +106,7 @@ function vTold(){
   if (!FB) return `<div class="loading">Loading…</div>`;
   const A = FB.analysis, maxc = Math.max(...A.byPlan.map(b => b.count));
   return `<div><div class="eyebrow">Step 1</div><h2 style="font-size:1.6rem">What you told us</h2>
-    <p class="lede">Six sessions were held in October 2025 for the Social, Landscape, Transport and Environment plans. Every point raised was written down; the notes from each session are below, exactly as recorded.</p></div>
+    <p class="lede">Six sessions were held in October 2025 for the Social, Landscape, Transport and Environment plans. The notes taken at each session are below, exactly as recorded.</p></div>
   <div class="meet-grid">${FB.meetings.map(m => { const n = FB.raw.filter(r => r.meeting === m.key).length;
     return `<div class="meet"><h4>${esc(MEET_SHORT[m.key])}</h4><div class="muted">${esc(m.date)}</div><div>${esc(m.participants)}</div><div class="muted">${n} notes recorded</div><button class="linkbtn" data-fbmeet="${m.key}">Read this session's notes</button></div>`; }).join("")}</div>
   <section class="tier"><div class="tier-label"><h3>What the analysis found</h3><span class="muted">${esc(FB.sources.analysis)}</span></div>
@@ -160,7 +158,7 @@ function vRespond(){
   <div class="callout">No document maps the collated issues to plan objectives, strategies or actions. Apart from three Environment issues whose wording the plan repeats, these links are <b>proposed</b> by shared words, or are <b>related content</b> found in the detail of a plan response (its sub-actions, KPIs or outputs) through groups of related words, such as heat with shade, canopy and cooling. All need confirming by the plan teams; the list under each diagram marks every link and shows its evidence. Hover over any box to follow its chain; click it to list what's behind it. <label style="margin-left:8px"><input type="checkbox" id="rsweak" ${RS.weak ? "checked" : ""}> Include weak matches</label></div>
   <section class="tier"><div class="tier-label"><h3>All five plans</h3><span class="muted">groups → sub-groups → master plan themes</span></div>
     <div class="flow-box" id="masterflow"></div>
-    <div class="legend"><span><b>Band width</b> = issue–response links.</span><span>Each band takes the colour of the box it leaves, so you can follow a group into its sub-groups and on into the plans.</span><span>Grey = nothing in any plan matches, even in related words.</span></div>
+    <div class="legend"><span>Band width = issue–response links.</span><span>Each band takes the colour of the box it leaves, so you can follow a group into its sub-groups and on into the plans.</span><span>Grey = nothing in any plan matches, even in related words.</span></div>
     <div id="masterlist"></div></section>
   <section class="tier"><div class="tier-label"><h3>One plan in detail</h3><span class="muted">sub-groups → themes → objectives, strategies or actions</span></div>
     <div class="seg" role="group" aria-label="Choose a plan">${btn}</div>
@@ -185,7 +183,7 @@ function drawMaster(){
     FB.grouping.groups.flatMap(g => g.subs.map(sb => ({id: sb.key, label: sb.name, color: GCOL(g)}))),
     [...planThemes(), {id: "__noresp", label: "No matching response in any plan", color: "var(--none)"}],
   ];
-  drawSankeyN(box, cols, segs, ["ISSUE GROUPS", "SUB-GROUPS", "MASTER PLAN THEMES"], [0.2, 0.47, 0.72],
+  drawSankeyN(box, cols, segs, ["ISSUE GROUPS", "SUB-GROUPS", "MASTER PLAN THEMES"], [0.19, 0.42, 0.6],
     (sel, title) => listIssues("#masterlist", sel, title, (id, ss) => responseLines(ss)));
 }
 function responseLines(ss){
@@ -218,7 +216,7 @@ function drawPlan(){
   ];
   if (!segs.length){ box.innerHTML = `<div class="empty">No collated issue connects to this plan.</div>`; return; }
   const respHead = {EMP: "ACTIONS", SDMP: "OBJECTIVES", LMP: "OBJECTIVES", UDMP: "STRATEGIES", TMP: "STRATEGIC DIRECTIONS"}[k];
-  drawSankeyN(box, cols, segs, ["ISSUE SUB-GROUPS", `${label(k, "theme").toUpperCase()}S`, respHead], [0.24, 0.46, 0.66],
+  drawSankeyN(box, cols, segs, ["ISSUE SUB-GROUPS", `${label(k, "theme").toUpperCase()}S`, respHead], [0.22, 0.42, 0.6],
     (sel, title) => listIssues("#planlist", sel, title, (id, ss) => responseLines(ss)));
 }
 /* ---------- Have your say ---------- */

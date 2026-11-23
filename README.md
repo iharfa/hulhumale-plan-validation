@@ -12,12 +12,11 @@ The site is a walkthrough for the public and the institutions consulted:
 | `/#respond` | **How the plans respond**: groups → sub-groups → master plan themes; one plan in detail down to its objectives, strategies or actions |
 | `/#overview` | **The plans**: vision and hierarchy, browse, search, and each plan's own issue lists |
 | `/#say` | **Have your say**: validation cards and comments |
-| `/#sources` | **About this information**: documents, checks and problems found in them |
 | `/cards/` | **Validation cards**: one card per theme, consultation category or focus area, for participants to rate whether each plan responds to the issues raised |
 
 ## Content rule
 
-All plan text is extracted from the validation drafts by script and shown word for word. Issues are linked to responses only where the document itself links them, and every link shows its basis. `build/verify.py` checks every text string against the source documents.
+All plan text is extracted from the validation drafts by script and shown word for word. Each plan's own issues are linked to responses only where the document links them. Links for public engagement issues are suggested by the site and labelled by basis (see below). Every link shows its basis. `build/verify.py` checks every text string against the source documents.
 
 ## Rebuilding the data
 

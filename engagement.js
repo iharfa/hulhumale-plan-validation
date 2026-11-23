@@ -18,7 +18,7 @@ const PLAN_ORDER = ["SDMP", "LMP", "TMP", "EMP", "UDMP"];
   .eng-strip span{font-size:.85rem;color:var(--ink-2)}
   .eng-strip > div:not(:last-child)::after{content:"→";position:absolute;right:-9px;top:50%;transform:translateY(-50%);background:var(--surface);color:var(--accent);font-weight:700;z-index:1}
   .meet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
-  .meet{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+  .meet{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:4px}
   .meet h4{margin:0;font-family:var(--f-display);font-size:1rem}
   .meet .muted{font-size:.82rem}
   .meet button{align-self:flex-start}
@@ -40,20 +40,23 @@ const PLAN_ORDER = ["SDMP", "LMP", "TMP", "EMP", "UDMP"];
   .note-card .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.76rem;color:var(--ink-3)}
   .fb-sec{display:flex;flex-direction:column;gap:6px}
   .fb-sec > h4{margin:0;font-size:.74rem;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
-  .resp-row{border:1px solid var(--line);border-left:4px solid var(--tc,var(--accent));border-radius:var(--r);padding:8px 10px;display:flex;flex-direction:column;gap:4px;font-size:.88rem}
-  .resp-row.prop{border-left-style:dashed}
+  .resp-row{position:relative;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 8px 28px;display:flex;flex-direction:column;gap:4px;font-size:.88rem}
+  .resp-row::before{content:"";position:absolute;left:10px;top:13px;width:10px;height:10px;border-radius:2px;background:var(--tc,var(--accent))}
+  .resp-row.prop::before{background:transparent;border:1.5px dashed var(--tc,var(--accent))}
   .b-proposed{color:var(--c2);border-style:dashed} .b-proposed::before{background:transparent;border:1px dashed currentColor}
   .b-tagged{color:var(--accent)}
   .ntable td,.ntable th{font-size:.84rem}
   .grp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
-  .grp-card{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--gc);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+  .grp-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
   .grp-card h4{margin:0;font-family:var(--f-display);font-size:1rem}
+  .mchip-g{align-items:center}
+  .grp-card h4::before,.ghead::before,.mchip-g::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--gc);margin-right:8px;vertical-align:0}
   .sub-row{display:flex;flex-direction:column;gap:4px;border-top:1px dashed var(--line);padding-top:6px}
   .sub-row > button{all:unset;cursor:pointer;font-weight:600;font-size:.88rem} .sub-row > button:hover{color:var(--accent);text-decoration:underline}
   .sub-row .iss{display:flex;flex-wrap:wrap;gap:4px}
   .sub-row .iss button{font-size:.76rem;padding:2px 7px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink-2);cursor:pointer}
   .sub-row .iss button:hover{border-color:var(--gc);color:var(--ink)}
-  .ghead{padding:10px 14px 2px;font-size:.78rem;font-weight:700;color:var(--ink);border-left:4px solid var(--gc);margin-top:6px}
+  .ghead{padding:10px 14px 2px;font-size:.78rem;font-weight:700;color:var(--ink);margin-top:6px}
   .shead{padding:6px 14px 2px 22px;font-size:.72rem;font-weight:700;letter-spacing:.04em;color:var(--ink-3);text-transform:uppercase}
   .flow-legend-line{display:inline-block;width:22px;height:8px;border-radius:2px;vertical-align:middle;margin-right:4px}
   @media (max-width:860px){ .eng-strip{grid-template-columns:repeat(2,minmax(0,1fr))} .eng-strip > div:nth-child(2){border-right:0} .eng-strip > div:nth-child(2)::after{display:none} .ana,.fb-wrap{grid-template-columns:minmax(0,1fr)} }`;
@@ -177,7 +180,7 @@ function drawSankeyN(box, cols, segs, heads, xs, onSelect){
       used[ci].sort((a, b) => (a.id.startsWith("__") - b.id.startsWith("__")) || ((gm[a.grp] ?? a.bary) - (gm[b.grp] ?? b.bary)) || a.bary - b.bary);
     } else used[ci].sort((a, b) => a.bary - b.bary);
   }
-  const W = Math.max(1100, box.clientWidth - 2), padT = 32, minH = 14, nw = 12;
+  const W = Math.max(720, box.clientWidth - 2), padT = 32, minH = 14, nw = 12;
   const X = xs.map(x => Math.round(W * x));
   const rows = Math.max(...used.map(a => a.length));
   const gaps = used.map(a => a.length > 25 ? 7 : 14);
@@ -206,7 +209,7 @@ function drawSankeyN(box, cols, segs, heads, xs, onSelect){
     const d = `M${x0},${y0} C${cx},${y0} ${cx},${y1} ${x1},${y1} L${x1},${y1 + t} C${cx},${y1 + t} ${cx},${y0 + t} ${x0},${y0 + t} Z`;
     svg += `<path class="lk" d="${d}" fill="${color}" fill-opacity="${b.none ? ".28" : ".42"}" data-col="${b.col}" data-from="${esc(b.from)}" data-to="${esc(b.to)}"><title>${esc(nodeBy[b.col].get(b.from).label)} → ${esc(nodeBy[b.col + 1].get(b.to).label)}: ${b.n}</title></path>`;
   });
-  const fit = (t, px) => { const m = Math.floor(px / 6.2); return t.length > m ? t.slice(0, m - 1) + "…" : t; };
+  const fit = (t, px) => { const m = Math.floor(px / 6.6); return t.length > m ? t.slice(0, m - 1) + "…" : t; };
   used.forEach((nodes, ci) => nodes.forEach(n => {
     const last = ci === used.length - 1, first = ci === 0;
     const tx = first ? X[ci] - 7 : X[ci] + nw + 7, anchor = first ? "end" : "start";
@@ -260,7 +263,7 @@ function drawFbFlow(){
   cnt(L, "l"); cnt(R, "r");
   M.forEach(n => { n.inU = units.filter(u => u.m === n.id && u.l != null).length; n.outU = units.filter(u => u.m === n.id && u.r != null).length; });
   const Rv = R.filter(n => n.u);
-  const W = Math.max(1100, box.clientWidth - 2), gap = 4, padT = 30, minH = 12;
+  const W = Math.max(720, box.clientWidth - 2), gap = 4, padT = 30, minH = 12;
   const cols = [Math.round(W * 0.15), Math.round(W * 0.45), Math.round(W * 0.70)], nw = 10;
   const H = Math.max(600, M.length * 22 + 60);
   const tot = Math.max(L.reduce((a, n) => a + n.u, 0), M.reduce((a, n) => a + Math.max(n.inU, n.outU), 0), Rv.reduce((a, n) => a + n.u, 0));
@@ -365,7 +368,7 @@ function drawFbDetail(){
     ${c.details ? `<ul class="fb-lines">${fbLines(c.details).map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}
     ${c.solution ? `<div class="fb-sec"><h4>Solutions proposed by stakeholders</h4><ul class="fb-lines">${fbLines(c.solution).map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>` : ""}
     ${c.group ? (() => { const sb = SUBS[c.group.sub], g = sb._g, th = Object.entries(c.group.noteThemes);
-      return `<div class="fb-sec"><h4>Workshop group</h4><div style="font-size:.92rem"><span class="mchip" style="border-left:4px solid ${GCOL(g)}">${esc(g.name)}</span> › <button class="linkbtn" data-fbsub="${sb.key}">${esc(sb.name)}</button></div>
+      return `<div class="fb-sec"><h4>Workshop group</h4><div style="font-size:.92rem"><span class="mchip mchip-g" style="--gc:${GCOL(g)}">${esc(g.name)}</span> › <button class="linkbtn" data-fbsub="${sb.key}">${esc(sb.name)}</button></div>
         <div class="muted" style="font-size:.78rem">Placed by the tool for the workshop. ${th.length ? `Session themes on its notes: ${th.map(([t, n]) => `${esc(t)} (${n})`).join(", ")}${c.group.agrees ? " (matches the group)." : " (differs from the group; check this placement)."}` : "Its notes carry no session theme."}</div></div>`; })() : ""}
     <div class="fb-sec"><h4>Sessions</h4><div class="chips">${c.meetings.length ? c.meetings.map(m => `<span class="mchip">${esc(MEET_SHORT[m])} · ${esc(FBM[m].date.split(",")[0])}</span>`).join("") : `<span class="muted">Not recorded in the workbook</span>`}</div>${c.meetingCell ? `<div class="muted" style="font-size:.78rem">Recorded as: “${esc(c.meetingCell.replace(/\n/g, " "))}”</div>` : ""}</div>
     <div class="fb-sec"><h4>Built from these session notes · ${notes.length}</h4>
@@ -429,12 +432,6 @@ function wireFbComment(root, target){
   });
 }
 window.fbTargetHTML = id => { const c = FB && FBI.get(String(id).replace(/^FB:/, "")); return c ? `<span class="mchip">Engagement</span> <button class="linkbtn" data-fbopen="${c.id}">${esc(c.summary)}</button><div class="muted" style="font-size:.76rem">Collated issue</div>` : esc(id); };
-
-/* ---------- source check addition ---------- */
-window.fbSourcesHTML = () => !FB ? "" : `${FB.relatedGroups ? `<div class="panel"><h3 style="font-size:1rem">Related words used to find related content</h3><p class="muted" style="font-size:.88rem;margin:4px 0 8px">${esc(FB.relatedNote)}</p>
-  <dl class="kv">${Object.entries(FB.relatedGroups).map(([g, ws]) => `<dt>${esc(g)}</dt><dd>${esc(ws.join(", "))}</dd>`).join("")}</dl></div>` : ""}<div class="panel"><h3 style="font-size:1rem">Engagement records: things found while reading them (${FB.notes.length})</h3>
-  <p class="muted" style="font-size:.88rem;margin:4px 0 8px">From <span class="mono">${esc(FB.sources.workbook)}</span> and <span class="mono">${esc(FB.sources.analysis)}</span>.</p>
-  ${FB.notes.map(n => `<div class="inote"><span class="muted mono">•</span><div>${esc(n.note)}</div></div>`).join("")}</div>`;
 
 /* ---------- navigation ---------- */
 function fbOpen(id){ FBS.sel = id; FBS.tab = "issues"; if (S.view !== "public-issues") go("public-issues"); else render(); }

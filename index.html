@@ -26,11 +26,11 @@
 /* Layout: a lagoon-ink workbench — sticky tab bar, then one view at a time; Browse is a three-pane reader (issues | responses | detail+comments). */
 :root{
   --bg:#f4f7f7; --surface:#ffffff; --sunk:#e8eff0; --line:#d3dfe1; --line-strong:#a9bfc3;
-  --ink:#0f2a36; --ink-2:#3d5761; --ink-3:#6a828a;
+  --ink:#0f2a36; --ink-2:#3d5761; --ink-3:#566d75;
   --accent:#0b6f78; --accent-ink:#ffffff; --accent-soft:#d6ecee;
-  --udf:#2e3f8f; --udmp:#0b6f78; --sdmp:#8a3f7a; --tmp:#b36a00; --emp:#2f7d32; --lmp:#6b7d1f;
-  --c1:#0b6f78; --c2:#c0563a; --c3:#5a4fb0; --c4:#b88a00; --c5:#2f7d32; --c6:#b0417a; --c7:#3b7fb8; --c8:#7a5a3a;
-  --ok:#2f7d32; --warn:#9a6400; --bad:#b3261e; --none:#8c9ba0;
+  --udf:#2e3f8f; --udmp:#0b6f78; --sdmp:#8a3f7a; --tmp:#9a5a00; --emp:#2f7d32; --lmp:#6b7d1f;
+  --c1:#0b6f78; --c2:#c0563a; --c3:#5a4fb0; --c4:#8a6800; --c5:#2f7d32; --c6:#b0417a; --c7:#3b7fb8; --c8:#7a5a3a;
+  --ok:#2f7d32; --warn:#9a6400; --bad:#b3261e; --none:#657579;
   --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --f-body:"Source Sans 3", "Segoe UI", system-ui, sans-serif;
   --f-mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
@@ -106,13 +106,13 @@ section.view{display:flex;flex-direction:column;gap:20px}
 .connector{display:flex;align-items:center;gap:12px;color:var(--ink-3);font-size:.85rem;padding-left:22px}
 .connector .stem{width:2px;height:34px;background:var(--line-strong)}
 .connector q{font-style:italic;max-width:80ch}
-.plan-card{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--pc);border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.plan-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .plan-card header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .plan-card h4{font-family:var(--f-display);font-size:1.12rem;margin:0}
 .plan-card .file{font-family:var(--f-mono);font-size:.72rem;color:var(--ink-3);word-break:break-all}
-.vision{font-size:.98rem;line-height:1.45;margin:0;border-left:3px solid var(--pc);padding-left:12px}
+.vision{font-size:.98rem;line-height:1.45;margin:0}
 .vision small{display:block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:700;margin-bottom:2px}
-.vision.missing{border-left-style:dashed;color:var(--ink-3);font-style:italic}
+.vision.missing{color:var(--ink-3);font-style:italic}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font-size:.8rem;padding:3px 9px;border-radius:4px;background:var(--sunk);border:1px solid var(--line);color:var(--ink-2)}
 button.chip:hover{border-color:var(--pc,var(--accent));color:var(--ink)}
@@ -140,6 +140,7 @@ details.more summary{cursor:pointer;color:var(--accent);font-weight:600;font-siz
 .flow-head p{margin:4px 0 0;max-width:80ch;color:var(--ink-2);font-size:.92rem}
 .flow-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow-x:auto}
 .flow-box svg{display:block}
+@media (min-width:761px){.flow-box svg{max-width:100%;height:auto}}
 .flow-box text{fill:var(--ink);font-family:var(--f-body);font-size:12px}
 .flow-box text.sub{fill:var(--ink-3);font-size:11px}
 .flow-box text.colh{fill:var(--ink-3);font-size:11px;letter-spacing:.08em;font-weight:700}
@@ -169,7 +170,8 @@ details.more summary{cursor:pointer;color:var(--accent);font-weight:600;font-siz
 .row .n{flex:none;font-family:var(--f-mono);font-size:.72rem;color:var(--ink-3);margin-top:2px}
 .modebar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .resp{display:flex;flex-direction:column;gap:10px;padding:10px 14px}
-.rcard{border:1px solid var(--line);border-left:4px solid var(--tc,var(--accent));border-radius:var(--r);padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.rcard{position:relative;border:1px solid var(--line);border-radius:var(--r);padding:10px 12px 10px 30px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.rcard::before{content:"";position:absolute;left:12px;top:15px;width:10px;height:10px;border-radius:2px;background:var(--tc,var(--accent))}
 .crumb{font-size:.76rem;color:var(--ink-3)}
 .rcard .rt{font-weight:600}
 .code{font-family:var(--f-mono);font-size:.76rem;color:var(--ink-3);margin-right:6px}
@@ -226,11 +228,7 @@ mark{background:var(--accent-soft);color:inherit;padding:0 1px;border-radius:2px
 .sitem:hover{background:var(--sunk)}
 .sitem .crumb{display:block}
 
-/* sources */
-.inote{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9rem}
-.inote q{display:block;font-size:.82rem;color:var(--ink-3);margin-top:3px}
-.verif{display:flex;gap:18px;flex-wrap:wrap;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
-.verif .big{font-family:var(--f-display);font-size:2rem;line-height:1}
+/* panels */
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
 
 .loading{padding:60px 0;text-align:center;color:var(--ink-3)}
@@ -258,7 +256,7 @@ mark{background:var(--accent-soft);color:inherit;padding:0 1px;border-radius:2px
   <div class="wrap top-row">
     <div class="brand">
       <h1>Hulhumalé Plans Validation</h1>
-      <span>How public feedback shaped five master plans under the Urban Development Framework · validation drafts</span>
+      <span>How five master plans respond to public feedback · validation drafts</span>
     </div>
     <nav class="tabs" aria-label="Views">
       <a href="#home">Home</a>
@@ -267,7 +265,6 @@ mark{background:var(--accent-soft);color:inherit;padding:0 1px;border-radius:2px
       <a href="#respond">How the plans respond</a>
       <a href="#overview">The plans</a>
       <a href="#say">Have your say</a>
-      <a href="#sources">About this information</a>
     </nav>
   </div>
 </header>
@@ -293,7 +290,7 @@ const BASIS = {
   theme: ["Same theme", "The issue is listed in this theme's chapter. The plan does not say which objective or action addresses it."],
   none: ["Not linked in source", "The document does not link this issue to any theme, objective or action."],
 };
-const KINDS = {gap:"Gap – not addressed", conflict:"Conflict between plans", correction:"Correction to wording", support:"Support / agree", other:"Other"};
+const KINDS = {gap:"Gap: not addressed", conflict:"Conflict between plans", correction:"Correction to wording", support:"Support / agree", other:"Other"};
 let D, P = {}, N = new Map(), REV = new Map(), comments = [], db = null, user = null, downloads = null, myId = null, canEdit = false, names = {};
 const S = {view: "overview", plan: "EMP", issue: null, node: null, bmode: "issues", flowPlan: "EMP", flowSel: null, q: "", m: "issues", cFilter: {plan:"", kind:"", status:""}};
 function toast(msg){ const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, 2600); }
@@ -346,7 +343,7 @@ function basisBadge(b, resolved){
 }
 
 /* ---------- routing ---------- */
-const VIEWS = ["home", "told", "grouped", "respond", "say", "engagement", "public-issues", "overview", "flow", "browse", "search", "comments", "sources"];
+const VIEWS = ["home", "told", "grouped", "respond", "say", "engagement", "public-issues", "overview", "flow", "browse", "search", "comments"];
 const EXTRA_VIEWS = {};
 function route(){
   const h = location.hash.slice(1);
@@ -359,7 +356,7 @@ function go(view){ if (location.hash === "#" + view) route(); else location.hash
 function render(){
   const app = $("#app");
   if (!D) return;
-  const r = {...EXTRA_VIEWS, overview: vOverview, flow: vFlow, browse: vBrowse, search: vSearch, comments: vComments, sources: vSources}[S.view];
+  const r = {...EXTRA_VIEWS, overview: vOverview, flow: vFlow, browse: vBrowse, search: vSearch, comments: vComments}[S.view];
   app.innerHTML = `<section class="view">${r()}</section>`;
   after[S.view]?.();
 }
@@ -403,26 +400,11 @@ function vOverview(){
   const totalIssues = D.plans.reduce((a, p) => a + p.issues.length, 0);
   const lll = udmp.vision.filter(v => ["Live","Work","Play"].includes(v.label));
   return `
-  <div class="intro">
-    <div>
-      <div class="eyebrow">Validation workshop · Housing Development Corporation</div>
-      <h2>${fmt(totalIssues)} issues identified in six plans, and what each plan proposes in response</h2>
-      <p>Browse the strategic vision, follow each issue from the consultations and assessments to the objectives and actions that respond to it, and leave comments. Every piece of plan text in this tool is quoted word for word from the six validation drafts.</p>
-    </div>
-    <div class="rule-box">
-      <h3>How to read the links</h3>
-      <ul>
-        <li><span class="basis b-action">Named action</span> the plan's own issue table names the action.</li>
-        <li><span class="basis b-direction">Same strategic direction</span> the issue and the actions sit under the same named heading.</li>
-        <li><span class="basis b-focus">Same focus area</span> headings differ between chapters, so the link is through the focus area.</li>
-        <li><span class="basis b-theme">Same theme</span> listed in the theme chapter, with no action named.</li>
-        <li><span class="basis b-none">Not linked in source</span> the document does not connect the issue to a response. These are worth discussing.</li>
-      </ul>
-    </div>
-  </div>
+  <div><h2 style="font-size:1.6rem">The plans</h2>
+    <p class="lede">The Urban Development Framework sets the direction, the Urban Development Masterplan turns it into a spatial plan, and four sectoral masterplans carry it into detail. Between them the six plans list ${fmt(totalIssues)} issues of their own. Open a plan to browse its issues and responses, or see how each plan links its own issues to its themes.</p></div>
 
   <div class="tier">
-    <div class="tier-label"><span class="eyebrow">Tier 1 · Strategic direction</span></div>
+    <div class="tier-label"><h3>Strategic direction</h3><span class="muted">tier 1</span></div>
     ${planCard(udf, {max: 2})}
     <details class="more"><summary>UDF guiding principles (${udf.principles.length})</summary>
       <dl class="kv" style="margin-top:8px">${udf.principles.map(x => `<dt>${esc(x.name)}</dt><dd>${esc(x.text)}</dd>`).join("")}</dl>
@@ -431,7 +413,7 @@ function vOverview(){
   <div class="connector"><span class="stem"></span><q>${esc(udf.hierarchy[1] || "")}</q></div>
 
   <div class="tier">
-    <div class="tier-label"><span class="eyebrow">Tier 2 · Spatial framework</span></div>
+    <div class="tier-label"><h3>Spatial framework</h3><span class="muted">tier 2</span></div>
     <article class="plan-card" data-p="UDMP" style="--pc:var(--udmp)">
       <header><span class="pchip" data-p="UDMP">UDMP</span><h4>${esc(udmp.name)}</h4></header>
       <div class="file">${esc(udmp.file)}</div>
@@ -445,7 +427,7 @@ function vOverview(){
   <div class="connector"><span class="stem"></span><q>${esc(udmp.hierarchy[3] || "")}</q></div>
 
   <div class="tier">
-    <div class="tier-label"><span class="eyebrow">Tier 3 · Sectoral masterplans</span></div>
+    <div class="tier-label"><h3>Sectoral masterplans</h3><span class="muted">tier 3</span></div>
     <div class="sector-grid">${["SDMP","TMP","EMP","LMP"].map(k => planCard(P[k])).join("")}</div>
   </div>
   <div class="feedback"><span class="arrow">↺</span><div><b>Feeding back to the UDF.</b> <q>${esc((udf.feedback || [])[0] || "")}</q> <span class="muted">— UDF, Monitoring and Review</span></div></div>
@@ -473,90 +455,60 @@ function flowGroups(p){
   return [...groups.values()];
 }
 function vFlow(){
-  if (S.flowSrc !== "plan" && window.fbFlowView) return fbFlowView();
   const p = P[S.flowPlan];
   const btn = ORDER.map(k => `<button data-p="${k}" style="--pc:var(--${k.toLowerCase()})" aria-pressed="${k === S.flowPlan}" data-flowpick="${k}">${SHORT[k]}</button>`).join("");
   const msg = p.linkMode === "none"
     ? `<b>This document does not map its issues to its themes.</b> ${esc(p.linkNote)}`
     : esc(p.linkNote);
-  return `${window.flowSrcToggle ? `<div class="toolbar">${flowSrcToggle()}</div>` : ""}
-  <div class="flow-head">
-    <div><div class="eyebrow">Issues → responses</div><h2 style="font-size:1.5rem">${esc(p.name)}</h2><p>${msg}</p>${p.linkQuote ? `<p class="muted" style="font-size:.85rem">Source: <q>${esc(p.linkQuote)}</q></p>` : ""}</div>
+  return `<div><h2 style="font-size:1.6rem">Each plan's own issue lists</h2>
+    <p class="lede">Each plan lists issues from its own consultations and assessments. Follow them into the plan's themes, as the document links them. For the public engagement issues, see <a href="#respond">How the plans respond</a>.</p></div>
+  <div class="callout">Each link shows its basis:
+    <span class="basis b-action">Named action</span> the plan's issue table names the action;
+    <span class="basis b-direction">Same strategic direction</span> the issue and actions sit under the same heading;
+    <span class="basis b-focus">Same focus area</span> linked through the focus area;
+    <span class="basis b-theme">Same theme</span> listed in the theme chapter, no action named;
+    <span class="basis b-none">Not linked in source</span> the document does not link the issue.</div>
+  <section class="tier"><div class="tier-label"><h3>${esc(p.name)}</h3><span class="muted">issue groups → ${esc(label(p.key, "theme").toLowerCase())}s${p.issues.some(i => i.links.some(l => N.get(l))) ? " → objectives, strategies or actions" : ""}</span></div>
     <div class="seg" role="group" aria-label="Choose a plan">${btn}</div>
-  </div>
-  <div class="flow-box" id="flowbox"></div>
-  <div class="legend">Band width = number of issues. Click a band or a box on the left to list its issues. Colours on the right are the plan's ${esc(label(p.key, "theme").toLowerCase())}s.</div>
-  <div id="flowlist"></div>`;
+    <div class="muted" style="font-size:.9rem">${msg}${p.linkQuote ? ` Source: <q>${esc(p.linkQuote)}</q>` : ""}</div>
+    <div class="flow-box" id="flowbox"></div>
+    <div class="legend"><span>Band width = issue–response links.</span><span>Each band takes the colour of the box it leaves.</span><span>Grey = the document does not link the issue.</span>${p.issues.some(i => i.basis === "theme") ? `<span>Where an issue is listed under a theme with no objective named, the band runs to every objective in that theme.</span>` : ""}<span>Hover over any box to follow its chain; click it to list the issues.</span></div>
+    <div id="flowlist"></div></section>`;
 }
-after.flow = () => (S.flowSrc !== "plan" && window.drawFbPlanFlow) ? drawFbPlanFlow() : drawFlow();
+after.flow = () => drawFlow();
 function drawFlow(){
   const p = P[S.flowPlan], box = $("#flowbox");
-  const groups = flowGroups(p);
-  const right = p.themes.map(t => ({id: t.id, label: `${t.code} ${t.title}`, color: tcolor(t), w: 0, sub: themeSub(p, t)}));
-  if (groups.some(g => g.targets.has("__none"))) right.push({id: "__none", label: "Not linked in source", color: "var(--none)", w: 0, sub: "no theme, objective or action named"});
-  if (groups.some(g => g.targets.has("__resolved"))) right.push({id: "__resolved", label: "Resolved (stated in source)", color: "var(--ok)", w: 0, sub: ""});
-  const R = new Map(right.map(r => [r.id, r]));
-  groups.forEach(g => g.targets.forEach((ids, t) => R.get(t).w += ids.length));
-  groups.forEach(g => g.w = [...g.targets.values()].reduce((a, x) => a + x.length, 0));
-  const W = Math.max(860, box.clientWidth - 2), gap = 6, padT = 34;
-  const nL = groups.length, nR = right.length;
-  const H = Math.max(420, Math.max(nL, nR) * 26 + 60);
-  const tot = Math.max(groups.reduce((a, g) => a + g.w, 0), right.reduce((a, r) => a + Math.max(r.w, 0), 0));
-  const minH = 4;
-  const k = Math.max(0.2, (H - padT - 20 - Math.max(nL, nR) * gap - Math.max(nL, nR) * minH) / tot);
-  const xL = Math.round(W * 0.36), xR = Math.round(W * 0.62), nw = 12;
-  let y = padT; groups.forEach(g => { g.h = Math.max(minH, g.w * k); g.y = y; y += g.h + gap; });
-  const hL = y;
-  y = padT; right.forEach(r => { r.h = r.w ? Math.max(minH, r.w * k) : 10; r.y = y; y += r.h + gap + (r.w ? 0 : 6); });
-  const totalH = Math.max(hL, y) + 16;
-  const outOff = new Map(groups.map(g => [g, g.y])), inOff = new Map(right.map(r => [r.id, r.y]));
-  let links = "";
-  groups.forEach((g, gi) => {
-    right.forEach(r => {
-      const ids = g.targets.get(r.id); if (!ids) return;
-      const th = ids.length * k, y0 = outOff.get(g), y1 = inOff.get(r.id);
-      outOff.set(g, y0 + th); inOff.set(r.id, y1 + th);
-      const x0 = xL + nw, x1 = xR, cx = (x0 + x1) / 2, t = Math.max(th, 1.2);
-      const d = `M${x0},${y0} C${cx},${y0} ${cx},${y1} ${x1},${y1} L${x1},${y1 + t} C${cx},${y1 + t} ${cx},${y0 + t} ${x0},${y0 + t} Z`;
-      links += `<path class="lk" d="${d}" fill="${r.color}" opacity=".42" data-g="${gi}" data-t="${esc(r.id)}"><title>${esc(g.key)} → ${esc(r.label)}: ${ids.length} issue${ids.length > 1 ? "s" : ""}</title></path>`;
+  const segs = [], kinds = {}, groups = flowGroups(p), byIssue = p.issues.length <= 60;
+  const gcol = gi => `var(--c${(gi % 8) + 1})`;
+  let themeOnly = false;
+  groups.forEach(g => g.issues.forEach(i => {
+    const from = byIssue ? i.id : g.key;
+    const ls = i.links.filter(l => N.get(l)?._theme);
+    if (!ls.length){ segs.push({col: 0, from, to: i.resolved ? "__resolved" : "__none", style: i.resolved ? "stated" : "none", c: i.id}); return; }
+    ls.forEach(l => { const n = N.get(l);
+      segs.push({col: 0, from, to: n._theme.id, style: "stated", c: i.id, r: l});
+      // theme-level link: the plan places objectives in the same theme without naming one, so show the theme's objectives
+      const targets = n._theme !== n ? [n] : (themeOnly = true, (n.children || []).filter(ch => ch.kind !== "issue"));
+      targets.forEach(ch => { kinds[ch.kind] = (kinds[ch.kind] || 0) + 1; segs.push({col: 1, from: n._theme.id, to: ch.id, style: "stated", c: i.id, r: ch.id}); });
     });
-  });
-  const lw = xL - 12, rw = W - xR - nw - 14;
-  const fit = (s, px) => { const max = Math.floor(px / 6.3); return s.length > max ? s.slice(0, max - 1) + "…" : s; };
-  let nodes = "";
-  groups.forEach((g, gi) => {
-    nodes += `<g class="nd" data-g="${gi}"><rect x="${xL}" y="${g.y}" width="${nw}" height="${g.h}" rx="2" fill="var(--ink-2)"></rect>
-      <text x="${xL - 8}" y="${g.y + g.h / 2 + 4}" text-anchor="end">${esc(fit(g.key, lw))} <tspan class="sub">${g.issues.length}</tspan></text><title>${esc(g.key)} — ${g.issues.length} issues</title></g>`;
-  });
-  right.forEach(r => {
-    nodes += `<g class="nd" data-t="${esc(r.id)}"><rect x="${xR}" y="${r.y}" width="${nw}" height="${r.h}" rx="2" fill="${r.color}" ${r.w ? "" : `fill-opacity=".25" stroke="${r.color}"`}></rect>
-      <text x="${xR + nw + 8}" y="${r.y + Math.min(r.h / 2, 14) + 4}">${esc(fit(r.label, r.w ? rw : rw - 120))}${r.w ? "" : ` <tspan class="sub">· no issues linked</tspan>`}</text>
-      ${r.h > 22 ? `<text class="sub" x="${xR + nw + 8}" y="${r.y + Math.min(r.h / 2, 14) + 18}">${fmt(r.w)} issue links · ${esc(fit(r.sub, rw - 90))}</text>` : ""}
-      <title>${esc(r.label)}</title></g>`;
-  });
-  const colL = p.key === "TMP" ? "ISSUES BY FOCUS AREA (CHAPTER 5)" : p.key === "EMP" ? "CONSULTATION CATEGORIES (APPENDIX G)" : (p.key === "UDF" || p.key === "UDMP") ? "ISSUES AS LISTED" : "ISSUE GROUPS";
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${totalH}" width="${W}" height="${totalH}" role="img" aria-label="Flow from issues to ${esc(p.name)} themes">
-    <text class="colh" x="${xL + nw}" y="18" text-anchor="end">${colL}</text>
-    <text class="colh" x="${xR}" y="18">${esc(label(p.key, "theme").toUpperCase())}S</text>
-    ${links}${nodes}</svg>`;
-  box.classList.remove("has-sel");
-  box.onclick = e => {
-    const el = e.target.closest("[data-g],[data-t]"); if (!el) return;
-    const gi = el.dataset.g, t = el.dataset.t;
-    box.classList.add("has-sel");
-    box.querySelectorAll(".lk").forEach(l => l.classList.toggle("on", (gi == null || l.dataset.g === gi) && (t == null || l.dataset.t === t)));
-    let ids = [], title = "";
-    if (gi != null && t != null){ ids = groups[gi].targets.get(t) || []; title = `${groups[gi].key} → ${R.get(t).label}`; }
-    else if (gi != null){ ids = groups[gi].issues.map(i => i.id); title = groups[gi].key; }
-    else { groups.forEach(g => (g.targets.get(t) || []).forEach(x => ids.push(x))); title = R.get(t).label; }
-    ids = [...new Set(ids)];
+  }));
+  if (!segs.length){ box.innerHTML = `<div class="empty">No issues listed in this plan.</div>`; return; }
+  const resp = [...new Set(segs.filter(s => s.col === 1).map(s => s.to))].map(id => { const n = N.get(id); return {id, label: `${n.code ? n.code + " " : ""}${n.title || n.text}`, color: tcolor(n), th: n._theme._ci}; })
+    .sort((a, b) => a.th - b.th || a.label.localeCompare(b.label, undefined, {numeric: true}));
+  const cols = [
+    byIssue ? groups.flatMap((g, gi) => g.issues.map(i => ({id: i.id, label: i.title || trunc(i.text, 80), color: gcol(gi)}))) : groups.map((g, gi) => ({id: g.key, label: g.key, color: gcol(gi)})),
+    [...p.themes.map(t => ({id: t.id, label: `${t.code} ${t.title}`, color: tcolor(t)})), {id: "__resolved", label: "Resolved (stated in source)", color: "var(--ok)"}, {id: "__none", label: "Not linked in source", color: "var(--none)"}],
+    resp,
+  ];
+  const kind = Object.entries(kinds).sort((a, b) => b[1] - a[1])[0]?.[0];
+  const colL = byIssue ? "ISSUES" : p.key === "TMP" ? "ISSUES BY FOCUS AREA" : "ISSUE GROUPS";
+  const heads = [colL, `${label(p.key, "theme").toUpperCase()}S`];
+  if (kind) heads.push(`${label(p.key, kind).toUpperCase()}S${themeOnly ? " IN THE SAME THEME" : ""}`); else cols.pop();
+  drawSankeyN(box, cols, segs, heads, kind ? [0.22, 0.42, 0.6] : [0.3, 0.56], (sel, title) => {
+    const ids = [...new Set(sel.map(s => s.c))];
     $("#flowlist").innerHTML = `<div class="flow-list"><h3>${esc(title)} <span class="muted">· ${ids.length} issue${ids.length === 1 ? "" : "s"}</span></h3>
       <ol>${ids.map(id => { const i = N.get(id); return `<li><button data-open-issue="${esc(id)}">${issueTitleHTML(i)}</button> ${basisBadge(i.basis, i.resolved)}</li>`; }).join("")}</ol></div>`;
-  };
-}
-function themeSub(p, t){
-  const o = countKind(t, "objective"), a = countKind(t, "action");
-  return [o ? `${o} ${label(p.key, "objective").toLowerCase()}s` : "", `${a} ${label(p.key, "action").toLowerCase()}s`].filter(Boolean).join(", ");
+  });
 }
 
 /* ---------- browse ---------- */
@@ -767,7 +719,7 @@ function findSimilar(text, exclude){
 /* ---------- search ---------- */
 const TOPICS = ["drainage", "flood", "shade", "parking", "accessib", "waste", "heat", "walk", "cycling", "public transport", "housing", "coastal", "data", "maintenance"];
 function vSearch(){
-  return `<div><div class="eyebrow">Search all six plans</div><h2 style="font-size:1.5rem">Find where a topic appears, across every plan</h2>
+  return `<div><h2 style="font-size:1.6rem">Find where a topic appears, across every plan</h2>
     <p class="muted" style="max-width:80ch;margin:6px 0 0">Matches words in the source text of issues, themes, objectives, actions and sub-actions. A shared word doesn't mean the plans link the items to each other; the documents contain no cross-plan links.</p></div>
     <input class="input" id="sq" type="search" placeholder="Try: drainage, shade, parking…" value="${esc(S.q)}" style="max-width:640px;font-size:1.05rem;padding:10px 12px">
     <div class="chips"><span class="muted" style="font-size:.8rem;align-self:center">Quick searches:</span>${TOPICS.map(t => `<button class="chip" data-topic="${esc(t)}">${esc(t)}</button>`).join("")}</div>
@@ -787,8 +739,8 @@ function runSearch(){
     const list = by[k], iss = list.filter(x => x.kind === "issue"), rest = list.filter(x => x.kind !== "issue");
     const item = x => `<button class="sitem" data-open-any="${esc(x.id)}"><span class="crumb">${x.kind === "issue" ? "Issue · " + esc(x.group) : esc(label(k, x.kind)) + (crumbs(x).length ? " · " + crumbHTML(x) : "")}</span>${hl(x.kind === "issue" ? issueLabel(x) : (x.code ? x.code + " " : "") + nodeText(x), terms)}</button>`;
     return `<div class="sgroup"><header><span class="pchip" data-p="${k}">${SHORT[k]}</span><b>${esc(P[k].name)}</b><span class="muted">${iss.length} issues · ${rest.length} plan items</span></header>
-      ${iss.length ? `<div class="eyebrow" style="margin:6px 0 2px">Issues</div>${iss.slice(0, 25).map(item).join("")}${iss.length > 25 ? `<div class="muted" style="font-size:.82rem;padding:4px 8px">+${iss.length - 25} more — narrow the search</div>` : ""}` : ""}
-      ${rest.length ? `<div class="eyebrow" style="margin:8px 0 2px">Objectives, actions and other plan items</div>${rest.slice(0, 25).map(item).join("")}${rest.length > 25 ? `<div class="muted" style="font-size:.82rem;padding:4px 8px">+${rest.length - 25} more — narrow the search</div>` : ""}` : ""}</div>`;
+      ${iss.length ? `<div class="eyebrow" style="margin:6px 0 2px">Issues</div>${iss.slice(0, 25).map(item).join("")}${iss.length > 25 ? `<div class="muted" style="font-size:.82rem;padding:4px 8px">+${iss.length - 25} more. Narrow the search to see them.</div>` : ""}` : ""}
+      ${rest.length ? `<div class="eyebrow" style="margin:8px 0 2px">Objectives, actions and other plan items</div>${rest.slice(0, 25).map(item).join("")}${rest.length > 25 ? `<div class="muted" style="font-size:.82rem;padding:4px 8px">+${rest.length - 25} more. Narrow the search to see them.</div>` : ""}` : ""}</div>`;
   }).join("");
 }
 
@@ -798,8 +750,8 @@ function vComments(){
   const list = comments.filter(c => (!f.plan || c.plan === f.plan) && (!f.kind || c.kind === f.kind) && (!f.status || (c.status || "open") === f.status)).sort((a, b) => a.createdAt < b.createdAt ? 1 : -1);
   const counts = Object.keys(KINDS).map(k => `<span class="kind ${k}">${KINDS[k]} · ${comments.filter(c => c.kind === k).length}</span>`).join(" ");
   const sel = (id, opts, v) => `<select class="input" id="${id}" style="width:auto">${opts.map(([k, l]) => `<option value="${k}" ${k === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
-  return `<div><div class="eyebrow">Workshop comments</div><h2 style="font-size:1.5rem">${fmt(comments.length)} comment${comments.length === 1 ? "" : "s"} so far</h2>
-    <p class="muted" style="max-width:85ch;margin:6px 0 0">Each comment is stored with the exact issue or plan item it was made on, and with any similar wording the tool found in the plans when it was posted. That record is the starting point for checking whether a comment points to a real gap or a conflict between plans.</p></div>
+  return `<div><h2 style="font-size:1.6rem">${fmt(comments.length)} comment${comments.length === 1 ? "" : "s"} so far</h2>
+    <p class="muted" style="max-width:85ch;margin:6px 0 0">Each comment is stored with the exact issue or plan item it was made on, and with any similar wording the tool found in the plans when it was posted. Facilitators use it to set each comment's status.</p></div>
     ${!db ? `<div class="note-why">${window.claude && !window.claude.__web ? "Comments can't load here. Open the page signed in to claude.ai with access to it." : "Commenting isn't switched on for this web version yet."}</div>` : ""}
     <div class="chips">${counts}</div>
     <div class="toolbar">${sel("fplan", [["", "All plans"], ...ORDER.map(k => [k, P[k].name])], f.plan)}${sel("fkind", [["", "All types"], ...Object.entries(KINDS)], f.kind)}${sel("fstatus", [["", "Any status"], ...Object.entries(STATUS)], f.status)}
@@ -822,26 +774,6 @@ async function exportCSV(){
     rows.push([c.createdAt, c.plan, c.target, c.targetKind, t ? (t.kind === "issue" ? issueLabel(t) : nodeText(t)) : "", KINDS[c.kind] || c.kind, c.text, names[c.author] || c.author, STATUS[c.status || "open"], (c.matches || []).map(m => m.id).join(" ")]); });
   try { await downloads.save({filename: "hulhumale-plan-comments.csv", data: "﻿" + rows.map(r => r.map(q).join(",")).join("\r\n")}); }
   catch (e){ if (e?.code !== "dismissed" && e?.code !== "declined") toast("Download didn't start: " + (e?.message || e?.code || "")); }
-}
-
-/* ---------- sources ---------- */
-function vSources(){
-  const v = D.verification;
-  const by = {}; D.integrity.forEach(n => (by[n.plan] ||= []).push(n));
-  return `<div><div class="eyebrow">Source check</div><h2 style="font-size:1.5rem">Nothing here is written by the tool</h2>
-    <p class="muted" style="max-width:85ch;margin:6px 0 0">All plan content is read out of the six Word documents by a script and shown as written, including spelling and numbering. Links between issues and responses are only those the documents state, and each link shows its basis. Where a document is silent, the tool says so instead of filling the gap.</p></div>
-    <div class="verif"><div><div class="big">${fmt(v.checked)}</div><div class="muted">text segments checked</div></div><div><div class="big" style="color:var(--ok)">${fmt(v.failed)}</div><div class="muted">not found word for word</div></div><div style="flex:1;min-width:240px;font-size:.9rem">${esc(v.method)} Checked ${esc(v.date)}. Labels, headings and help text in the interface are the tool's own and are not plan content.</div></div>
-    <div class="panel"><h3 style="font-size:1rem;margin-bottom:8px">Documents</h3><dl class="kv">${ORDER.map(k => `<dt><span class="pchip" data-p="${k}">${SHORT[k]}</span></dt><dd>${esc(P[k].name)} · <span class="mono">${esc(P[k].file)}</span></dd>`).join("")}</dl></div>
-    <div class="panel"><h3 style="font-size:1rem">Things found in the documents while reading them (${D.integrity.length})</h3>
-      <p class="muted" style="font-size:.88rem;margin:4px 0 8px">Placeholders, gaps and inconsistencies the script ran into. These may be worth fixing before the plans are finalised.</p>
-      ${ORDER.filter(k => by[k]).map(k => `<div style="margin-top:10px"><span class="pchip" data-p="${k}">${SHORT[k]}</span>${by[k].map(n => `<div class="inote"><span class="muted mono">•</span><div>${esc(n.note)}${n.quote ? `<q>${esc(trunc(n.quote, 300))}</q>` : ""}</div></div>`).join("")}</div>`).join("")}
-    </div>
-    ${window.fbSourcesHTML ? fbSourcesHTML() : ""}
-    <div class="panel"><h3 style="font-size:1rem;margin-bottom:6px">How the plans relate, as the documents state it</h3>
-      ${P.UDF.hierarchy.map(t => `<p style="margin:6px 0;max-width:90ch">${esc(t)}</p>`).join("")}<p class="muted" style="font-size:.8rem">— UDF, Relationship with Other Planning Instruments</p>
-      ${P.UDMP.hierarchy.map(t => `<p style="margin:6px 0;max-width:90ch">${esc(t)}</p>`).join("")}<p class="muted" style="font-size:.8rem">— Urban Development Masterplan, Planning Hierarchy</p>
-      ${(P.SDMP.consultation || []).slice(1, 2).map(t => `<p style="margin:6px 0;max-width:90ch">${esc(t)}</p>`).join("")}<p class="muted" style="font-size:.8rem">— Social Development Masterplan, on the joint consultations</p>
-    </div>`;
 }
 
 /* ---------- events ---------- */
@@ -933,5 +865,4 @@ fetch("data.json").then(r => { if (!r.ok) throw new Error(r.status); return r.js
 initCaps();
 </script>
 <script src="engagement.js"></script>
-<script src="engagement-flow.js"></script>
 <script src="journey.js"></script>

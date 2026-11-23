@@ -25,10 +25,10 @@
 <style>
 /* Layout: one card at a time, phone-first. Deep-sea band on top, white card, four big answer buttons; facilitator results as a ranked list. */
 :root{
-  --bg:#eef0f6; --band:#1c2654; --band-ink:#ffffff; --card:#ffffff; --ink:#151a33; --ink-2:#454b68; --ink-3:#737891; --line:#d9dcea; --soft:#f5f6fb;
+  --bg:#eef0f6; --band:#1c2654; --band-ink:#ffffff; --card:#ffffff; --ink:#151a33; --ink-2:#454b68; --ink-3:#5f647c; --line:#d9dcea; --soft:#f5f6fb;
   --accent:#e8a317; --accent-ink:#1c2654;
-  --yes:#2b7a4b; --partly:#c08100; --no:#b83a2e; --unsure:#7c8196;
-  --udf:#3a4ba8; --udmp:#0a7480; --sdmp:#8c3f7d; --tmp:#b56500; --emp:#2f7d32; --lmp:#68791c;
+  --yes:#2b7a4b; --partly:#946300; --no:#b83a2e; --unsure:#5f647c;
+  --udf:#3a4ba8; --udmp:#0a7480; --sdmp:#8c3f7d; --tmp:#9a5a00; --emp:#2f7d32; --lmp:#68791c;
   --f-d:"Archivo", "Segoe UI", system-ui, sans-serif; --f-b:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
   --r:10px;
 }
@@ -67,7 +67,7 @@ main{padding-block:16px 120px}
 .live .dot.on{background:var(--yes)}
 .switch{display:inline-flex;align-items:center;gap:6px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.card-head{padding:16px 18px 12px;border-top:6px solid var(--pc);display:flex;flex-direction:column;gap:6px}
+.card-head{padding:16px 18px 12px;display:flex;flex-direction:column;gap:6px}
 .meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:.8rem;color:var(--ink-3)}
 .pchip{background:var(--pc);color:#fff;font-weight:700;font-size:.72rem;letter-spacing:.05em;padding:2px 8px;border-radius:99px}
 :root[data-theme="dark"] .pchip{color:#0c1022} @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pchip{color:#0c1022}}
@@ -80,7 +80,8 @@ main{padding-block:16px 120px}
 .said li small{display:block;color:var(--ink-3);font-size:.78rem}
 .said .lab{font-style:italic;color:var(--ink-3)}
 .props{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.props > li{border-left:3px solid var(--pc);padding:2px 0 2px 10px}
+.props > li{position:relative;padding:2px 0 2px 18px}
+.props > li::before{content:"";position:absolute;left:0;top:9px;width:8px;height:8px;border-radius:2px;background:var(--pc)}
 .code{font-weight:700;color:var(--ink-3);font-size:.85em;margin-right:6px}
 .props details{margin-top:4px;font-size:.9rem;color:var(--ink-2)}
 .props details summary{cursor:pointer;color:var(--ink-3);font-size:.82rem}
@@ -89,7 +90,7 @@ main{padding-block:16px 120px}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;font-size:.92rem}
 .pair > div{background:var(--soft);border-radius:8px;padding:8px 10px}
 .pair b{display:block}
-.note{font-size:.85rem;color:var(--ink-2);background:var(--soft);border-left:3px dashed var(--ink-3);padding:8px 10px;border-radius:4px}
+.note{font-size:.85rem;color:var(--ink-2);background:var(--soft);border:1px dashed var(--ink-3);padding:8px 10px;border-radius:4px}
 .more{border:0;background:none;color:var(--ink-3);font-weight:700;font-size:.85rem;padding:4px 0;text-decoration:underline}
 .src{font-size:.75rem;color:var(--ink-3);padding:8px 18px 14px}
 .ask{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-top:12px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
@@ -210,7 +211,7 @@ function drawStations(){
 /* ---------- welcome ---------- */
 function welcome(){
   return `<div class="panel welcome">
-    <div class="meta">Validation workshop · Housing Development Corporation</div>
+    
     <h2>Tell us whether the plans respond to what was raised</h2>
     <p class="hint">Each card shows what a plan heard or found and what it proposes in response, quoted directly from the draft. For each card, answer one question and add a comment if you want. Pick a plan at the top to start at that station. Your answers are saved as you go and you can change them at any time.</p>
     <div><label class="lbl">Which group are you here with?</label><p class="hint" style="margin:2px 0 8px">Results show your group, not your name.</p>
@@ -356,7 +357,7 @@ function results(){
   const groups = [...new Set(all.map(d => d.group).filter(Boolean))];
   const sel = (id, opts, v) => `<select id="${id}" style="width:auto">${opts.map(([k, l]) => `<option value="${esc(k)}" ${k === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
   return `<div style="display:flex;flex-direction:column;gap:14px">
-    <div><h2 style="font-size:1.5rem">Live results</h2><p class="hint" style="margin:4px 0 0">Cards are ranked by level of concern: the share of “No” answers, with “Partly” counted as half. “Not sure” is left out. Use this to see where the plans may not be responding to what was raised.</p></div>
+    <div><h2 style="font-size:1.5rem">Live results</h2><p class="hint" style="margin:4px 0 0">Cards are ranked by level of concern: the share of “No” answers, with “Partly” counted as half. “Not sure” is left out.</p></div>
     ${!db ? `<div class="note">${window.claude && !window.claude.__web ? "Results need you to be signed in to claude.ai with access to this page." : "Answers aren't collected on this web version yet, so there are no results to show."}</div>` : ""}
     ${(() => { const hc = list.filter(x => x.t.concern != null && x.t.concern >= 0.5).length; return `<div class="stats"><div class="stat"><b>${people.length}</b>${people.length === 1 ? "participant" : "participants"}</div><div class="stat"><b>${answers}</b>${answers === 1 ? "card answer" : "card answers"}</div><div class="stat"><b>${hc}</b>${hc === 1 ? "card" : "cards"} with high concern</div></div>`; })()}
     <div class="row">${sel("rplan", [["", "All plans"], ...ORDER.map(k => [k, C.plans[k].name])], S.rplan)}${sel("rgroup", [["", "All groups"], ...groups.map(g => [g, g])], S.rgroup)}${sel("rsort", [["concern", "Sort by concern"], ["comments", "Sort by number of comments"], ["order", "Workshop order"]], S.rsort)}
@@ -388,7 +389,7 @@ function about(){
   return `<div class="panel" style="display:flex;flex-direction:column;gap:12px">
     <h2 style="font-size:1.4rem">About these cards</h2>
     <p>There is one card for each theme, consultation category or focus area in the five masterplans, plus the vision of each plan and of the Urban Development Framework. ${cards.length} cards in all.</p>
-    <p><b>Nothing on a card is written by this tool.</b> Issue and response text is quoted from the validation drafts, including their spelling and numbering. A card only pairs issues with responses where the document itself places them together: Environment issues with the actions Appendix G names, Transport key issues with the strategic directions of the same focus area, and Social and Landscape issues with the objectives in the same theme chapter. ${v.checked ? `All plan text was checked word for word against the source documents (${v.checked.toLocaleString("en-GB")} text segments, ${v.failed} not found).` : ""}</p>
+    <p>Issue and response text on every card is quoted from the validation drafts, including their spelling and numbering. A card only pairs issues with responses where the document itself places them together: Environment issues with the actions Appendix G names, Transport key issues with the strategic directions of the same focus area, and Social and Landscape issues with the objectives in the same theme chapter. ${v.checked ? `All plan text was checked word for word against the source documents (${v.checked.toLocaleString("en-GB")} text segments, ${v.failed} not found).` : ""}</p>
     <p>Answers are stored with your group, not your name, and everyone with access to this page can see the combined results. Facilitators with edit access can lead the room: participants who leave “Follow the facilitator” on move to the same card.${window.claude && window.claude.__web ? ' On this web version, facilitators sign in at <a href="../facilitator.html">the facilitator page</a>.' : ""}</p>
     <h3 style="font-size:1rem">Source documents</h3>
     <ul>${ORDER.map(k => `<li>${esc(C.plans[k].name)} · <span class="hint">${esc(C.plans[k].file)}</span></li>`).join("")}</ul>
