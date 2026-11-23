@@ -13,13 +13,16 @@ const RS = {plan: "EMP", weak: false};
   .step b.big{font-family:var(--f-display);font-size:1.7rem;line-height:1;font-variant-numeric:tabular-nums}
   .step p{margin:0;color:var(--ink-2);font-size:.88rem}
   .step .btn{align-self:flex-start;margin-top:auto}
-  .hier{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-  .hier .lvl{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
-  .hier .lvl h4{margin:0;font-family:var(--f-display);font-size:1rem}
-  .hier .lvl h4::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--pc);margin-right:8px;vertical-align:1px}
-  .hier .lvl p{margin:4px 0 0;font-size:.86rem;color:var(--ink-2)}
-  .hier .row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-  .hier .arrow{text-align:center;color:var(--ink-3);font-size:.82rem}
+  .hier{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0 2px}
+  .hier .doc{background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r);padding:10px 20px;text-align:center;color:var(--ink);font:inherit}
+  .hier .doc:hover{border-color:var(--pc,var(--accent))}
+  .hier .doc:active{transform:translateY(1px)}
+  .hier .doc b{display:block;font-family:var(--f-display);font-size:1rem}
+  .hier .doc.udf{border-color:var(--udf)} .hier .doc.udf b{color:var(--udf)}
+  .hier .doc small{display:block;margin-top:2px;font-family:var(--f-mono);font-size:.74rem;color:var(--ink-3)}
+  .hier .rel{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+  .hier .row4{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+  .hier .row4 .doc{border-top:3px solid var(--pc);min-width:120px}
   .subnav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px}
   .subnav a{font-size:.84rem;font-weight:600;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--ink-2);text-decoration:none;background:var(--surface)}
   .subnav a[aria-current="page"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -27,7 +30,7 @@ const RS = {plan: "EMP", weak: false};
   .lede{max-width:72ch;color:var(--ink-2);margin:6px 0 0}
   .b-related{color:var(--c4)}
   .callout{background:var(--accent-soft);border-radius:var(--r);padding:10px 14px;font-size:.9rem}
-  @media (max-width:760px){ .hier .row4{grid-template-columns:repeat(2,minmax(0,1fr))} }`;
+  `;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 })();
 
@@ -77,30 +80,28 @@ function vHome(){
   if (!FB) return `<div class="loading">Loading…</div>`;
   const resp = new Set(), iss = new Set();
   FB.compiled.forEach(c => { const rs = issueResponses(c); if (rs.length) iss.add(c.id); rs.forEach(x => resp.add(x.r)); });
-  const udf = P.UDF, udmp = P.UDMP;
+  const people = esc(FB.analysis.totalParticipants.replace("TOTAL PARTICIPANTS REACHED - ", ""));
+  const counts = k => { const c = planCounts(P[k]), lab = kind => { const s = label(k, kind).toLowerCase(); return s.endsWith("y") ? s.slice(0, -1) + "ies" : s + "s"; };
+    return [`${P[k].themes.length} ${lab("theme")}`, c.objective ? `${c.objective} ${lab("objective")}` : "", c.strategy ? `${c.strategy} ${lab("strategy")}` : "", c.action ? `${c.action} ${lab("action")}` : ""].filter(Boolean).join(" · "); };
+  const doc = (k, cls = "") => `<button class="doc ${cls}" style="--pc:var(--${k.toLowerCase()})" data-browse-plan="${k}"><b>${esc(cls ? P[k].name : SHORT[k])}</b>${cls === "udf" ? `<small>${esc(counts(k))}</small>` : ""}</button>`;
   return `
-  <div class="intro">
-    <div>
-      <h2>What you told us, and how the plans respond</h2>
-      <p>In October 2025, ${esc(FB.analysis.totalParticipants.replace("TOTAL PARTICIPANTS REACHED - ", ""))} people from HDC, government institutions, NGOs, students and the public told us what needs to change in Hulhumalé. This site shows how those issues were grouped and how five master plans respond to them, under the Urban Development Framework that governs those plans.</p>
-      <p>Everything quoted from the plans and the engagement records is shown exactly as written. Where a link between an issue and a plan is suggested by this site rather than stated in a document, it is marked <span class="basis b-proposed">Proposed</span>.</p>
-    </div>
+  <div><h2 style="font-size:1.6rem">What you told us, and how the plans respond</h2>
+    <p class="lede">In October 2025, ${people} people told us what needs to change in Hulhumalé. Follow those issues into six plans, from the framework down to the sector plans. Links this site suggests, rather than the documents, are marked <span class="basis b-proposed">Proposed</span>.</p></div>
+  <section class="tier"><div class="tier-label"><h3>The plans being validated</h3><span class="muted">click a plan to browse it</span></div>
     <div class="hier" aria-label="How the plans fit together">
-      <div class="lvl" style="--pc:var(--udf)"><h4>Urban Development Framework</h4><p>${esc(trunc(udf.vision[0].text, 150))}</p></div>
-      <div class="arrow">guides ↓ · supported by ↑</div>
-      <div class="lvl" style="--pc:var(--udmp)"><h4>Urban Development Masterplan</h4><p>${esc(trunc(udmp.vision[0].text, 140))}</p></div>
-      <div class="arrow">coordinates ↓</div>
-      <div class="row4">${["SDMP", "TMP", "EMP", "LMP"].map(k => `<div class="lvl" style="--pc:var(--${k.toLowerCase()})"><h4 style="font-size:.88rem">${esc(P[k].name)}</h4></div>`).join("")}</div>
-    </div>
-  </div>
+      ${doc("UDF", "udf")}
+      <div class="rel">↓ sets policy for</div>
+      ${doc("UDMP", "top")}
+      <div class="rel">↓ delivered through</div>
+      <div class="row4">${["SDMP", "TMP", "EMP", "LMP"].map(k => doc(k)).join("")}</div>
+    </div></section>
   <div class="steps">
-    <div class="step"><h3>What you told us</h3><b class="big">${fmt(FB.raw.length)}</b><p>notes recorded across ${FB.meetings.length} sessions with ${esc(FB.analysis.totalParticipants.replace("TOTAL PARTICIPANTS REACHED - ", ""))} participants.</p><a class="btn ghost" href="#told">See the sessions</a></div>
-    <div class="step"><h3>How it was grouped</h3><b class="big">${FB.compiled.length} → ${FB.grouping.groups.length}</b><p>${FB.compiled.length} collated issues, arranged into ${FB.grouping.groups.length} groups and ${FB.grouping.groups.reduce((a, g) => a + g.subs.length, 0)} sub-groups.</p><a class="btn ghost" href="#grouped">See the groups</a></div>
-    <div class="step"><h3>How the plans respond</h3><b class="big">${iss.size}</b><p>collated issues connect to ${resp.size} objectives, strategies and actions across the five master plans.</p><a class="btn" href="#respond">Follow the flow</a></div>
-    <div class="step"><h3>Have your say</h3><b class="big">${fmt(FB.compiled.length)}</b><p>issues to check. Tell us if we grouped them right and whether the plans respond.</p><a class="btn ghost" href="#say">Take part</a></div>
+    <div class="step"><h3>What you told us</h3><b class="big">${fmt(FB.raw.length)}</b><p>notes from ${FB.meetings.length} sessions, ${people} people</p><a class="btn ghost" href="#told">See the sessions</a></div>
+    <div class="step"><h3>How it was grouped</h3><b class="big">${FB.compiled.length} → ${FB.grouping.groups.length}</b><p>issues in ${FB.grouping.groups.length} groups</p><a class="btn ghost" href="#grouped">See the groups</a></div>
+    <div class="step"><h3>How the plans respond</h3><b class="big">${iss.size}</b><p>issues linked to ${resp.size} plan responses</p><a class="btn" href="#respond">Follow the flow</a></div>
+    <div class="step"><h3>Have your say</h3><b class="big">${fmt(FB.compiled.length)}</b><p>issues to check</p><a class="btn ghost" href="#say">Take part</a></div>
   </div>`;
 }
-
 /* ---------- What you told us ---------- */
 function vTold(){
   if (!FB) return `<div class="loading">Loading…</div>`;
