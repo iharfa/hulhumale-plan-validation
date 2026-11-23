@@ -1,24 +1,36 @@
 // Shared store for comments, card answers and the facilitator's live card.
-// Backed by Upstash Redis (Vercel Marketplace). Each collection is one Redis hash: hpv:<col> -> { id: JSON }.
+// Backed by Neon Postgres (Vercel Marketplace, free plan). One table holds every collection:
+//   hpv_docs(col, id, data jsonb, updated_at)  with primary key (col, id).
 // Access rules are enforced here, not in the browser.
 const crypto = require("crypto");
+const { neon } = require("@neondatabase/serverless");
 
-const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const DB_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
 const FAC_KEY = process.env.FACILITATOR_KEY || "";
 const MAX_BODY = 60000;
 const MAX_DOCS = 20000;
 
-async function redis(cmd) {
-  const r = await fetch(REDIS_URL, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${REDIS_TOKEN}`, "Content-Type": "application/json" },
-    body: JSON.stringify(cmd),
-  });
-  const j = await r.json();
-  if (j.error) throw new Error(j.error);
-  return j.result;
+const sql = DB_URL ? neon(DB_URL) : null;
+let ready = null;   // one schema check per warm function instance
+function ensureSchema() {
+  if (!ready) {
+    ready = sql.query(`create table if not exists hpv_docs (
+        col text not null, id text not null, data jsonb not null,
+        updated_at timestamptz not null default now(), primary key (col, id))`)
+      .catch(e => { ready = null; throw e; });
+  }
+  return ready;
 }
+const db = {
+  async get(col, id) { const r = await sql.query("select data from hpv_docs where col = $1 and id = $2", [col, id]); return r.length ? r[0].data : null; },
+  async list(col) { return sql.query("select id, data from hpv_docs where col = $1 order by updated_at", [col]); },
+  async count(col) { const r = await sql.query("select count(*)::int as n from hpv_docs where col = $1", [col]); return r[0].n; },
+  async put(col, id, data) {
+    await sql.query(`insert into hpv_docs (col, id, data, updated_at) values ($1, $2, $3::jsonb, now())
+      on conflict (col, id) do update set data = excluded.data, updated_at = now()`, [col, id, JSON.stringify(data)]);
+  },
+  async del(col, id) { await sql.query("delete from hpv_docs where col = $1 and id = $2", [col, id]); },
+};
 
 const participantId = (token) => crypto.createHash("sha256").update("hpv:" + token).digest("hex").slice(0, 32);
 function isFacilitator(req) {
@@ -73,14 +85,13 @@ module.exports = async (req, res) => {
   if (token && !/^[A-Za-z0-9_-]{16,64}$/.test(token)) return deny(res, 400, "invalid_participant");
   const me = token ? participantId(token) : null;
   const fac = isFacilitator(req);
-  const enabled = !!(REDIS_URL && REDIS_TOKEN);
+  const enabled = !!sql;
 
   if (col === "_status") return res.json({ enabled, facilitator: fac, facilitatorConfigured: !!FAC_KEY, me });
   if (!enabled) return deny(res, 503, "not_configured");
   const rule = RULES[col];
   if (!rule) return deny(res, 400, "unknown_collection");
   if (id != null && !ID_RE.test(id)) return deny(res, 400, "invalid_id");
-  const key = "hpv:" + col;
   let body = req.body;
   if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = null; } }
   if (["POST", "PUT", "PATCH"].includes(req.method)) {
@@ -88,40 +99,37 @@ module.exports = async (req, res) => {
     if (JSON.stringify(body).length > MAX_BODY) return deny(res, 413, "too_large");
   }
   try {
+    await ensureSchema();
     if (req.method === "GET") {
-      if (id != null) { const v = await redis(["HGET", key, id]); return res.json({ id, data: v ? JSON.parse(v) : null }); }
-      const flat = (await redis(["HGETALL", key])) || [];
-      const docs = [];
-      for (let i = 0; i < flat.length; i += 2) docs.push({ id: flat[i], data: JSON.parse(flat[i + 1]) });
-      return res.json({ docs });
+      if (id != null) return res.json({ id, data: await db.get(col, id) });
+      const rows = await db.list(col);
+      return res.json({ docs: rows.map(r => ({ id: r.id, data: r.data })) });
     }
     if (req.method === "POST") {
       if (!rule.add) return deny(res, 405, "not_allowed");
-      if ((await redis(["HLEN", key])) >= MAX_DOCS) return deny(res, 507, "store_full");
+      if ((await db.count(col)) >= MAX_DOCS) return deny(res, 507, "store_full");
       const doc = rule.add(me, body, fac);
       const newId = Date.now().toString(36) + "-" + crypto.randomBytes(5).toString("hex");
-      await redis(["HSET", key, newId, JSON.stringify(doc)]);
+      await db.put(col, newId, doc);
       return res.status(201).json({ id: newId });
     }
     if (id == null) return deny(res, 400, "id_required");
     if (req.method === "PUT") {
       if (!rule.set) return deny(res, 405, "not_allowed");
-      const doc = rule.set(me, id, body, fac);
-      await redis(["HSET", key, id, JSON.stringify(doc)]);
+      await db.put(col, id, rule.set(me, id, body, fac));
       return res.json({ id });
     }
-    const raw = await redis(["HGET", key, id]);
-    if (!raw) return deny(res, 404, "not_found");
-    const old = JSON.parse(raw);
+    const old = await db.get(col, id);
+    if (!old) return deny(res, 404, "not_found");
     if (req.method === "PATCH") {
       if (!rule.update) return deny(res, 405, "not_allowed");
-      await redis(["HSET", key, id, JSON.stringify(rule.update(me, old, body, fac))]);
+      await db.put(col, id, rule.update(me, old, body, fac));
       return res.json({ id });
     }
     if (req.method === "DELETE") {
       if (!rule.remove) return deny(res, 405, "not_allowed");
       rule.remove(me, old, fac, id);
-      await redis(["HDEL", key, id]);
+      await db.del(col, id);
       return res.json({ id });
     }
     return deny(res, 405, "not_allowed");

@@ -1,0 +1,8 @@
+{
+  "name": "hulhumale-plan-validation",
+  "private": true,
+  "description": "Hulhumalé master plans validation site: static pages plus a small API backed by Neon Postgres",
+  "dependencies": {
+    "@neondatabase/serverless": "1.0.2"
+  }
+}

@@ -48,7 +48,7 @@ Requires Python 3.9+, `python-docx` and `openpyxl`.
 
 ## Comments, answers and facilitation
 
-On claude.ai these pages save through the artifact runtime. On Vercel, `shim.js` provides the same interface backed by `api/store.js`, which stores data in **Upstash Redis** and enforces the access rules:
+On claude.ai these pages save through the artifact runtime. On Vercel, `shim.js` provides the same interface backed by `api/store.js`, which stores data in **Neon Postgres** (Vercel Marketplace, free plan, Singapore region) and enforces the access rules:
 
 | Data | Who can read | Who can write |
 |---|---|---|
@@ -58,4 +58,4 @@ On claude.ai these pages save through the artifact runtime. On Vercel, `shim.js`
 
 Participants get an anonymous ID kept in their browser. Facilitators sign in at `/facilitator.html` with the passcode in the `FACILITATOR_KEY` environment variable.
 
-**Setup:** in the Vercel project, open **Storage**, create an **Upstash Redis** database (free tier is enough), connect it to this project, then redeploy. The API reads `KV_REST_API_URL` / `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`). Until a database is connected, the site stays read-only and says so.
+**Setup:** the Neon database is connected to the Vercel project for Production, Preview and Development. The API reads `DATABASE_URL` (or `POSTGRES_URL`) and creates its one table, `hpv_docs(col, id, data jsonb, updated_at)`, on first use. To run locally, `vercel env pull .env.local` (never commit it). Until a database is connected, the site stays read-only and says so.

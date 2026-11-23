@@ -3,3 +3,5 @@ __pycache__/
 .vercel
 .facilitator-passcode.txt
 build/feedback_raw.json
+.env*
+node_modules/
