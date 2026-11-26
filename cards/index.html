@@ -22,6 +22,7 @@
 <meta name="twitter:title" content="Hulhumalé Validation Cards">
 <meta name="twitter:description" content="Workshop cards for validating Hulhumalé’s masterplans: rate whether each plan responds to the issues raised, theme by theme, with live results.">
 <meta name="twitter:image" content="https://hulhumale-plan-validation.vercel.app/og-cards.png">
+<link rel="icon" type="image/png" href="../hdc-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <style>
@@ -29,8 +30,8 @@
  * Layout: one card at a time, phone-first. Charcoal band on top, white card, four big answer buttons; facilitator results as a ranked list. */
 :root{
   --bg:oklch(96.6% 0.006 60); --band:oklch(25% 0.012 45); --band-ink:oklch(98.5% 0.004 60); --card:oklch(99.3% 0.003 60); --ink:oklch(23% 0.012 45); --ink-2:oklch(41% 0.012 45); --ink-3:oklch(49% 0.012 45); --line:oklch(88.5% 0.01 55); --soft:oklch(95.2% 0.007 60);
-  /* HDC green. Placeholder until the exact brand hex is confirmed. */
-  --accent:oklch(47% 0.12 150); --accent-ink:oklch(99% 0.005 150);
+  /* HDC green (logo #169C50, oklch 60.9% 0.156 151.5); a deeper shade of the same hue for readable button text. */
+  --accent:oklch(47% 0.125 151.5); --accent-ink:oklch(99% 0.005 150);
   --yes:#2b7a4b; --partly:#946300; --no:#b83a2e; --unsure:#5f647c;
   --udf:#3a4ba8; --udmp:#0a7480; --sdmp:#8c3f7d; --tmp:#9a5a00; --emp:#2f7d32; --lmp:#68791c;
   --f-d:"Geist", "Segoe UI", system-ui, sans-serif; --f-b:"Geist", "Segoe UI", system-ui, sans-serif;
@@ -38,12 +39,12 @@
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:oklch(18.5% 0.008 50); --band:oklch(24% 0.012 45); --band-ink:oklch(96% 0.006 60); --card:oklch(22.5% 0.009 50); --ink:oklch(94.5% 0.006 60); --ink-2:oklch(81% 0.01 60); --ink-3:oklch(69% 0.012 60); --line:oklch(32% 0.012 50); --soft:oklch(26% 0.01 50);
-  --accent:oklch(74% 0.15 150); --accent-ink:oklch(20% 0.04 150);
+  --accent:oklch(74% 0.15 151.5); --accent-ink:oklch(20% 0.04 150);
   --yes:#5fbf85; --partly:#e7b343; --no:#ee7a6c; --unsure:#9aa0bd;
   --udf:#8f9cf2; --udmp:#4cc3cd; --sdmp:#e08fd0; --tmp:#f1a54f; --emp:#78c67b; --lmp:#bccd5f; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:oklch(18.5% 0.008 50); --band:oklch(24% 0.012 45); --band-ink:oklch(96% 0.006 60); --card:oklch(22.5% 0.009 50); --ink:oklch(94.5% 0.006 60); --ink-2:oklch(81% 0.01 60); --ink-3:oklch(69% 0.012 60); --line:oklch(32% 0.012 50); --soft:oklch(26% 0.01 50);
-  --accent:oklch(74% 0.15 150); --accent-ink:oklch(20% 0.04 150);
+  --accent:oklch(74% 0.15 151.5); --accent-ink:oklch(20% 0.04 150);
   --yes:#5fbf85; --partly:#e7b343; --no:#ee7a6c; --unsure:#9aa0bd;
   --udf:#8f9cf2; --udmp:#4cc3cd; --sdmp:#e08fd0; --tmp:#f1a54f; --emp:#78c67b; --lmp:#bccd5f; color-scheme:dark}
 *{box-sizing:border-box}
@@ -57,6 +58,7 @@ h1,h2,h3{font-family:var(--f-d);margin:0;text-wrap:balance;letter-spacing:-.01em
 .wrap{max-width:860px;margin:0 auto}
 .band{background:var(--band);color:var(--band-ink);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
 .band-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:10px}
+.band h1.cbrand{display:flex;align-items:center;gap:10px} .band h1.cbrand img{flex:none;border-radius:6px}
 .band h1{font-size:1.05rem;font-weight:800}
 .band nav{margin-left:auto}
 .band .nav-list{display:flex;gap:4px;flex-wrap:wrap;align-items:center;list-style:none;margin:0;padding:0}
@@ -162,7 +164,7 @@ textarea{min-height:90px;resize:vertical}
 <header class="band">
   <div class="wrap pad">
     <div class="band-row">
-      <h1>Hulhumalé Validation Cards</h1>
+      <h1 class="cbrand"><img src="../hdc-logo.png" alt="HDC" width="30" height="30">Hulhumalé Validation Cards</h1>
       <nav class="cnav" aria-label="Site" data-nav>
         <ul class="nav-list">
           <li class="dd"><button type="button" aria-expanded="false" aria-controls="dd-explorer">Plan explorer<svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -176,7 +178,6 @@ textarea{min-height:90px;resize:vertical}
             <li><a href="../#overview">The plans: vision &amp; hierarchy</a></li>
             <li><a href="../#browse">Browse a plan</a></li>
             <li><a href="../#search">Search all plans</a></li>
-            <li><a href="../#flow">Each plan's own issue lists</a></li>
             <li class="sep" role="presentation"></li>
             <li><a href="../#say">How to take part</a></li>
             <li><a href="../#comments">All comments</a></li>

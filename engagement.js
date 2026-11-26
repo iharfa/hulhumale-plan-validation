@@ -162,6 +162,23 @@ function drawGroupFlow(){
    Links between the same two nodes are merged into one band; bands take the colour of the node they leave;
    columns after the first are ordered to reduce crossings (nodes whose id starts with "__" stay last; nodes
    sharing a grp stay together). Hover a node to highlight everything connected to it; click to list it. */
+// Break a chart label into lines of at most maxChars characters, at spaces where possible, so the
+// whole label stays visible (no "…").
+function wrapLabel(t, maxChars){
+  const max = Math.max(8, Math.floor(maxChars)), lines = [];
+  let cur = "";
+  for (let w of String(t).split(/\s+/).filter(Boolean)){
+    while (w.length > max){ if (cur){ lines.push(cur); cur = ""; } lines.push(w.slice(0, max - 1) + "-"); w = w.slice(max - 1); }
+    if (!cur) cur = w; else if ((cur + " " + w).length <= max) cur += " " + w; else { lines.push(cur); cur = w; }
+  }
+  if (cur) lines.push(cur);
+  return lines.length ? lines : [""];
+}
+// SVG <text> with one <tspan> per line, vertically centred on y.
+function svgLines(lines, x, y, anchor, style, lh = 14){
+  const y0 = y - (lines.length - 1) * lh / 2;
+  return `<text x="${x}" y="${y0}" text-anchor="${anchor}"${style ? ` style="${style}"` : ""}>${lines.map((l, i) => `<tspan x="${x}"${i ? ` dy="${lh}"` : ""}>${esc(l)}</tspan>`).join("")}</text>`;
+}
 function drawSankeyN(box, cols, segs, heads, xs, onSelect){
   const used = cols.map((nodes, ci) => nodes.filter(n => segs.some(s => (s.col === ci && s.from === n.id) || (s.col === ci - 1 && s.to === n.id))).map(n => ({...n})));
   // Each segment counts 1 unless it carries a weight (s.w), e.g. to size bands by issue group rather than by issue.
@@ -190,7 +207,8 @@ function drawSankeyN(box, cols, segs, heads, xs, onSelect){
   const tot = Math.max(...used.map(a => a.reduce((t, n) => t + Math.max(n.inU, n.outU), 0)));
   const k = Math.max(1.5, Math.min(18, (H - padT - rows * (Math.min(...gaps) + minH)) / tot));
   let bottom = 0;
-  used.forEach((nodes, ci) => { let y = padT; nodes.forEach(n => { n.h = Math.max(minH, Math.max(n.inU, n.outU) * k); n.y = y; y += n.h + gaps[ci]; }); bottom = Math.max(bottom, y); });
+  const roomOf = ci => ci === 0 ? X[ci] - 14 : (ci === used.length - 1 ? W - X[ci] - 26 : X[ci + 1] - X[ci] - 34);
+  used.forEach((nodes, ci) => { let y = padT; nodes.forEach(n => { n.h = Math.max(minH, Math.max(n.inU, n.outU) * k); n.lines = wrapLabel(n.label, roomOf(ci) / 6.6); n.y = y; y += Math.max(n.h, n.lines.length * 14 + 2) + gaps[ci]; }); bottom = Math.max(bottom, y); });
   const pos = used.map(nodes => new Map(nodes.map((n, i) => [n.id, i])));
   const nodeBy = used.map(nodes => new Map(nodes.map(n => [n.id, n])));
   // merge links between the same pair of nodes
@@ -211,13 +229,12 @@ function drawSankeyN(box, cols, segs, heads, xs, onSelect){
     const d = `M${x0},${y0} C${cx},${y0} ${cx},${y1} ${x1},${y1} L${x1},${y1 + t} C${cx},${y1 + t} ${cx},${y0 + t} ${x0},${y0 + t} Z`;
     svg += `<path class="lk" d="${d}" fill="${color}" fill-opacity="${b.none ? ".28" : ".42"}" data-col="${b.col}" data-from="${esc(b.from)}" data-to="${esc(b.to)}"><title>${esc(nodeBy[b.col].get(b.from).label)} → ${esc(nodeBy[b.col + 1].get(b.to).label)}: ${weighted ? b.cs.size + (b.cs.size === 1 ? " issue" : " issues") : b.n}</title></path>`;
   });
-  const fit = (t, px) => { const m = Math.floor(px / 6.6); return t.length > m ? t.slice(0, m - 1) + "…" : t; };
   used.forEach((nodes, ci) => nodes.forEach(n => {
     const last = ci === used.length - 1, first = ci === 0;
     const tx = first ? X[ci] - 7 : X[ci] + nw + 7, anchor = first ? "end" : "start";
     const room = first ? X[ci] - 14 : (last ? W - X[ci] - 26 : X[ci + 1] - X[ci] - 34);
-    const ty = n.y + Math.min(n.h / 2, 12) + 4;
-    svg += `<g class="nd" data-colnode="${ci}" data-id="${esc(n.id)}"><rect x="${X[ci]}" y="${n.y}" width="${nw}" height="${n.h}" rx="3" fill="${n.color}"></rect><text x="${tx}" y="${ty}" text-anchor="${anchor}" style="font-size:12px;paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round">${esc(fit(n.label, room))}</text><title>${esc(n.label)}</title></g>`;
+    const ty = n.y + Math.max(n.h, n.lines.length * 14) / 2 + 4;
+    svg += `<g class="nd" data-colnode="${ci}" data-id="${esc(n.id)}"><rect x="${X[ci]}" y="${n.y}" width="${nw}" height="${n.h}" rx="3" fill="${n.color}"></rect>${svgLines(n.lines, tx, ty, anchor, "font-size:12px;paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round")}<title>${esc(n.label)}</title></g>`;
   }));
   box.innerHTML = `<svg viewBox="0 0 ${W} ${bottom + 12}" width="${W}" height="${bottom + 12}" role="img" aria-label="${esc(heads.join(" to "))}">${heads.map((h, i) => `<text class="colh" x="${i === 0 ? X[i] + nw : X[i]}" y="16" text-anchor="${i === 0 ? "end" : "start"}">${esc(h)}</text>`).join("")}${svg}</svg>`;
   const selectFor = el => {

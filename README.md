@@ -10,7 +10,7 @@ The site is a walkthrough for the public and the institutions consulted:
 | `/#told` | **What you told us**: the six sessions and the feedback analysis |
 | `/#grouped` | **How it was grouped**: sessions → 7 groups → 20 sub-groups |
 | `/#respond` | **How the plans respond**: groups → sub-groups → master plan themes; one plan in detail down to its objectives, strategies or actions |
-| `/#overview` | **The plans**: vision and hierarchy, browse, search, and each plan's own issue lists |
+| `/#overview` | **The plans**: vision and hierarchy, browse and search |
 | `/#say` | **Have your say**: validation cards and comments |
 | `/cards/` | **Validation cards**: one card per theme, consultation category or focus area, for participants to rate whether each plan responds to the issues raised |
 
