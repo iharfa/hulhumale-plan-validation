@@ -1,7 +1,7 @@
 // Shared store for comments, card answers and the facilitator's live card.
 // Backed by Neon Postgres (Vercel Marketplace, free plan). One table holds every collection:
 //   hpv_docs(col, id, data jsonb, updated_at)  with primary key (col, id).
-// Access rules are enforced here, not in the browser.
+// Access rules and input validation are enforced here, not in the browser.
 const crypto = require("crypto");
 const { neon } = require("@neondatabase/serverless");
 
@@ -35,66 +35,168 @@ const db = {
 const participantId = (token) => crypto.createHash("sha256").update("hpv:" + token).digest("hex").slice(0, 32);
 function isFacilitator(req) {
   const k = String(req.headers["x-facilitator-key"] || "");
-  if (!FAC_KEY || !k) return false;
+  if (!FAC_KEY || !k || k.length > 256) return false;
   const a = Buffer.from(k), b = Buffer.from(FAC_KEY);
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 const ID_RE = /^[A-Za-z0-9_\-.:@+~]{1,120}$/;
 const deny = (res, code, error) => res.status(code).json({ error });
 
+// Allowed values. These mirror the lists in index.html, engagement.js and cards/index.html;
+// anything else is rejected rather than stored.
+const PLANS = ["UDF", "UDMP", "SDMP", "TMP", "EMP", "LMP"];
+const COMMENT_PLANS = [...PLANS, "FB"];
+const COMMENT_KINDS = ["gap", "conflict", "correction", "support", "other"];
+const TARGET_KINDS = ["issue", "theme", "objective", "strategy", "action", "subaction", "feedback"];
+const STATUSES = ["open", "covered", "gap", "conflict", "na"];
+const RATES = ["", "yes", "partly", "no", "unsure"];
+const GROUPS = ["", "Government ministry or agency", "Utility or service provider", "NGO / civil society", "Resident or community member", "Private sector / business", "HDC staff", "Academic / research", "Other"];
+const TARGET_RE = /^[A-Za-z0-9_.:\- ]{1,80}$/;   // plan item ids such as "UDMP:UDM 1.1.1.a", and "FB:C-12"
+const CARD_RE = /^[A-Za-z0-9_.\-]{1,40}$/;
+const MAX_TEXT = 4000, MAX_ANSWER_TEXT = 2000, MAX_ANSWERS = 200;
+
+const bad = code => { throw code; };
+const oneOf = (v, list, code) => (list.includes(v) ? v : bad(code));
+const isoOrNow = v => {
+  const t = typeof v === "string" && v.length <= 40 ? Date.parse(v) : NaN;
+  return Number.isFinite(t) ? new Date(t).toISOString() : new Date().toISOString();
+};
+// Drop control characters (keeping tab and newline) and normalise line endings.
+// Every script, emoji and joiner (ZWNJ/ZWJ) is kept as typed.
+const cleanText = s => String(s).replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim();
+
+let CARD_IDS = null;
+function cardIds() {
+  if (CARD_IDS) return CARD_IDS;
+  try { CARD_IDS = new Set(require("../cards/cards.json").cards.map(c => c.id)); }
+  catch { CARD_IDS = { has: id => CARD_RE.test(id) }; }
+  return CARD_IDS;
+}
+
+function cleanMatches(m) {
+  if (!Array.isArray(m)) return [];
+  return m.slice(0, 10)
+    .filter(x => x && typeof x === "object" && typeof x.id === "string" && TARGET_RE.test(x.id))
+    .map(x => ({
+      id: x.id,
+      score: Number.isFinite(+x.score) ? Math.round(Math.max(0, Math.min(+x.score, 1000)) * 100) / 100 : 0,
+      terms: Array.isArray(x.terms) ? x.terms.filter(t => typeof t === "string").slice(0, 12).map(t => t.slice(0, 40)) : [],
+    }));
+}
+
+function cleanAnswer(a) {
+  if (!a || typeof a !== "object" || Array.isArray(a)) bad("invalid_answer");
+  const r = oneOf(a.r == null ? "" : a.r, RATES, "invalid_rating");
+  const txt = cleanText(a.txt == null ? "" : a.txt);
+  if (txt.length > MAX_ANSWER_TEXT) bad("answer_too_long");
+  const conflict = a.conflict === true;
+  const conflictPlan = conflict ? oneOf(a.conflictPlan || "", ["", ...PLANS], "invalid_plan") : "";
+  return { r, txt, conflict, conflictPlan, at: isoOrNow(a.at) };
+}
+
 // Per-collection rules. Each returns the document to store, or throws a string error code.
+// Only the fields listed here are stored; anything else in the request is refused.
 const RULES = {
   comments: {
     add(me, d) {
-      if (!me) throw "not_signed_in";
-      const text = String(d.text || "").trim();
-      if (!text || text.length > 4000) throw "invalid_text";
+      if (!me) bad("not_signed_in");
+      const text = cleanText(d.text || "");
+      if (text.length < 3 || text.length > MAX_TEXT) bad("invalid_text");
+      const target = String(d.target || "");
+      if (!TARGET_RE.test(target)) bad("invalid_target");
+      const plan = oneOf(String(d.plan || ""), COMMENT_PLANS, "invalid_plan");
+      if ((plan === "FB") !== target.startsWith("FB:")) bad("invalid_target");
       return {
-        target: String(d.target || "").slice(0, 200), plan: String(d.plan || "").slice(0, 10),
-        targetKind: String(d.targetKind || "").slice(0, 20), kind: String(d.kind || "other").slice(0, 20),
+        target, plan,
+        targetKind: oneOf(String(d.targetKind || ""), TARGET_KINDS, "invalid_target_kind"),
+        kind: oneOf(String(d.kind || "other"), COMMENT_KINDS, "invalid_kind"),
         text, author: me, createdAt: new Date().toISOString(), status: "open",
-        matches: Array.isArray(d.matches) ? d.matches.slice(0, 10) : [],
+        matches: cleanMatches(d.matches),
       };
     },
     update(me, old, patch, fac) {
-      if (!fac) throw "facilitator_only";
-      const out = { ...old };
-      for (const k of ["status", "statusBy", "statusAt"]) if (k in patch) out[k] = String(patch[k]).slice(0, 100);
-      return out;
+      if (!fac) bad("facilitator_only");
+      return { ...old, status: oneOf(String(patch.status || ""), STATUSES, "invalid_status"), statusBy: me || "", statusAt: new Date().toISOString() };
     },
-    remove(me, old, fac) { if (!fac && old.author !== me) throw "not_yours"; },
+    remove(me, old, fac) { if (!fac && old.author !== me) bad("not_yours"); },
   },
   responses: {
-    set(me, id, d) { if (!me || id !== me) throw "not_yours"; return d; },
-    remove(me, old, fac, id) { if (!fac && id !== me) throw "not_yours"; },
+    set(me, id, d) {
+      if (!me || id !== me) bad("not_yours");
+      const out = { group: oneOf(d.group == null ? "" : String(d.group), GROUPS, "invalid_group"), updatedAt: new Date().toISOString() };
+      const ids = cardIds();
+      let n = 0;
+      for (const [k, v] of Object.entries(d)) {
+        if (k === "group" || k === "updatedAt") continue;
+        if (!k.startsWith("a_") || !ids.has(k.slice(2))) bad("invalid_field");
+        if (++n > MAX_ANSWERS) bad("too_many_answers");
+        out[k] = cleanAnswer(v);
+      }
+      return out;
+    },
+    remove(me, old, fac, id) { if (!fac && id !== me) bad("not_yours"); },
   },
   live: {
     set(me, id, d, fac) {
-      if (!fac) throw "facilitator_only";
-      if (id !== "state") throw "invalid_id";
-      return { card: String(d.card || "").slice(0, 120), by: me || "", at: new Date().toISOString() };
+      if (!fac) bad("facilitator_only");
+      if (id !== "state") bad("invalid_id");
+      const card = String(d.card || "");
+      if (card && !cardIds().has(card)) bad("invalid_card");
+      return { card, by: me || "", at: new Date().toISOString() };
     },
   },
 };
 
+// Slow down passcode guessing: after 10 wrong facilitator keys from one address in 10 minutes,
+// further attempts get 429 until the window passes. This lives in one warm instance only, so it
+// stops casual guessing; a long random FACILITATOR_KEY is still the real protection.
+const FAIL_WINDOW = 10 * 60 * 1000, FAIL_LIMIT = 10, fails = new Map();
+const clientIp = req => String(req.headers["x-real-ip"] || req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
+function lockedOut(ip) {
+  const f = fails.get(ip);
+  if (!f) return false;
+  if (Date.now() - f.since > FAIL_WINDOW) { fails.delete(ip); return false; }
+  return f.n >= FAIL_LIMIT;
+}
+function noteFail(ip) {
+  const f = fails.get(ip);
+  if (!f || Date.now() - f.since > FAIL_WINDOW) fails.set(ip, { n: 1, since: Date.now() });
+  else f.n++;
+  if (fails.size > 5000) fails.clear();
+}
+
+const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  if (!METHODS.includes(req.method)) { res.setHeader("Allow", METHODS.join(", ")); return deny(res, 405, "not_allowed"); }
   const col = String(req.query.col || "");
   const id = req.query.id != null ? String(req.query.id) : null;
   const token = String(req.headers["x-participant"] || "");
   if (token && !/^[A-Za-z0-9_-]{16,64}$/.test(token)) return deny(res, 400, "invalid_participant");
   const me = token ? participantId(token) : null;
-  const fac = isFacilitator(req);
+  const ip = clientIp(req);
+  // While an address is locked out its key is not checked at all, so the request carries on as an
+  // ordinary participant. Pages poll with whatever key is stored, so a stale key never breaks the site.
+  const triedKey = !!req.headers["x-facilitator-key"];
+  const locked = triedKey && lockedOut(ip);
+  const fac = !locked && isFacilitator(req);
+  if (triedKey && !locked && !fac && FAC_KEY) noteFail(ip);
   const enabled = !!sql;
 
-  if (col === "_status") return res.json({ enabled, facilitator: fac, facilitatorConfigured: !!FAC_KEY, me });
+  if (col === "_status") {
+    if (req.method !== "GET") return deny(res, 405, "not_allowed");
+    if (locked) return deny(res, 429, "too_many_attempts");
+    return res.json({ enabled, facilitator: fac, facilitatorConfigured: !!FAC_KEY, me });
+  }
   if (!enabled) return deny(res, 503, "not_configured");
   const rule = RULES[col];
   if (!rule) return deny(res, 400, "unknown_collection");
   if (id != null && !ID_RE.test(id)) return deny(res, 400, "invalid_id");
   let body = req.body;
-  if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = null; } }
   if (["POST", "PUT", "PATCH"].includes(req.method)) {
+    if (!String(req.headers["content-type"] || "").toLowerCase().startsWith("application/json")) return deny(res, 415, "json_only");
+    if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = null; } }
     if (!body || typeof body !== "object" || Array.isArray(body)) return deny(res, 400, "invalid_body");
     if (JSON.stringify(body).length > MAX_BODY) return deny(res, 413, "too_large");
   }
@@ -107,8 +209,8 @@ module.exports = async (req, res) => {
     }
     if (req.method === "POST") {
       if (!rule.add) return deny(res, 405, "not_allowed");
+      const doc = rule.add(me, body, fac);   // validate before touching the database
       if ((await db.count(col)) >= MAX_DOCS) return deny(res, 507, "store_full");
-      const doc = rule.add(me, body, fac);
       const newId = Date.now().toString(36) + "-" + crypto.randomBytes(5).toString("hex");
       await db.put(col, newId, doc);
       return res.status(201).json({ id: newId });
@@ -134,8 +236,11 @@ module.exports = async (req, res) => {
     }
     return deny(res, 405, "not_allowed");
   } catch (e) {
-    if (typeof e === "string") return deny(res, 403, e);
+    if (typeof e === "string") return deny(res, e.startsWith("invalid_") || e.endsWith("_too_long") || e === "too_many_answers" ? 400 : 403, e);
     console.error(e);
     return deny(res, 500, "server_error");
   }
 };
+
+// Exposed for the local checks in build/test_store.js.
+module.exports._rules = RULES;

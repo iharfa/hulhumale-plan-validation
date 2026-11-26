@@ -23,7 +23,7 @@ a{color:inherit}
 <main>
   <h1>Facilitator sign-in</h1>
   <p>Facilitators can lead the room in Validation cards and set the status of comments. Enter the facilitator passcode for this site. It is kept in this browser only.</p>
-  <form id="f" class="row"><label for="k" style="width:100%;font-weight:700">Passcode</label><input id="k" type="password" autocomplete="off" required><button type="submit">Sign in</button></form>
+  <form id="f" class="row"><label for="k" style="width:100%;font-weight:700">Passcode</label><input id="k" type="password" autocomplete="current-password" maxlength="256" required><button type="submit">Sign in</button></form>
   <div id="msg" class="msg" role="status"></div>
   <div class="row"><button type="button" id="out" style="background:transparent;color:inherit;border:1px solid var(--line)">Sign out of facilitator mode</button></div>
   <p><a href="./">Plan explorer</a> · <a href="cards/">Validation cards</a></p>
@@ -32,7 +32,8 @@ a{color:inherit}
 const msg = document.getElementById("msg");
 const setMsg = (t, ok) => { msg.textContent = t; msg.className = "msg " + (ok ? "ok" : "bad"); };
 async function check(key){
-  const r = await fetch("/api/store?col=_status", {headers: {"x-facilitator-key": key}, cache: "no-store"});
+  const r = await fetch("/api/store?col=_status", {headers: key ? {"x-facilitator-key": key} : {}, cache: "no-store"});
+  if (r.status === 429) return {locked: true};
   return r.json();
 }
 check(localStorage.getItem("hpv_facilitator") || "").then(s => {
@@ -44,6 +45,7 @@ document.getElementById("f").addEventListener("submit", async e => {
   const key = document.getElementById("k").value.trim();
   try {
     const s = await check(key);
+    if (s.locked) return setMsg("Too many wrong passcodes from this network. Wait ten minutes, then try again.", false);
     if (!s.facilitatorConfigured) return setMsg("No facilitator passcode is set up for this site yet.", false);
     if (!s.facilitator) return setMsg("That passcode isn't right.", false);
     localStorage.setItem("hpv_facilitator", key);

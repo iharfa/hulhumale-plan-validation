@@ -262,7 +262,7 @@ function cardView(){
     <h3 id="q">${esc(QUESTIONS[c.q])}</h3>
     <div class="rates" role="group" aria-label="Your answer">${RATES.map(([k, l]) => `<button class="rate r-${k}" data-rate="${k}" aria-pressed="${a.r === k}" ${db ? "" : "disabled"}>${l}</button>`).join("")}</div>
     <label class="lbl" for="txt">${c.q === "issues" ? "What's missing or should be described differently?" : "What's missing, or what should change?"}</label>
-    <textarea id="txt" ${db ? "" : "disabled"} placeholder="Optional. Be as specific as you can: a place, a group of people, a service.">${esc(a.txt || "")}</textarea>
+    <textarea id="txt" maxlength="2000" ${db ? "" : "disabled"} placeholder="Optional. Be as specific as you can: a place, a group of people, a service.">${esc(a.txt || "")}</textarea>
     <label class="switch"><input type="checkbox" id="conf" ${a.conflict ? "checked" : ""} ${db ? "" : "disabled"}> This conflicts with or overlaps another plan</label>
     <div id="confbox" ${a.conflict ? "" : "hidden"}><select id="confplan" ${db ? "" : "disabled"}>${ORDER.filter(k => k !== c.plan).map(k => `<option value="${k}" ${a.conflictPlan === k ? "selected" : ""}>${esc(C.plans[k].name)}</option>`).join("")}</select></div>
     <div class="row"><button class="btn accent" id="save" ${db ? "" : "disabled"}>Save and next</button><span class="saved ${a.at ? "ok" : ""}" id="savedmsg">${a.at ? "Saved" : ""}</span></div>
@@ -341,7 +341,7 @@ function tally(cardId){
   all.forEach(doc => {
     if (S.rgroup && doc.group !== S.rgroup) return;
     const a = doc["a_" + cardId]; if (!a) return;
-    if (a.r){ t[a.r]++; t.n++; }
+    if (a.r && Object.hasOwn(t, a.r) && a.r !== "n" && a.r !== "cmts"){ t[a.r]++; t.n++; }
     if (a.txt || a.conflict) t.cmts.push({...a, group: doc.group || "Unknown group"});
   });
   const denom = t.yes + t.partly + t.no;
@@ -366,7 +366,7 @@ function results(){
     <div class="res-list">${list.map(({c, t}) => `<div class="res" data-p="${c.plan}">
       <div class="res-top"><span class="pchip">${esc(SHORT[c.plan])}</span><b>${esc(c.title)}</b><span class="concern" title="Level of concern">${t.concern == null ? "–" : Math.round(t.concern * 100) + "%"}</span><span class="hint">${t.n} answer${t.n === 1 ? "" : "s"}</span></div>
       <div class="bar">${t.n ? RATES.map(([k]) => t[k] ? `<span style="width:${t[k] / t.n * 100}%;background:var(--${k})" title="${k}: ${t[k]}"></span>` : "").join("") : ""}</div>
-      ${t.cmts.length ? `<details ${S.open["r:" + c.id] ? "open" : ""} data-ropen="${esc(c.id)}"><summary class="hint" style="cursor:pointer">${t.cmts.length} comment${t.cmts.length === 1 ? "" : "s"}</summary><div class="cmts">${t.cmts.map(m => `<div class="cmt"><small>${esc(m.group)}${m.r ? ` · answered ${esc(RATES.find(x => x[0] === m.r)[1])}` : ""}${m.conflict ? ` · <span class="tag">Conflict with ${esc(C.plans[m.conflictPlan]?.name || m.conflictPlan)}</span>` : ""}</small>${esc(m.txt || "")}</div>`).join("")}</div></details>` : ""}
+      ${t.cmts.length ? `<details ${S.open["r:" + c.id] ? "open" : ""} data-ropen="${esc(c.id)}"><summary class="hint" style="cursor:pointer">${t.cmts.length} comment${t.cmts.length === 1 ? "" : "s"}</summary><div class="cmts">${t.cmts.map(m => `<div class="cmt"><small>${esc(m.group)}${m.r ? ` · answered ${esc((RATES.find(x => x[0] === m.r) || [, m.r])[1])}` : ""}${m.conflict ? ` · <span class="tag">Conflict with ${esc(C.plans[m.conflictPlan]?.name || m.conflictPlan)}</span>` : ""}</small>${esc(m.txt || "")}</div>`).join("")}</div></details>` : ""}
       <div><button class="more" data-goto="${esc(c.id)}">Open this card</button></div>
     </div>`).join("")}</div></div>`;
 }

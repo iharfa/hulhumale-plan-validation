@@ -523,7 +523,7 @@ function vBrowse(){
   <div class="browse" data-m="${S.m}">
     <div class="pane issuepane">
       <div class="ph"><h2>${S.bmode === "issues" ? `Issues <span class="muted">· ${fmt(p.issues.length)}</span>` : `${esc(p.name)}`}</h2>
-        ${S.bmode === "issues" ? `<input class="input" id="ifilter" type="search" placeholder="Filter these issues" value="${esc(S.ifilter || "")}">` : ""}
+        ${S.bmode === "issues" ? `<input class="input" id="ifilter" type="search" maxlength="100" placeholder="Filter these issues" value="${esc(S.ifilter || "")}">` : ""}
         <div class="note-why">${esc(p.linkNote)}</div>
       </div>
       <div class="pb" id="leftlist"></div>
@@ -635,7 +635,7 @@ function commentBox(x){
     <label class="eyebrow" for="ckind">Type of comment</label>
     <select class="input" id="ckind">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
     <label class="eyebrow" for="ctext">Your comment</label>
-    <textarea class="input" id="ctext" placeholder="What is missing, conflicting or needs changing? Name the plan or place if you can."></textarea>
+    <textarea class="input" id="ctext" maxlength="4000" placeholder="What is missing, conflicting or needs changing? Name the plan or place if you can."></textarea>
     <div id="cmatches"></div>
     <div class="toolbar"><button class="btn" id="csend" disabled>Post comment</button><span class="muted" style="font-size:.8rem">Posted comments are visible to everyone with access to this page.</span></div></div>`;
 }
@@ -721,7 +721,7 @@ const TOPICS = ["drainage", "flood", "shade", "parking", "accessib", "waste", "h
 function vSearch(){
   return `<div><h2 style="font-size:1.6rem">Find where a topic appears, across every plan</h2>
     <p class="muted" style="max-width:80ch;margin:6px 0 0">Matches words in the source text of issues, themes, objectives, actions and sub-actions. A shared word doesn't mean the plans link the items to each other; the documents contain no cross-plan links.</p></div>
-    <input class="input" id="sq" type="search" placeholder="Try: drainage, shade, parking…" value="${esc(S.q)}" style="max-width:640px;font-size:1.05rem;padding:10px 12px">
+    <input class="input" id="sq" type="search" maxlength="100" placeholder="Try: drainage, shade, parking…" value="${esc(S.q)}" style="max-width:640px;font-size:1.05rem;padding:10px 12px">
     <div class="chips"><span class="muted" style="font-size:.8rem;align-self:center">Quick searches:</span>${TOPICS.map(t => `<button class="chip" data-topic="${esc(t)}">${esc(t)}</button>`).join("")}</div>
     <div id="sres" class="sres"></div>`;
 }

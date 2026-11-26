@@ -322,7 +322,7 @@ function vPublic(){
   return `<div class="toolbar">${tabs}</div>
   <div><h2 style="font-size:1.4rem">How the public's issues were collated</h2><p class="muted" style="max-width:85ch;margin:4px 0 0">Each collated issue lists the sessions it came from. Open one to see the session notes it was built from and the plan responses it can be compared with.</p></div>
   <div class="fb-wrap">
-    <div class="pane" style="position:sticky"><div class="ph"><input class="input" id="fbq" type="search" placeholder="Filter collated issues" value="${esc(FBS.q)}">
+    <div class="pane" style="position:sticky"><div class="ph"><input class="input" id="fbq" type="search" maxlength="100" placeholder="Filter collated issues" value="${esc(FBS.q)}">
       <div class="chips">${mchips}</div>
       <select class="input" id="fbplan"><option value="">Any plan</option>${PLAN_ORDER.map(k => `<option value="${k}" ${FBS.plan === k ? "selected" : ""}>${esc(FB.planNames[k])}</option>`).join("")}<option value="__none" ${FBS.plan === "__none" ? "selected" : ""}>No clear match in any plan</option></select></div>
       <div class="pb" id="fblist"></div></div>
@@ -403,7 +403,7 @@ function notesHTML(){
   const q = FBS.nq.toLowerCase().trim();
   const list = FB.raw.filter(r => (!FBS.nmeet || r.meeting === FBS.nmeet) && (!FBS.nplan || (FBS.nplan === "__untagged" ? !r.tags.length : r.plans.includes(FBS.nplan))) && (!q || (r.summary + " " + r.details + " " + r.solution).toLowerCase().includes(q)));
   return `<div><h2 style="font-size:1.4rem">Every note recorded at the sessions</h2><p class="muted" style="margin:4px 0 0">As recorded in each session's sheet of the workbook, with the plan tags and themes the team gave them.</p></div>
-  <div class="toolbar"><input class="input" id="nq" type="search" placeholder="Search notes" value="${esc(FBS.nq)}" style="max-width:320px">
+  <div class="toolbar"><input class="input" id="nq" type="search" maxlength="100" placeholder="Search notes" value="${esc(FBS.nq)}" style="max-width:320px">
     <select class="input" id="nmeet" style="width:auto"><option value="">All sessions</option>${FB.meetings.map(m => `<option value="${m.key}" ${FBS.nmeet === m.key ? "selected" : ""}>${esc(MEET_SHORT[m.key])}</option>`).join("")}</select>
     <select class="input" id="nplan" style="width:auto"><option value="">Any plan tag</option>${PLAN_ORDER.map(k => `<option value="${k}" ${FBS.nplan === k ? "selected" : ""}>${esc(FB.planNames[k])}</option>`).join("")}<option value="__untagged" ${FBS.nplan === "__untagged" ? "selected" : ""}>No plan tag</option></select>
     <span class="muted">${list.length} notes</span></div>
@@ -419,7 +419,7 @@ function fbCommentBox(target){
   if (!db) return `<div class="cbox"><h4>Comments</h4>${body}<div class="note-why">${window.claude && !window.claude.__web ? "Commenting needs you to open this page signed in to claude.ai." : "Commenting isn't switched on for this version yet."}</div></div>`;
   return `<div class="cbox"><h4>Comments ${list.length ? `<span class="muted">· ${list.length}</span>` : ""}</h4>${body}
     <label class="eyebrow" for="fbkind">Type of comment</label><select class="input" id="fbkind">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
-    <label class="eyebrow" for="fbtext">Your comment</label><textarea class="input" id="fbtext" placeholder="Is this issue captured correctly? Is a plan missing a response?"></textarea>
+    <label class="eyebrow" for="fbtext">Your comment</label><textarea class="input" id="fbtext" maxlength="4000" placeholder="Is this issue captured correctly? Is a plan missing a response?"></textarea>
     <div class="toolbar"><button class="btn" id="fbsend" disabled>Post comment</button></div></div>`;
 }
 function wireFbComment(root, target){
