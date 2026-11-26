@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Issue Network Slide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap">
+<style>
+:root{
+  --paper:#fbfaf5; --ink:#3a3a3a; --ink-2:#6f6f6f; --ring:#555;
+  --h1:#e5168b; --h2:#29a8df; --h3:#b5232f; --h4:#8dc63f; --h5:#f5a33a; --h6:#1b9e8f; --h7:#c4d42f; --h8:#7b4fa8;
+  --f:"Source Sans 3","Helvetica Neue",Arial,sans-serif;
+}
+html,body{margin:0;background:var(--paper);overflow:hidden}
+svg{display:block;width:100vw;height:100vh;font-family:var(--f)}
+.hubt{font-size:20px;font-weight:600;fill:var(--ink)}
+.hubn{font-size:16px;fill:var(--ink-2)}
+.il{font-size:15px;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+.il.multi{font-weight:600}
+.leg{font-size:16px;fill:var(--ink-2)}
+.title{font-size:34px;font-weight:800;fill:var(--ink);letter-spacing:.01em}
+.sub{font-size:17px;fill:var(--ink-2)}
+</style>
+</head>
+<body>
+<svg id="s" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+(async function(){
+const D = await fetch("feedback.json").then(r => r.json());
+const ISS = D.compiled;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s => " " + String(s || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ") + " ";
+const hash = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); };
+
+// topic membership, same word-group rule as the site; eight largest topics
+const ALL = {};
+ISS.forEach(x => {
+  const t = norm(x.summary + " " + x.details + " " + x.solution);
+  ALL[x.id] = Object.entries(D.relatedGroups).filter(([, ws]) => ws.some(w => t.includes(" " + w + " "))).map(([g]) => g);
+});
+const cnt0 = {};
+Object.values(ALL).forEach(v => v.forEach(g => cnt0[g] = (cnt0[g] || 0) + 1));
+const TOP = Object.entries(cnt0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8).map(e => e[0]);
+const CNT = Object.fromEntries(TOP.map(g => [g, cnt0[g]]));
+const COLOR = Object.fromEntries(TOP.map((g, i) => [g, `var(--h${i + 1})`]));
+
+// wrap text into lines of about n characters
+function wrap(s, n){
+  const out = []; let line = "";
+  s.split(/\s+/).forEach(w => { if ((line + " " + w).trim().length > n && line) { out.push(line); line = w; } else line = (line + " " + w).trim(); });
+  if (line) out.push(line);
+  return out;
+}
+const tidy = s => s.replace(/\s*\/\s*/g, " / ").replace(/\s+/g, " ").trim();
+
+const A = { x0: 30, y0: 24, x1: 1890, y1: 945 };
+const H = TOP.map((g, i) => {
+  const a = i / TOP.length * 2 * Math.PI;
+  return { hub: true, g, r: 46 + 13 * Math.sqrt(CNT[g]), x: 960 + 640 * Math.cos(a), y: 485 + 340 * Math.sin(a) };
+});
+const byG = Object.fromEntries(H.map(h => [h.g, h]));
+const N = ISS.map(x => ({ x, hs: ALL[x.id].filter(g => TOP.includes(g)).map(g => byG[g]) })).filter(n => n.hs.length).map(n => {
+  const all = wrap(tidy(n.x.summary), 24), lines = all.slice(0, 2);
+  if (all.length > 2) lines[1] = lines[1].replace(/[\s,;/&]*$/, "") + "…";
+  const w = Math.max(...lines.map(l => l.length)) * 7.6 + 10;
+  const multi = n.hs.length > 1;
+  const h = lines.length * 17 + (multi ? 26 : 6);
+  const mx = n.hs.reduce((s, c) => s + c.x, 0) / n.hs.length, my = n.hs.reduce((s, c) => s + c.y, 0) / n.hs.length, k = hash(n.x.id);
+  return { ...n, lines, w, h, multi, x: mx + (k % 61) - 30, y: my + ((k >> 6) % 61) - 30 };
+});
+const shared = (a, b) => N.filter(n => n.hs.includes(a) && n.hs.includes(b)).length;
+
+for (let it = 0; it < 2200; it++) {
+  const cool = it < 1500 ? 1 : 0.35;
+  // springs: issue to each of its hubs
+  N.forEach(n => n.hs.forEach(h => {
+    const L = h.r + (n.multi ? 175 : 100);
+    let dx = n.x - h.x, dy = n.y - h.y, d = Math.hypot(dx, dy) || .01, f = (d - L) * .02 * cool;
+    dx /= d; dy /= d; n.x -= dx * f; n.y -= dy * f; h.x += dx * f * .15; h.y += dy * f * .15;
+  }));
+  // hubs keep apart; shared hubs drift together a little
+  for (let i = 0; i < H.length; i++) for (let j = i + 1; j < H.length; j++) {
+    const a = H[i], b = H[j]; let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01;
+    const min = a.r + b.r + 300; let f = 0;
+    if (d < min) f = (d - min) * .08 * cool; else if (shared(a, b) >= 3) f = (d - min) * .002 * cool;
+    dx /= d; dy /= d; a.x += dx * f; a.y += dy * f; b.x -= dx * f; b.y -= dy * f;
+  }
+  // issue boxes don't overlap each other
+  for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) {
+    const a = N[i], b = N[j];
+    const ox = (a.w + b.w) / 2 + 14 - Math.abs(a.x - b.x), oy = (a.h + b.h) / 2 + 10 - Math.abs(a.y - b.y);
+    if (ox > 0 && oy > 0) {
+      if (ox < oy * 1.6) { const s = Math.sign(a.x - b.x) || 1; a.x += s * ox / 2 * .5; b.x -= s * ox / 2 * .5; }
+      else { const s = Math.sign(a.y - b.y) || 1; a.y += s * oy / 2 * .5; b.y -= s * oy / 2 * .5; }
+    }
+  }
+  // issues stay off hub rings
+  N.forEach(n => H.forEach(h => {
+    const rr = h.r + Math.max(n.w, n.h) / 2 + 16;
+    let dx = n.x - h.x, dy = n.y - h.y, d = Math.hypot(dx, dy) || .01;
+    if (d < rr) { dx /= d; dy /= d; n.x += dx * (rr - d) * .5; n.y += dy * (rr - d) * .5; }
+  }));
+  // stay on the slide
+  H.forEach(h => { h.x = Math.min(A.x1 - h.r - 150, Math.max(A.x0 + h.r + 150, h.x)); h.y = Math.min(A.y1 - h.r - 50, Math.max(A.y0 + h.r + 50, h.y)); });
+  N.forEach(n => { n.x = Math.min(A.x1 - n.w / 2, Math.max(A.x0 + n.w / 2, n.x)); n.y = Math.min(A.y1 - n.h / 2, Math.max(A.y0 + n.h / 2, n.y)); });
+}
+
+let s = `<rect width="1920" height="1080" fill="var(--paper)"/>`;
+// hub to hub links, width by shared issues
+for (let i = 0; i < H.length; i++) for (let j = i + 1; j < H.length; j++) {
+  const a = H[i], b = H[j], k = shared(a, b);
+  if (k >= 3) {
+    const c = CNT[a.g] >= CNT[b.g] ? a : b;
+    s += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${COLOR[c.g]}" stroke-width="${3 + k * 2}" stroke-opacity=".85"/>`;
+  }
+}
+// issue spokes
+const anchorY = n => n.multi ? n.y - n.h / 2 + 11 : n.y;
+N.forEach(n => n.hs.forEach(h => {
+  const ty = anchorY(n), dx = n.x - h.x, dy = ty - h.y, d = Math.hypot(dx, dy) || 1;
+  s += `<line x1="${(h.x + dx / d * h.r).toFixed(1)}" y1="${(h.y + dy / d * h.r).toFixed(1)}" x2="${n.x.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="${COLOR[h.g]}" stroke-width="${n.multi ? 2.6 : 1.8}"/>`;
+}));
+// hubs
+H.forEach(h => {
+  s += `<circle cx="${h.x.toFixed(1)}" cy="${h.y.toFixed(1)}" r="${h.r.toFixed(1)}" fill="#fff" stroke="${COLOR[h.g]}" stroke-width="10"/>`;
+  const lines = wrap(h.g, 14), y0 = h.y - (lines.length - 1) * 11 - 6;
+  s += lines.map((l, i) => `<text class="hubt" x="${h.x.toFixed(1)}" y="${(y0 + i * 22).toFixed(1)}" text-anchor="middle">${esc(l)}</text>`).join("");
+  s += `<text class="hubn" x="${h.x.toFixed(1)}" y="${(y0 + lines.length * 22 + 2).toFixed(1)}" text-anchor="middle">${CNT[h.g]} issues</text>`;
+});
+// issues: ring for those in two or more topics, plain label otherwise
+N.forEach(n => {
+  let ty = n.y - n.h / 2 + 14;
+  if (n.multi) {
+    const cy = n.y - n.h / 2 + 11;
+    s += `<circle cx="${n.x.toFixed(1)}" cy="${cy.toFixed(1)}" r="10" fill="#fff" stroke="var(--ring)" stroke-width="3.5"/>`;
+    ty = cy + 28;
+  }
+  s += n.lines.map((l, i) => `<text class="il${n.multi ? " multi" : ""}" x="${n.x.toFixed(1)}" y="${(ty + i * 17).toFixed(1)}" text-anchor="middle">${esc(l)}</text>`).join("");
+});
+
+// legend and title
+const covered = N.length, multi = N.filter(n => n.multi).length;
+s += `<line x1="50" y1="985" x2="110" y2="985" stroke="var(--ink-2)" stroke-width="9"/><text class="leg" x="124" y="991">topics sharing 3+ issues (thicker = more)</text>`;
+s += `<circle cx="80" cy="1020" r="9" fill="#fff" stroke="var(--ring)" stroke-width="3.5"/><text class="leg" x="124" y="1026">issue in two or more topics (${multi})</text>`;
+s += `<line x1="50" y1="1054" x2="110" y2="1054" stroke="var(--ink-2)" stroke-width="1.8"/><text class="leg" x="124" y="1060">issue in one topic (${covered - multi})</text>`;
+s += `<text class="title" x="1870" y="1012" text-anchor="end">WHERE PUBLIC ISSUES OVERLAP</text>`;
+s += `<text class="sub" x="1870" y="1046" text-anchor="end">${covered} of ${ISS.length} collated issues in the eight largest topics · stakeholder engagement, compiled data.xlsx · topics matched by keyword</text>`;
+const svg = document.getElementById("s");
+svg.innerHTML = s;
+if (location.hash === "#fixed") Object.assign(svg.style, { width: "1920px", height: "1080px" });
+document.body.dataset.ready = "1";
+})();
+</script>
+</body>
+</html>

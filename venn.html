@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Issue Overlaps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+:root{
+  --bg:#f4f7f7; --surface:#ffffff; --sunk:#e8eff0; --line:#d3dfe1; --line-strong:#a9bfc3;
+  --ink:#0f2a36; --ink-2:#3d5761; --ink-3:#566d75;
+  --accent:#0b6f78; --accent-soft:#d6ecee;
+  --c1:#0b6f78; --c2:#c0563a; --c3:#5a4fb0; --c4:#8a6800; --c5:#2f7d32; --c6:#b0417a; --c7:#3b7fb8; --c8:#7a5a3a;
+  --plate:#f6f1e7; --plate-ink:#3b3431; --plate-ink-2:#7a6f68; --plate-hi:#9e2a12;
+  --w1:#ec8a3a; --w2:#de6b3e; --w3:#d98e6c; --w4:#ddae8e; --w5:#d39a90; --w6:#c4aaa0; --w7:#b6aab0; --w8:#cdb9a6;
+  --f-plate:"Source Serif 4",Georgia,serif;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --r:6px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1a20; --surface:#13242b; --sunk:#0a151a; --line:#24404a; --line-strong:#3a5d68;
+  --ink:#e4eef0; --ink-2:#b2c6cb; --ink-3:#7f979e;
+  --accent:#4fc0c8; --accent-soft:#16383d;
+  --c1:#4fc0c8; --c2:#f08a6c; --c3:#a59bf2; --c4:#e6c150; --c5:#74c477; --c6:#ef86b8; --c7:#7cb6ea; --c8:#c9a47c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1a20; --surface:#13242b; --sunk:#0a151a; --line:#24404a; --line-strong:#3a5d68;
+  --ink:#e4eef0; --ink-2:#b2c6cb; --ink-3:#7f979e;
+  --accent:#4fc0c8; --accent-soft:#16383d;
+  --c1:#4fc0c8; --c2:#f08a6c; --c3:#a59bf2; --c4:#e6c150; --c5:#74c477; --c6:#ef86b8; --c7:#7cb6ea; --c8:#c9a47c; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body)}
+main{max-width:1280px;margin:0 auto;padding:28px 16px 64px}
+h1,h2{font-family:var(--f-display);font-weight:700;margin:0 0 .3em;line-height:1.15}
+h1{font-size:1.9rem} h2{font-size:1.25rem}
+.lede{color:var(--ink-2);max-width:72ch;margin:0 0 20px}
+.muted{color:var(--ink-3)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.tabs button,.chip{font:inherit;cursor:pointer;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:999px;white-space:nowrap}
+.tabs button{padding:6px 14px;font-weight:600}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{font-size:.92rem;color:var(--ink-2);margin:0 0 14px;max-width:80ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+.list{columns:2 360px;column-gap:28px}
+.list li{break-inside:avoid}
+.list .sub{column-span:all}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chip{padding:3px 10px;font-size:.88rem;display:inline-flex;gap:6px;align-items:center}
+.chip b{font-family:var(--f-mono);font-weight:500;font-size:.78rem;color:var(--ink-3)}
+.chip .sw{width:9px;height:9px;border-radius:50%}
+.chip[aria-pressed="true"]{border-width:2px;padding:2px 9px;font-weight:600;background:var(--accent-soft)}
+.chip:focus-visible,.tabs button:focus-visible,.cell:focus-visible,.pair:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mapwrap{overflow-x:auto}
+.mapwrap{overflow-x:auto;background:var(--plate);border-radius:4px}
+#map{display:block;width:100%;height:auto;min-width:680px}
+#map .cl{cursor:pointer;transition:opacity .2s}
+#map .cl path{fill-opacity:.55;mix-blend-mode:multiply;transition:fill-opacity .2s}
+#map .cl:hover path{fill-opacity:.7}
+#map .cl.sel path{fill-opacity:.8}
+#map.has-sel .cl:not(.sel){opacity:.28}
+#map .lbl{font:400 13px var(--f-plate);fill:var(--plate-ink);paint-order:stroke;stroke:var(--plate);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+#map .lbl .n{font-size:11px;fill:var(--plate-ink-2)}
+#map.has-sel .lbl.off{opacity:.3}
+#map .hair{stroke:var(--plate-ink);stroke-width:.6;opacity:.55;pointer-events:none}
+#map .head{font:400 14px var(--f-plate);fill:var(--plate-ink);letter-spacing:.02em}
+#map .key{font:600 12px var(--f-plate);fill:var(--plate-ink)}
+#map .key .n{font-weight:400;fill:var(--plate-ink-2)}
+#map .dot{fill:var(--plate-ink);fill-opacity:.62;stroke:none;cursor:pointer}
+#map .dot:hover,#map .dot.on{fill:var(--plate-hi);fill-opacity:1}
+#map .dot.all{fill:var(--plate-hi);fill-opacity:1}
+#map.has-sel .dot.dim{opacity:.18}
+#map .dot.focus{stroke:var(--plate-ink);stroke-width:2;fill:var(--plate-hi);fill-opacity:1}
+.bin{font:italic 400 12.5px var(--f-plate);fill:var(--plate-ink-2)}
+.list{list-style:none;margin:0;padding:0;max-height:520px;overflow:auto}
+.list li{padding:10px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list .sub{font:600 .78rem var(--f-mono);color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;padding-top:14px}
+.iid{font:500 .78rem var(--f-mono);color:var(--ink-3);margin-right:6px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tag{font-size:.78rem;padding:1px 7px;border-radius:999px;background:var(--sunk);color:var(--ink-2)}
+.tag.sel{background:var(--accent-soft);color:var(--ink);font-weight:600}
+.clear{font:inherit;font-size:.85rem;background:none;border:0;color:var(--accent);cursor:pointer;padding:0;text-decoration:underline}
+.matrix{overflow-x:auto;margin-top:8px}
+.matrix table{border-collapse:collapse;font-size:.85rem}
+.matrix th{font-weight:600;text-align:left;padding:4px 8px;white-space:nowrap}
+.matrix thead th{writing-mode:vertical-rl;transform:rotate(180deg);height:220px;vertical-align:bottom;padding:6px 2px}
+.cell{width:34px;height:30px;text-align:center;font-family:var(--f-mono);border:1px solid var(--bg);cursor:pointer;padding:0}
+.cell.diag{cursor:default;font-weight:700;background:var(--sunk)}
+.cell.zero{color:var(--ink-3);cursor:default}
+.top{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
+.pair{text-align:left;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;cursor:pointer}
+.pair:hover{border-color:var(--line-strong)}
+.pair .n{font:700 1.3rem var(--f-display)}
+section{margin-top:28px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Where the issues overlap</h1>
+  <p class="lede">Every cluster of issues from the engagement workbook, drawn at once. Each shape is a cluster, sized by its number of issues. Shapes overlap where clusters share issues, and the colours deepen where they stack. Each dot is one issue, inside every cluster it belongs to.</p>
+
+  <div class="tabs" role="group" aria-label="Group issues by">
+    <button data-lens="topics" aria-pressed="true">Topics</button>
+    <button data-lens="plans" aria-pressed="false">Plans tagged</button>
+    <button data-lens="sessions" aria-pressed="false">Sessions raised in</button>
+  </div>
+  <p class="note" id="lensnote"></p>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="chips" id="chips"></div>
+      <div class="mapwrap"><svg id="map" role="img" aria-label="Overlap map of all issue clusters"></svg></div>
+      <p class="muted" style="font-size:.85rem;margin:8px 0 0">Click shapes or chips to highlight clusters; issues shared by all of them turn red. The ruled lines mark the highlighted clusters (or the four largest). Click a dot for one issue.</p>
+    </div>
+    <div class="panel">
+      <h2 id="listhead">Issues</h2>
+      <p class="muted" id="listsub" style="margin:0 0 8px;font-size:.9rem"></p>
+      <ul class="list" id="list"></ul>
+    </div>
+  </div>
+
+  <section>
+    <h2>Largest overlaps</h2>
+    <p class="note">Pairs of clusters that share the most issues. Click one to highlight it on the map.</p>
+    <div class="top" id="pairs"></div>
+  </section>
+
+  <section>
+    <h2>Overlap grid</h2>
+    <p class="note">The ten largest clusters. The diagonal is each cluster's size; other cells count issues in both. Click a cell to highlight that pair.</p>
+    <div class="matrix" id="matrix"></div>
+  </section>
+</main>
+
+<script>
+(async function(){
+const D = await fetch("feedback.json").then(r => r.json());
+const ISS = D.compiled;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s => " " + String(s || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ") + " ";
+const meetingName = Object.fromEntries(D.meetings.map(m => [m.key, m.label]));
+const SEP = "\u0001";
+
+const LENS = {
+  topics: {
+    note: "Topics are the site's word groups (heat, greening, parking…). An issue joins a topic when one of the topic's words appears in its headline, details or suggested solution. This matching is the tool's, not the engagement team's.",
+    none: "no topic match",
+    of: x => {
+      const t = norm(x.summary + " " + x.details + " " + x.solution);
+      return Object.entries(D.relatedGroups).filter(([, ws]) => ws.some(w => t.includes(" " + w + " "))).map(([g]) => g);
+    }
+  },
+  plans: {
+    note: "Plans the engagement team tagged on the session notes each issue was collated from.",
+    none: "no plan tag",
+    of: x => (x.taggedPlans || []).map(p => D.planNames[p] || p)
+  },
+  sessions: {
+    note: "Sessions in which each issue was raised, from the workbook's meeting column.",
+    none: "no session listed",
+    of: x => (x.meetings || []).map(m => meetingName[m] || m)
+  }
+};
+
+const S = { lens: "topics", sel: [], focus: null };
+let MEM = {}, SIZES = [], CNT = {}, PAIR = {}, COLOR = {}, L = null;
+
+function compute(){
+  MEM = {}; CNT = {}; PAIR = {};
+  ISS.forEach(x => MEM[x.id] = LENS[S.lens].of(x));
+  Object.values(MEM).forEach(v => {
+    v.forEach(g => CNT[g] = (CNT[g] || 0) + 1);
+    for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) {
+      const k = [v[i], v[j]].sort().join(SEP); PAIR[k] = (PAIR[k] || 0) + 1;
+    }
+  });
+  SIZES = Object.entries(CNT).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  COLOR = {}; SIZES.forEach(([g], i) => COLOR[g] = `var(--w${(i % 8) + 1})`);
+}
+const shared = (a, b) => PAIR[[a, b].sort().join(SEP)] || 0;
+
+// Deterministic force layout: clusters first, then issue dots inside them
+function layout(){
+  const names = SIZES.map(s => s[0]);
+  const big = names.length > 8;
+  const rad = g => (big ? 24 : 34) + (big ? 16 : 18) * Math.sqrt(CNT[g]);
+  const C = names.map((g, i) => ({ g, r: rad(g), x: 90 * Math.sqrt(i + 0.5) * Math.cos(i * 2.39996), y: 90 * Math.sqrt(i + 0.5) * Math.sin(i * 2.39996) }));
+  for (let it = 0; it < 1200; it++) {
+    const k = it < 800 ? 1 : 0.4;
+    for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) {
+      const a = C[i], b = C[j];
+      let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01;
+      const s = shared(a.g, b.g);
+      let f = 0;
+      if (s) {
+        // overlap depth grows with the share of the smaller cluster's issues
+        const frac = s / Math.min(CNT[a.g], CNT[b.g]);
+        const target = Math.max(Math.abs(a.r - b.r) * 0.7, (a.r + b.r) * (1 - 0.5 * frac));
+        f = (d - target) * (d > target ? 0.012 : 0.05) * k;
+      } else if (d < (a.r + b.r) * 1.12 + 20) {
+        f = (d - ((a.r + b.r) * 1.12 + 20)) * 0.18 * k;
+      }
+      dx /= d; dy /= d;
+      a.x += dx * f; a.y += dy * f; b.x -= dx * f; b.y -= dy * f;
+    }
+    C.forEach(c => { c.x *= 0.997; c.y *= 0.997; });
+  }
+  // labels outside each circle, pointing away from the middle, nudged apart where they collide
+  const gx = C.reduce((s, c) => s + c.x, 0) / C.length, gy = C.reduce((s, c) => s + c.y, 0) / C.length;
+  C.forEach(c => {
+    let ux = c.x - gx, uy = c.y - gy; const m = Math.hypot(ux, uy);
+    if (m < 1) { ux = 0; uy = -1; } else { ux /= m; uy /= m; }
+    c.ax = c.x + ux * (c.r * 1.2 + 4); c.ay = c.y + uy * (c.r * 1.2 + 4);
+    c.anchor = ux > 0.35 ? "start" : ux < -0.35 ? "end" : "middle";
+    c.w = (c.g.length + String(CNT[c.g]).length + 1) * 7 + 6; c.h = 16;
+    c.lx = c.ax + (c.anchor === "start" ? 4 : c.anchor === "end" ? -4 : 0);
+    c.ly = c.ay + (uy > 0.35 ? 13 : uy < -0.35 ? -4 : 5);
+  });
+  const lbox = c => { const x = c.anchor === "start" ? c.lx : c.anchor === "end" ? c.lx - c.w : c.lx - c.w / 2; return [x, c.ly - 12, x + c.w, c.ly + 4]; };
+  for (let it = 0; it < 300; it++) {
+    for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) {
+      const A = lbox(C[i]), B = lbox(C[j]);
+      if (A[0] < B[2] && B[0] < A[2] && A[1] < B[3] && B[1] < A[3]) {
+        const push = (Math.min(A[3], B[3]) - Math.max(A[1], B[1])) / 2 + 0.5;
+        if (C[i].ly <= C[j].ly) { C[i].ly -= push; C[j].ly += push; } else { C[i].ly += push; C[j].ly -= push; }
+      }
+    }
+  }
+  const byG = Object.fromEntries(C.map(c => [c.g, c]));
+
+  // dots
+  const DR = 4;
+  const hash = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) | 0; return h; };
+  const P = ISS.filter(x => MEM[x.id].length).map(x => {
+    const cs = MEM[x.id].map(g => byG[g]);
+    const mx = cs.reduce((s, c) => s + c.x, 0) / cs.length, my = cs.reduce((s, c) => s + c.y, 0) / cs.length;
+    const h = hash(x.id);
+    return { id: x.id, cs, mx, my, x: mx + (h % 17) - 8, y: my + ((h >> 5) % 17) - 8 };
+  });
+  for (let it = 0; it < 500; it++) {
+    P.forEach(p => {
+      p.x += (p.mx - p.x) * 0.02; p.y += (p.my - p.y) * 0.02;
+      p.cs.forEach(c => {
+        const dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy) || 0.01, lim = c.r - DR - 4;
+        if (d > lim) { p.x -= dx / d * (d - lim) * 0.35; p.y -= dy / d * (d - lim) * 0.35; }
+      });
+      C.forEach(c => {
+        if (p.cs.includes(c)) return;
+        const dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy) || 0.01, lim = c.r * 1.14 + DR + 2;
+        if (d < lim) { p.x += dx / d * (lim - d) * 0.12; p.y += dy / d * (lim - d) * 0.12; }
+      });
+    });
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+      const a = P[i], b = P[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01, min = 2 * DR + 4;
+      if (d < min) { const f = (min - d) / 2; a.x -= dx / d * f; a.y -= dy / d * f; b.x += dx / d * f; b.y += dy / d * f; }
+    }
+  }
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  C.forEach(c => {
+    const b = lbox(c), e = c.r * 1.2;
+    x0 = Math.min(x0, c.x - e, b[0]); y0 = Math.min(y0, c.y - e, b[1]);
+    x1 = Math.max(x1, c.x + e, b[2]); y1 = Math.max(y1, c.y + e, b[3]);
+    c.rot = ((Math.abs(hash(c.g)) % 15) - 7);
+  });
+  const orphans = ISS.filter(x => !MEM[x.id].length);
+  const W = Math.max(x1 - x0 + 120, 720);
+  const left = (x0 + x1) / 2 - W / 2;
+  // plate frame: header, diamond row, shapes, bottom diamonds and key labels, unmatched row
+  const headY = y0 - 96, topY = y0 - 56, botY = y1 + 40, orphY = botY + 100;
+  L = { C, P, DR, orphans, headY, topY, botY, orphY, left, W,
+        box: [left, headY - 40, W, (orphans.length ? orphY + 34 : botY + 96) - (headY - 40)] };
+}
+
+function chips(){
+  document.getElementById("chips").innerHTML = SIZES.map(([g, n]) =>
+    `<button class="chip" data-g="${esc(g)}" aria-pressed="${S.sel.includes(g)}"><span class="sw" style="background:${COLOR[g]}"></span>${esc(g)} <b>${n}</b></button>`).join("");
+}
+
+function squircle(c){
+  // superellipse (n = 4), a touch wider than tall, tilted a few degrees
+  const rx = c.r * 1.1, ry = c.r * 0.97, a = c.rot * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+  let d = "";
+  for (let i = 0; i < 72; i++) {
+    const t = i / 72 * 2 * Math.PI, ct = Math.cos(t), st = Math.sin(t);
+    const x = rx * Math.sign(ct) * Math.sqrt(Math.abs(ct)), y = ry * Math.sign(st) * Math.sqrt(Math.abs(st));
+    d += (i ? "L" : "M") + (c.x + x * ca - y * sa).toFixed(1) + " " + (c.y + x * sa + y * ca).toFixed(1);
+  }
+  return d + "Z";
+}
+const diamond = (x, y, s, fill) => `<path d="M${x} ${y - s}L${x + s} ${y}L${x} ${y + s}L${x - s} ${y}Z" fill="${fill}"/>`;
+
+function map(){
+  const svg = document.getElementById("map");
+  const { C, P, DR, orphans, box, headY, topY, botY, orphY, left, W } = L;
+  svg.setAttribute("viewBox", box.map(v => v.toFixed(1)).join(" "));
+  svg.classList.toggle("has-sel", S.sel.length > 0);
+  const inAll = id => S.sel.length && S.sel.every(g => MEM[id].includes(g));
+  const inAny = id => S.sel.some(g => MEM[id].includes(g));
+  const byG = Object.fromEntries(C.map(c => [c.g, c]));
+  const lensName = { topics: "issues by topic", plans: "issues by plan tagged", sessions: "issues by session raised in" }[S.lens];
+
+  let h = `<defs><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .23  0 0 0 0 .2  0 0 0 0 .19  0 0 0 .55 0"/></filter></defs>`;
+  h += `<rect x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}" fill="var(--plate)"/>`;
+  h += `<text class="head" x="${left + 40}" y="${headY}">Hulhumalé engagement, ${lensName}</text>`;
+  h += `<text class="head" x="${left + W - 40}" y="${headY}" text-anchor="end">${C.length} clusters · ${ISS.length} issues</text>`;
+
+  h += [...C].sort((a, b) => b.r - a.r).map(c =>
+    `<g class="cl${S.sel.includes(c.g) ? " sel" : ""}" data-g="${esc(c.g)}"><path d="${squircle(c)}" fill="${COLOR[c.g]}"><title>${esc(c.g)}: ${CNT[c.g]} issues</title></path></g>`).join("");
+
+  // hairlines: highlighted clusters, or the four largest when nothing is highlighted
+  const keys = (S.sel.length ? S.sel : SIZES.slice(0, 4).map(s => s[0])).map(g => byG[g]).filter(Boolean).sort((a, b) => a.x - b.x);
+  // lines sit at each cluster's own x; labels drop to a new row when they would collide
+  const rows = [];
+  keys.forEach(c => {
+    const x = c.x, w = (c.g.length + 4) * 7;
+    let row = 0;
+    while ((rows[row] ?? -Infinity) > x - w / 2 - 10) row++;
+    rows[row] = x + w / 2;
+    const end = botY + row * 18;
+    h += [-3, 0, 3].map(o => `<line class="hair" x1="${(x + o).toFixed(1)}" y1="${topY}" x2="${(x + o).toFixed(1)}" y2="${end}"/>`).join("");
+    h += diamond(x, topY, 6, COLOR[c.g]) + diamond(x, end, 6, "var(--plate-ink)");
+    h += `<text class="key" x="${x.toFixed(1)}" y="${end + 22}" text-anchor="middle">${esc(c.g)} <tspan class="n">${CNT[c.g]}</tspan></text>`;
+  });
+
+  const dot = (id, x, y) => {
+    const x_ = ISS.find(i => i.id === id);
+    const cls = ["dot", inAll(id) ? "all" : "", S.sel.length && !inAny(id) ? "dim" : "", S.focus === id ? "focus" : ""].join(" ");
+    return `<circle class="${cls}" data-id="${id}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${DR}"><title>${esc(id + " · " + x_.summary + " (" + (MEM[id].join(", ") || LENS[S.lens].none) + ")")}</title></circle>`;
+  };
+  h += P.map(p => dot(p.id, p.x, p.y)).join("");
+  h += C.map(c => {
+    if (keys.includes(c)) return "";
+    const off = S.sel.length && !S.sel.includes(c.g) ? " off" : "";
+    const lead = Math.abs(c.ly - c.ay) > 14 ? `<line x1="${c.ax.toFixed(1)}" y1="${c.ay.toFixed(1)}" x2="${c.lx.toFixed(1)}" y2="${(c.ly - 4).toFixed(1)}" class="hair lbl${off}"/>` : "";
+    return `${lead}<text class="lbl${off}" x="${c.lx.toFixed(1)}" y="${c.ly.toFixed(1)}" text-anchor="${c.anchor}">${esc(c.g)} <tspan class="n">${CNT[c.g]}</tspan></text>`;
+  }).join("");
+  if (orphans.length) {
+    const bx = left + 40;
+    h += `<text class="bin" x="${bx}" y="${orphY + 4}">${esc(LENS[S.lens].none)}</text>`;
+    h += orphans.map((x, i) => dot(x.id, bx + 130 + (i % 40) * (2 * DR + 5), orphY + Math.floor(i / 40) * 12)).join("");
+  }
+  h += `<rect x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}" filter="url(#grain)" opacity=".09" pointer-events="none"/>`;
+  svg.innerHTML = h;
+}
+
+function item(x){
+  return `<li><span class="iid">${x.id}</span>${esc(x.summary)}
+    <div class="tags">${MEM[x.id].map(g => `<span class="tag${S.sel.includes(g) ? " sel" : ""}">${esc(g)}</span>`).join("") || `<span class="tag">${esc(LENS[S.lens].none)}</span>`}</div></li>`;
+}
+
+function list(){
+  const head = document.getElementById("listhead"), sub = document.getElementById("listsub"), ul = document.getElementById("list");
+  const byOverlap = (a, b) => MEM[b.id].length - MEM[a.id].length || a.row - b.row;
+  if (S.focus) {
+    const x = ISS.find(i => i.id === S.focus);
+    head.textContent = "One issue";
+    sub.innerHTML = `In ${MEM[x.id].length} cluster${MEM[x.id].length === 1 ? "" : "s"}. <button class="clear" data-clear>Back to list</button>`;
+    ul.innerHTML = item(x);
+    return;
+  }
+  if (!S.sel.length) {
+    const items = [...ISS].sort(byOverlap);
+    head.textContent = "All issues";
+    sub.textContent = `${items.length} issues, those in the most clusters first.`;
+    ul.innerHTML = items.map(item).join("");
+    return;
+  }
+  const all = ISS.filter(x => S.sel.every(g => MEM[x.id].includes(g))).sort(byOverlap);
+  const some = ISS.filter(x => !all.includes(x) && S.sel.some(g => MEM[x.id].includes(g))).sort(byOverlap);
+  head.textContent = S.sel.join(" + ");
+  sub.innerHTML = (S.sel.length > 1 ? `${all.length} shared by all · ${some.length} in only some. ` : `${all.length} issues. `) + `<button class="clear" data-clear>Clear</button>`;
+  let h = "";
+  if (S.sel.length > 1) h += `<li class="sub">Shared by all ${S.sel.length}</li>` + (all.map(item).join("") || `<li class="muted">None</li>`) + `<li class="sub">In only some</li>` + some.map(item).join("");
+  else h = all.map(item).join("");
+  ul.innerHTML = h;
+}
+
+function pairsAndGrid(){
+  const top = Object.entries(PAIR).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  document.getElementById("pairs").innerHTML = top.map(([p, n]) => { const [a, b] = p.split(SEP); return `<button class="pair" data-pair="${esc(p)}"><span class="n">${n}</span> <span class="muted">shared</span><br>${esc(a)} + ${esc(b)}</button>`; }).join("") || `<p class="muted">No overlaps in this view.</p>`;
+  const T = SIZES.slice(0, 10).map(s => s[0]);
+  const max = Math.max(1, ...Object.values(PAIR));
+  let h = `<table><thead><tr><th></th>${T.map(t => `<th>${esc(t)}</th>`).join("")}</tr></thead><tbody>`;
+  T.forEach(a => {
+    h += `<tr><th>${esc(a)}</th>` + T.map(b => {
+      if (a === b) return `<td class="cell diag">${CNT[a]}</td>`;
+      const n = shared(a, b);
+      if (!n) return `<td class="cell zero">·</td>`;
+      const pct = Math.round(18 + 70 * n / max);
+      return `<td class="cell" tabindex="0" data-pair="${esc([a, b].sort().join(SEP))}" style="background:color-mix(in oklab, var(--accent) ${pct}%, var(--surface));color:${pct > 50 ? "var(--surface)" : "var(--ink)"}" title="${esc(a)} + ${esc(b)}: ${n}">${n}</td>`;
+    }).join("") + `</tr>`;
+  });
+  document.getElementById("matrix").innerHTML = h + `</tbody></table>`;
+}
+
+function render(){ chips(); map(); list(); }
+function toggle(g){ const i = S.sel.indexOf(g); if (i >= 0) S.sel.splice(i, 1); else S.sel.push(g); S.focus = null; render(); }
+function setLens(l){
+  S.lens = l; S.sel = []; S.focus = null;
+  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lens === l));
+  document.getElementById("lensnote").textContent = LENS[l].note;
+  compute(); layout(); pairsAndGrid(); render();
+}
+
+document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setLens(b.dataset.lens); });
+document.getElementById("chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) toggle(b.dataset.g); });
+document.getElementById("map").addEventListener("click", e => {
+  const d = e.target.closest(".dot"), c = e.target.closest(".cl");
+  if (d) { S.focus = S.focus === d.dataset.id ? null : d.dataset.id; map(); list(); }
+  else if (c) toggle(c.dataset.g);
+});
+document.getElementById("list").parentElement.addEventListener("click", e => {
+  if (!e.target.closest("[data-clear]")) return;
+  if (S.focus) S.focus = null; else S.sel = [];
+  render();
+});
+function pickPair(p){ S.sel = p.split(SEP); S.focus = null; render(); document.getElementById("map").scrollIntoView({ behavior: "smooth", block: "center" }); }
+document.getElementById("pairs").addEventListener("click", e => { const b = e.target.closest("[data-pair]"); if (b) pickPair(b.dataset.pair); });
+document.getElementById("matrix").addEventListener("click", e => { const c = e.target.closest("[data-pair]"); if (c) pickPair(c.dataset.pair); });
+document.getElementById("matrix").addEventListener("keydown", e => { const c = e.target.closest("[data-pair]"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); pickPair(c.dataset.pair); } });
+
+setLens("topics");
+})();
+</script>
+</body>
+</html>

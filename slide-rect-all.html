@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>All Issue Overlaps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{
+  --paper:#eef1f4; --ink:#3a3f45; --ink-2:#6b737b; --rule:#d5dbe0; --oth:#5f676e; --none:#8b939a;
+  --h1:#4a1030; --h2:#3d7fc1; --h3:#d6362f; --h4:#3f8f7c; --h5:#d63a8e; --h6:#e2921f; --h7:#8a8672; --h8:#7b5fb5;
+  --f:"Source Sans 3","Helvetica Neue",Arial,sans-serif;
+}
+html,body{margin:0;background:var(--paper);overflow:hidden}
+svg{display:block;width:100vw;height:100vh;font-family:var(--f)}
+.lab{font-size:19px}
+.olab{font-size:15.5px;fill:var(--oth)}
+.tag{font-size:13px;fill:var(--ink-2)}
+.colh{font-size:15px;font-weight:700;fill:var(--ink-2);letter-spacing:.06em}
+.title{font-size:36px;font-weight:700;fill:var(--ink)}
+.sub{font-size:19px;fill:var(--ink-2)}
+.key{font-size:14.5px;font-weight:600}
+.keyn{font-weight:400;fill:var(--ink-2)}
+.note{font-size:14px;fill:var(--ink-2)}
+@page{size:1920px 1080px;margin:0}
+@media print{html,body{width:1920px;height:1080px}svg{width:1920px;height:1080px}}
+</style>
+</head>
+<body>
+<svg id="s" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+(async function(){
+const D = await fetch("feedback.json").then(r => r.json());
+const ISS = D.compiled;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s => " " + String(s || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ") + " ";
+const matches = text => { const t = norm(text); return Object.entries(D.relatedGroups).filter(([, ws]) => ws.some(w => t.includes(" " + w + " "))).map(([g]) => g); };
+
+const ALL = {}; ISS.forEach(x => ALL[x.id] = matches(x.summary + " " + x.details + " " + x.solution));
+const cnt0 = {}; Object.values(ALL).forEach(v => v.forEach(g => cnt0[g] = (cnt0[g] || 0) + 1));
+const TOP = Object.entries(cnt0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8).map(e => e[0]);
+const CNT = Object.fromEntries(TOP.map(g => [g, cnt0[g]]));
+const COLOR = Object.fromEntries(TOP.map((g, i) => [g, `var(--h${i + 1})`]));
+
+// main issues (in at least one of the eight largest topics) and the rest
+const main = [], other = [], none = [];
+ISS.forEach(x => {
+  const ts = ALL[x.id].filter(g => TOP.includes(g));
+  if (ts.length) {
+    const head = matches(x.summary).filter(g => ts.includes(g));
+    const home = (head.length ? head : ts).sort((a, b) => CNT[a] - CNT[b])[0];
+    main.push({ x, ts, home, others: ts.filter(g => g !== home) });
+  } else if (ALL[x.id].length) other.push({ x, tags: ALL[x.id] });
+  else none.push({ x });
+});
+const groups = TOP.map(g => ({ g, list: main.filter(i => i.home === g).sort((a, b) => b.ts.length - a.ts.length || a.x.row - b.x.row) })).filter(G => G.list.length);
+const half = main.length / 2; let acc = 0;
+groups.forEach(G => { G.side = acc + G.list.length / 2 <= half ? "L" : "R"; if (G.side === "L") acc += G.list.length; });
+
+function wrap(s, n){
+  const out = [];
+  s.split(/\n+/).forEach(part => {
+    let line = "";
+    part.trim().split(/\s+/).forEach(w => { if ((line + " " + w).trim().length > n && line) { out.push(line); line = w; } else line = (line + " " + w).trim(); });
+    if (line) out.push(line);
+  });
+  return out;
+}
+
+// two curve columns
+const XL = 560, XR = 990, TOPY = 150, BOTY = 975, LH = 22, PAD = 9, GG = 18;
+["L", "R"].forEach(side => {
+  const gs = groups.filter(G => G.side === side);
+  gs.forEach(G => G.list.forEach(i => { i.lines = wrap(i.x.summary, 38); i.h = i.lines.length * LH + PAD; }));
+  const need = gs.reduce((s, G) => s + G.list.reduce((t, i) => t + i.h, 0), 0) + GG * (gs.length - 1);
+  const k = Math.min(1.3, (BOTY - TOPY) / need);
+  let y = TOPY + Math.max(0, (BOTY - TOPY - need * k) / 2);
+  gs.forEach(G => {
+    G.y0 = y;
+    G.list.forEach(i => { i.side = side; i.X = side === "L" ? XL : XR; i.Y = y + i.h * k / 2; y += i.h * k; });
+    G.y1 = y; y += GG * k;
+  });
+});
+const byHome = Object.fromEntries(groups.map(G => [G.g, G]));
+
+let s = `<rect width="1920" height="1080" fill="var(--paper)"/>`;
+s += `<text class="title" x="70" y="72">Where public issues overlap</text>`;
+s += `<text class="sub" x="70" y="106">All ${ISS.length} collated issues. ${main.length} fall under the eight main topics, with curves to the other main topics each also falls under; the other ${other.length + none.length} are listed on the right.</text>`;
+
+main.forEach((i, n) => i.others.forEach(g => {
+  const G = byHome[g];
+  const t = G.list.length > 1 ? ((n * 37) % 11) / 10 : .5;
+  const ty = G.y0 + 8 + (G.y1 - G.y0 - 16) * t, tx = G.side === "L" ? XL : XR;
+  const sx = i.X + (i.side === "L" ? 14 : -14), ex = tx + (G.side === "L" ? 14 : -14);
+  const k1 = i.side === G.side ? 220 : 260;
+  const c1x = sx + (i.side === "L" ? k1 : -k1), c2x = ex + (G.side === "L" ? k1 : -k1);
+  s += `<path d="M${sx} ${i.Y.toFixed(1)}C${c1x} ${i.Y.toFixed(1)} ${c2x} ${ty.toFixed(1)} ${ex} ${ty.toFixed(1)}" fill="none" stroke="${COLOR[i.home]}" stroke-opacity=".5" stroke-width="2"/>`;
+}));
+groups.forEach(G => {
+  const x = G.side === "L" ? XL : XR;
+  s += `<line x1="${x}" y1="${(G.y0 + 4).toFixed(1)}" x2="${x}" y2="${(G.y1 - 4).toFixed(1)}" stroke="${COLOR[G.g]}" stroke-width="4" stroke-linecap="round"/>`;
+});
+main.forEach(i => {
+  const rr = 4.5 + 3.2 * (i.ts.length - 1), left = i.side === "L";
+  s += `<circle cx="${i.X}" cy="${i.Y.toFixed(1)}" r="${rr}" fill="${COLOR[i.home]}" stroke="var(--paper)" stroke-width="2"/>`;
+  const lx = i.X + (left ? -(rr + 12) : rr + 12), y0 = i.Y - (i.lines.length - 1) * LH / 2;
+  s += `<text class="lab" fill="${COLOR[i.home]}" text-anchor="${left ? "end" : "start"}" dominant-baseline="middle">` +
+    i.lines.map((l, k) => `<tspan x="${lx}" y="${(y0 + k * LH).toFixed(1)}">${esc(l)}</tspan>`).join("") + `</text>`;
+});
+
+// third column: issues only in smaller topics, then those with no topic match
+const OX = 1440;
+s += `<line x1="${OX - 30}" y1="150" x2="${OX - 30}" y2="975" stroke="var(--rule)" stroke-width="1.5"/>`;
+let oy = 160;
+s += `<text class="colh" x="${OX}" y="${oy}">ONLY IN SMALLER TOPICS (${other.length})</text>`; oy += 30;
+const OLH = 18;
+other.forEach(o => {
+  // headline, then its topics in smaller text on the same line when they fit
+  const text = o.x.summary.replace(/\s*\n\s*/g, " · "), tag = o.tags.join(", ");
+  const lines = wrap(text, 58), last = lines[lines.length - 1];
+  const same = last.length + tag.length * .85 < 62;
+  s += `<circle cx="${OX - 12}" cy="${oy - 5}" r="3.5" fill="var(--oth)"/>`;
+  s += `<text class="olab">` + lines.map((l, k) => `<tspan x="${OX}" y="${oy + k * OLH}">${esc(l)}${k === lines.length - 1 && same ? `<tspan class="tag">  ${esc(tag)}</tspan>` : ""}</tspan>`).join("") + `</text>`;
+  oy += lines.length * OLH;
+  if (!same) { s += `<text class="tag" x="${OX}" y="${oy}">${esc(tag)}</text>`; oy += OLH; }
+  oy += 7;
+});
+oy += 12;
+s += `<text class="colh" x="${OX}" y="${oy}">NO TOPIC MATCH (${none.length})</text>`; oy += 28;
+none.forEach(o => {
+  s += `<circle cx="${OX - 12}" cy="${oy - 5}" r="3.5" fill="var(--none)"/><text class="olab" x="${OX}" y="${oy}">${esc(o.x.summary)}</text>`;
+  oy += OLH + 7;
+});
+
+// bottom bar
+s += `<line x1="70" y1="1012" x2="1850" y2="1012" stroke="var(--rule)" stroke-width="1"/>`;
+s += `<g id="key"></g>`;
+
+const svg = document.getElementById("s");
+svg.innerHTML = s;
+const key = svg.querySelector("#key"); let kx = 70;
+groups.forEach(G => {
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  g.innerHTML = `<circle cx="${kx + 6}" cy="1040" r="6" fill="${COLOR[G.g]}"/><text class="key" x="${kx + 18}" y="1045" fill="${COLOR[G.g]}">${esc(G.g)} <tspan class="keyn">${CNT[G.g]}</tspan></text>`;
+  key.appendChild(g);
+  kx += g.getBBox().width + 26;
+});
+if (location.hash === "#fixed") Object.assign(svg.style, { width: "1920px", height: "1080px" });
+if (location.hash === "#export") {
+  // standalone SVG for Canva: inline computed colours and type, drop classes and CSS variables
+  const props = ["fill", "fill-opacity", "stroke", "stroke-width", "stroke-opacity", "stroke-linecap", "stroke-linejoin", "opacity", "font-size", "font-weight", "letter-spacing", "dominant-baseline"];
+  const out = svg.cloneNode(true);
+  const src = svg.querySelectorAll("*"), dst = out.querySelectorAll("*");
+  src.forEach((el, n) => {
+    const cs = getComputedStyle(el), d = dst[n];
+    props.forEach(p => {
+      const v = cs.getPropertyValue(p);
+      if (!v || v === "normal" || v === "auto") return;
+      if (el.tagName !== "text" && el.tagName !== "tspan" && /^font|letter|dominant/.test(p)) return;
+      d.setAttribute(p, v);
+    });
+    if (el.tagName === "text") d.setAttribute("font-family", "Source Sans 3, Source Sans Pro, Arial, sans-serif");
+    d.removeAttribute("class"); d.removeAttribute("style"); d.removeAttribute("id");
+  });
+  out.removeAttribute("style"); out.removeAttribute("id");
+  out.setAttribute("width", "1920"); out.setAttribute("height", "1080");
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(out);
+  document.body.innerHTML = "";
+  const pre = document.createElement("pre"); pre.id = "svgout"; pre.textContent = xml; document.body.appendChild(pre);
+}
+})();
+</script>
+</body>
+</html>

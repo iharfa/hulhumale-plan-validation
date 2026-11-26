@@ -5,3 +5,8 @@ feedback.json
 build/
 review/
 exports/
+# Working slides and diagrams for the workshop deck; they read the full feedback.json, so they stay off the site.
+slide*.html
+slide*.png
+venn.html
+.hallmark/
