@@ -30,20 +30,64 @@ const RS = {plan: "EMP", weak: false};
   .lede{max-width:72ch;color:var(--ink-2);margin:6px 0 0}
   .b-related{color:var(--c4)}
   .callout{background:var(--accent-soft);border-radius:var(--r);padding:10px 14px;font-size:.9rem}
+  /* ---------- home: fits one screen on desktop ---------- */
+  main:has(.home){padding-bottom:16px}
+  .home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-rows:auto auto;align-content:center;column-gap:clamp(24px,4vw,64px);row-gap:clamp(18px,4vh,44px);min-height:calc(100dvh - var(--hdr,58px) - 38px);align-items:center}
+  .home-hero{display:flex;flex-direction:column;gap:clamp(12px,2.2vh,22px);min-width:0}
+  .home-title{font-size:clamp(2rem,min(3.7vw,6.9vh),4rem);line-height:1.02;letter-spacing:-.03em;font-weight:700;margin:0;overflow-wrap:anywhere}
+  .home-title span{display:block;color:var(--accent)}
+  .home-lede{margin:0;max-width:52ch;font-size:clamp(1rem,.55vw + 1.3vh,1.15rem);line-height:1.55;color:var(--ink-2)}
+  .home-cta{display:flex;gap:10px;flex-wrap:wrap}
+  .home-btn{padding:11px 22px;font-size:1rem;white-space:nowrap}
+  .home-flow{margin:0;min-width:0;display:flex;flex-direction:column;gap:8px}
+  .hf{width:100%;height:auto;max-height:calc(100dvh - var(--hdr,58px) - 270px);min-height:240px;display:block;overflow:visible}
+  .hf text{font-family:var(--f-body);font-size:12.5px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+  .hf .hf-head{font-family:var(--f-mono);font-size:10px;letter-spacing:.08em;fill:var(--ink-3)}
+  .hf-band{opacity:.42;transition:opacity 160ms var(--ease-out,ease-out)}
+  .hf.dim .hf-band{opacity:.1} .hf.dim .hf-band.on{opacity:.78}
+  .hf-plan{cursor:pointer;outline:none} .hf-plan:hover text,.hf-plan:focus-visible text{fill:var(--accent);text-decoration:underline}
+  .hf-plan:focus-visible rect{stroke:var(--accent);stroke-width:2}
+  .home-flow figcaption{font-size:.82rem;color:var(--ink-3);line-height:1.45}
+  .home-flow figcaption .linkbtn{font-size:.82rem}
+  .home-steps{grid-column:1 / -1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .home-step{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:baseline;padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;transition:transform 160ms var(--ease-out,ease-out),border-color 160ms var(--ease-out,ease-out)}
+  .home-step:hover{transform:translateY(-2px);border-color:var(--accent)}
+  .home-step:active{transform:translateY(0)}
+  .home-step .hs-n{grid-row:1 / 3;align-self:center;font-family:var(--f-mono);font-size:.8rem;color:var(--accent-ink);background:var(--accent);width:26px;height:26px;border-radius:999px;display:grid;place-items:center}
+  .home-step .hs-t{font-weight:600;font-size:.92rem;min-width:0}
+  .home-step b{grid-column:2;font-family:var(--f-display);font-size:clamp(1.3rem,2.6vh,1.7rem);line-height:1.1;font-variant-numeric:tabular-nums}
+  .home-step .hs-d{grid-column:2;font-size:.8rem;color:var(--ink-3)}
+  /* entrance: the headline settles, then the flow draws left to right */
+  @keyframes hm-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes hm-draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+  @keyframes hm-fade{from{opacity:0}to{opacity:1}}
+  .home-hero > *{animation:hm-up 520ms var(--ease-out,cubic-bezier(.2,.7,.2,1)) both}
+  .home-hero > :nth-child(2){animation-delay:90ms} .home-hero > :nth-child(3){animation-delay:180ms}
+  .hf-l0{animation:hm-draw 900ms var(--ease-out,cubic-bezier(.2,.7,.2,1)) 150ms both}
+  .hf-l1{animation:hm-draw 900ms var(--ease-out,cubic-bezier(.2,.7,.2,1)) 650ms both}
+  .hf-node{animation:hm-fade 400ms ease-out 100ms both}
+  .home-step{animation:hm-up 480ms var(--ease-out,cubic-bezier(.2,.7,.2,1)) both}
+  .home-step:nth-child(2){animation-delay:60ms} .home-step:nth-child(3){animation-delay:120ms} .home-step:nth-child(4){animation-delay:180ms}
+  @media (prefers-reduced-motion: reduce){.home-hero > *,.hf-l0,.hf-l1,.hf-node,.home-step{animation:none}.home-step,.hf-band{transition:none}}
+  @media (max-width:900px){
+    .home{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;min-height:0}
+    .hf{max-height:none}
+    .home-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:600px){.hf text{font-size:17px;stroke-width:4px} .hf .hf-head{font-size:13px} .hf-node[data-n^="1:"] text{display:none}}
+  @media (max-width:520px){.home-steps{grid-template-columns:minmax(0,1fr)}}
   `;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 })();
 
 /* ---------- section sub-navigation ---------- */
 const SECTIONS = {
-  grouped: [["grouped", "How the issues were grouped"], ["public-issues", "Every issue and session note"]],
-  "public-issues": "grouped",
-  overview: [["overview", "Vision & hierarchy"], ["browse", "Browse a plan"], ["search", "Search all plans"], ["flow", "Each plan's own issue lists"]],
-  browse: "overview", search: "overview", flow: "overview",
+  overview: [["overview", "Vision & hierarchy"], ["browse", "Browse a plan"], ["search", "Search all plans"]],
+  browse: "overview", search: "overview",
   say: [["say", "How to take part"], ["comments", "All comments"]],
   comments: "say",
 };
-const PARENT = {"public-issues": "grouped", browse: "overview", search: "overview", flow: "overview", comments: "say", engagement: "told"};
+const PARENT = {browse: "overview", search: "overview", comments: "say", engagement: "told"};
 function subnavHTML(view){
   let items = SECTIONS[view]; if (typeof items === "string") items = SECTIONS[items];
   if (!items) return "";
@@ -55,8 +99,7 @@ render = function(){
   const sec = document.querySelector("#app > section.view");
   const sn = subnavHTML(S.view);
   if (sec && sn) sec.insertAdjacentHTML("afterbegin", sn);
-  const top = PARENT[S.view] || S.view;
-  document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + top ? "page" : "false"));
+  window.markNav?.(S.view === "engagement" ? "told" : S.view);
 };
 
 /* ---------- link helpers ---------- */
@@ -81,27 +124,80 @@ function vHome(){
   const resp = new Set(), iss = new Set();
   FB.compiled.forEach(c => { const rs = issueResponses(c); if (rs.length) iss.add(c.id); rs.forEach(x => resp.add(x.r)); });
   const people = esc(FB.analysis.totalParticipants.replace("TOTAL PARTICIPANTS REACHED - ", ""));
-  const counts = k => { const c = planCounts(P[k]), lab = kind => { const s = label(k, kind).toLowerCase(); return s.endsWith("y") ? s.slice(0, -1) + "ies" : s + "s"; };
-    return [`${P[k].themes.length} ${lab("theme")}`, c.objective ? `${c.objective} ${lab("objective")}` : "", c.strategy ? `${c.strategy} ${lab("strategy")}` : "", c.action ? `${c.action} ${lab("action")}` : ""].filter(Boolean).join(" · "); };
-  const doc = (k, cls = "") => `<button class="doc ${cls}" style="--pc:var(--${k.toLowerCase()})" data-browse-plan="${k}"><b>${esc(cls ? P[k].name : SHORT[k])}</b>${cls === "udf" ? `<small>${esc(counts(k))}</small>` : ""}</button>`;
-  return `
-  <div><h2 style="font-size:1.6rem">What you told us, and how the plans respond</h2>
-    <p class="lede">In October 2025, ${people} people told us what needs to change in Hulhumalé. Follow those issues into six plans, from the framework down to the sector plans. Links this site suggests, rather than the documents, are marked <span class="basis b-proposed">Proposed</span>.</p></div>
-  <section class="tier"><div class="tier-label"><h3>The plans being validated</h3><span class="muted">click a plan to browse it</span></div>
-    <div class="hier" aria-label="How the plans fit together">
-      ${doc("UDF", "udf")}
-      <div class="rel">↓ sets policy for</div>
-      ${doc("UDMP", "top")}
-      <div class="rel">↓ delivered through</div>
-      <div class="row4">${["SDMP", "TMP", "EMP", "LMP"].map(k => doc(k)).join("")}</div>
-    </div></section>
-  <div class="steps">
-    <div class="step"><h3>What you told us</h3><b class="big">${fmt(FB.raw.length)}</b><p>notes from ${FB.meetings.length} sessions, ${people} people</p><a class="btn ghost" href="#told">See the sessions</a></div>
-    <div class="step"><h3>How it was grouped</h3><b class="big">${FB.compiled.length} → ${FB.grouping.groups.length}</b><p>issues in ${FB.grouping.groups.length} groups</p><a class="btn ghost" href="#grouped">See the groups</a></div>
-    <div class="step"><h3>How the plans respond</h3><b class="big">${iss.size}</b><p>issues linked to ${resp.size} plan responses</p><a class="btn" href="#respond">Follow the flow</a></div>
-    <div class="step"><h3>Have your say</h3><b class="big">${fmt(FB.compiled.length)}</b><p>issues to check</p><a class="btn ghost" href="#say">Take part</a></div>
+  const steps = [
+    ["told", "What you told us", fmt(FB.raw.length), `notes from ${FB.meetings.length} sessions`],
+    ["grouped", "How it was grouped", `${FB.compiled.length} → ${FB.grouping.groups.length}`, `issues into ${FB.grouping.groups.length} groups`],
+    ["respond", "How the plans respond", fmt(iss.size), `issues linked to ${resp.size} responses`],
+    ["say", "Have your say", fmt(FB.compiled.length), "issues to check"],
+  ];
+  return `<div class="home">
+    <div class="home-hero">
+      <h2 class="home-title">You told us what Hulhumalé needs. <span>Do the plans deliver?</span></h2>
+      <p class="home-lede">In October 2025, ${people} people across ${FB.meetings.length} sessions raised ${fmt(FB.raw.length)} notes about the city. They were collated into ${FB.compiled.length} issues and traced into the master plans. This workshop checks whether each plan responds.</p>
+      <div class="home-cta"><a class="btn home-btn" href="cards/">Rate the plans</a><a class="btn ghost home-btn" href="#respond">Follow the flow</a></div>
+    </div>
+    <figure class="home-flow" aria-label="From the engagement sessions, through the issue groups, into the master plans">${homeFlowSVG()}
+      <figcaption>Every band is a real issue: from the session that raised it, through its group, into the plans that respond. <button class="linkbtn" data-browse-plan="UDF">All five sit under the Urban Development Framework →</button></figcaption>
+    </figure>
+    <nav class="home-steps" aria-label="The steps of this workshop">${steps.map(([h, t, n, d], i) => `
+      <a class="home-step" href="#${h}"><span class="hs-n">${i + 1}</span><span class="hs-t">${t}</span><b>${n}</b><span class="hs-d">${d}</span></a>`).join("")}
+    </nav>
   </div>`;
 }
+// A compact sessions → groups → plans flow drawn from the engagement data, sized for the home page.
+function homeFlowSVG(){
+  const narrow = matchMedia("(max-width:600px)").matches;   // shorter labels so they fit a phone screen
+  const PLAN_LABEL = {UDMP: narrow ? "Urban Dev." : "Urban Development", SDMP: "Social", TMP: "Transport", EMP: "Environment", LMP: "Landscape"};
+  const MEET_LABEL = k => narrow ? MEET_SHORT[k].replace(" & associations", "").replace(" internal", "") : MEET_SHORT[k];
+  const PLANS = ["UDMP", "SDMP", "TMP", "EMP", "LMP"];
+  const groups = FB.grouping.groups;
+  const l01 = new Map(), l12 = new Map();
+  FB.compiled.forEach(c => {
+    const g = SUBS[c.group.sub]._g.key;
+    c.meetings.forEach(m => l01.set(m + "|" + g, (l01.get(m + "|" + g) || 0) + 1));
+    new Set(issueResponses(c).map(x => x.plan)).forEach(p => l12.set(g + "|" + p, (l12.get(g + "|" + p) || 0) + 1));
+  });
+  const gcol = Object.fromEntries(groups.map(g => [g.key, GCOL(g)]));
+  const cols = [
+    FB.meetings.map(m => ({id: m.key, label: MEET_LABEL(m.key), color: "var(--ink-3)"})),
+    groups.map(g => ({id: g.key, label: g.name, color: gcol[g.key]})),
+    PLANS.map(p => ({id: p, label: PLAN_LABEL[p], color: `var(--${p.toLowerCase()})`, plan: p})),
+  ];
+  const links = [[...l01].map(([k, v]) => { const [a, b] = k.split("|"); return {col: 0, a, b, v, color: gcol[b]}; }),
+                 [...l12].map(([k, v]) => { const [a, b] = k.split("|"); return {col: 1, a, b, v, color: gcol[a]}; })];
+  const W = 640, H = 400, top = 30, nw = 10, gap = 9, X = [134, 326, 516];
+  const val = (ci, id) => Math.max(ci > 0 ? links[ci - 1].filter(l => l.b === id).reduce((s, l) => s + l.v, 0) : 0, ci < 2 ? links[ci].filter(l => l.a === id).reduce((s, l) => s + l.v, 0) : 0);
+  cols.forEach((ns, ci) => ns.forEach(n => n.v = val(ci, n.id)));
+  const k = Math.min(...cols.map(ns => (H - top - gap * (ns.length - 1)) / ns.reduce((s, n) => s + n.v, 0)));
+  const pos = cols.map(ns => { const tot = ns.reduce((s, n) => s + n.v * k, 0) + gap * (ns.length - 1); let y = top + (H - top - tot) / 2; return new Map(ns.map(n => { const r = {y, h: n.v * k, out: y, in: y}; y += n.v * k + gap; return [n.id, r]; })); });
+  const order = cols.map(ns => new Map(ns.map((n, i) => [n.id, i])));
+  let bands = "";
+  links.forEach((ls, ci) => {
+    ls.sort((p, q) => order[ci].get(p.a) - order[ci].get(q.a) || order[ci + 1].get(p.b) - order[ci + 1].get(q.b));
+    const yOut = new Map(ls.map(l => { const s = pos[ci].get(l.a), y = s.out; s.out += l.v * k; return [l, y]; }));
+    [...ls].sort((p, q) => order[ci + 1].get(p.b) - order[ci + 1].get(q.b) || order[ci].get(p.a) - order[ci].get(q.a))
+      .forEach(l => { const t = pos[ci + 1].get(l.b), y0 = yOut.get(l), y1 = t.in, h = l.v * k; t.in += h;
+        const x0 = X[ci] + nw, x1 = X[ci + 1], cx = (x0 + x1) / 2;
+        bands += `<path class="hf-band" data-a="${ci}:${l.a}" data-b="${ci + 1}:${l.b}" d="M${x0},${y0}C${cx},${y0} ${cx},${y1} ${x1},${y1}L${x1},${y1 + h}C${cx},${y1 + h} ${cx},${y0 + h} ${x0},${y0 + h}Z" fill="${l.color}"/>`; });
+  });
+  const nodes = cols.map((ns, ci) => ns.map(n => { const r = pos[ci].get(n.id), ty = r.y + r.h / 2 + 4;
+    const tx = ci === 0 ? X[0] - 8 : X[ci] + nw + 7, anchor = ci === 0 ? "end" : "start", room = ci === 0 ? 21 : ci === 1 ? 24 : 18;
+    const attrs = n.plan ? ` data-browse-plan="${n.plan}" role="link" tabindex="0" aria-label="Browse the ${esc(P[n.plan].name)}"` : "";
+    return `<g class="hf-node${n.plan ? " hf-plan" : ""}" data-n="${ci}:${esc(n.id)}"${attrs}><rect x="${X[ci]}" y="${r.y}" width="${nw}" height="${Math.max(2, r.h)}" rx="3" fill="${n.color}"/>${svgLines(wrapLabel(n.label, room), tx, ty, anchor, "", 14)}</g>`; }).join("")).join("");
+  const heads = ["SESSIONS", "ISSUE GROUPS", "MASTER PLANS"].map((h, i) => `<text class="hf-head" x="${i === 0 ? X[0] + nw : X[i]}" y="14" text-anchor="${i === 0 ? "end" : "start"}">${h}</text>`).join("");
+  return `<svg class="hf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sessions to issue groups to master plans">${heads}<g class="hf-l0">${bands.split("</path>").filter(s => s.includes('data-a="0:')).map(s => s + "</path>").join("")}</g><g class="hf-l1">${bands.split("</path>").filter(s => s.includes('data-a="1:')).map(s => s + "</path>").join("")}</g>${nodes}</svg>`;
+}
+after.home = () => {
+  // size the home page to the header's real height, so it fills exactly one screen on desktop
+  const hdr = () => document.documentElement.style.setProperty("--hdr", (document.querySelector("header.top")?.offsetHeight || 58) + "px");
+  hdr(); if (!after.home._r){ after.home._r = true; addEventListener("resize", hdr); }
+  const svg = document.querySelector(".home .hf"); if (!svg) return;
+  const on = id => { svg.classList.add("dim"); svg.querySelectorAll(".hf-band").forEach(b => b.classList.toggle("on", b.dataset.a === id || b.dataset.b === id)); };
+  const off = () => { svg.classList.remove("dim"); svg.querySelectorAll(".hf-band.on").forEach(b => b.classList.remove("on")); };
+  svg.querySelectorAll(".hf-node").forEach(g => { g.addEventListener("mouseenter", () => on(g.dataset.n)); g.addEventListener("mouseleave", off); g.addEventListener("focus", () => on(g.dataset.n)); g.addEventListener("blur", off); });
+  const open = g => { S.plan = g.dataset.browsePlan; S.bmode = "issues"; S.issue = S.node = null; go("browse"); };
+  svg.querySelectorAll(".hf-plan").forEach(g => { g.addEventListener("click", () => open(g)); g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); open(g); } }); });
+};
 /* ---------- What you told us ---------- */
 function vTold(){
   if (!FB) return `<div class="loading">Loading…</div>`;
@@ -109,7 +205,7 @@ function vTold(){
   return `<div><div class="eyebrow">Step 1</div><h2 style="font-size:1.6rem">What you told us</h2>
     <p class="lede">Six sessions were held in October 2025 for the Social, Landscape, Transport and Environment plans. The notes taken at each session are below, exactly as recorded.</p></div>
   <div class="meet-grid">${FB.meetings.map(m => { const n = FB.raw.filter(r => r.meeting === m.key).length;
-    return `<div class="meet"><h4>${esc(MEET_SHORT[m.key])}</h4><div class="muted">${esc(m.date)}</div><div>${esc(m.participants)}</div><div class="muted">${n} notes recorded</div><button class="linkbtn" data-fbmeet="${m.key}">Read this session's notes</button></div>`; }).join("")}</div>
+    return `<div class="meet"><h4>${esc(MEET_SHORT[m.key])}</h4><div class="muted">${esc(m.date)}</div><div>${esc(m.participants)}</div><div class="muted">${n} notes recorded</div></div>`; }).join("")}</div>
   <section class="tier"><div class="tier-label"><h3>What the analysis found</h3><span class="muted">${esc(FB.sources.analysis)}</span></div>
     <div class="ana"><div class="panel"><h4 style="margin:0 0 10px;font-family:var(--f-display)">${esc(A.totalIssues)} · by plan</h4><div class="bars">${A.byPlan.map(b => `<div class="barrow"><span>${esc(b.label)}</span><div class="track"><span style="width:${b.count / maxc * 100}%"></span></div><b>${b.count}</b></div>`).join("")}</div>
       <p class="muted" style="font-size:.8rem;margin:10px 0 0">${esc(A.crossCutting)}. “Others” are issues the analysis says cannot be tackled within the four plans.</p></div>
@@ -126,7 +222,7 @@ function vGrouped(){
   <div class="legend"><span>Sessions → groups → sub-groups. Band width = number of times a session raised an issue in that group.</span><span>Click a box or band to list the issues.</span></div>
   <div id="gsflowlist"></div>
   ${groupingSection(false)}
-  <div class="toolbar"><a class="btn ghost" href="#public-issues">Browse every issue and session note</a><a class="btn" href="#respond">Next: how the plans respond →</a></div>`;
+  <div class="toolbar"><a class="btn" href="#respond">Next: how the plans respond →</a></div>`;
 }
 function drawGroupedFlow(){
   const box = $("#gsflow"); if (!box) return;
@@ -147,7 +243,7 @@ function drawGroupedFlow(){
 }
 function listIssues(target, sel, title, extra){
   const ids = [...new Set(sel.map(s => s.c))];
-  $(target).innerHTML = `<div class="flow-list"><h3>${esc(title)} <span class="muted">· ${ids.length} collated issue${ids.length === 1 ? "" : "s"}</span></h3><ol>${ids.map(id => `<li><button data-fbopen="${id}">${esc(FBI.get(id).summary)}</button>${extra ? extra(id, sel.filter(s => s.c === id)) : ` <span class="muted" style="font-size:.8rem">${esc(SUBS[FBI.get(id).group.sub].name)}</span>`}</li>`).join("")}</ol></div>`;
+  $(target).innerHTML = `<div class="flow-list"><h3>${esc(title)} <span class="muted">· ${ids.length} collated issue${ids.length === 1 ? "" : "s"}</span></h3><ol>${ids.map(id => `<li><span class="iss-name">${esc(FBI.get(id).summary)}</span>${extra ? extra(id, sel.filter(s => s.c === id)) : ` <span class="muted" style="font-size:.8rem">${esc(SUBS[FBI.get(id).group.sub].name)}</span>`}</li>`).join("")}</ol></div>`;
 }
 
 /* ---------- How the plans respond ---------- */
@@ -156,10 +252,9 @@ function vRespond(){
   const btn = PLAN_ORDER.map(p => `<button data-p="${p}" style="--pc:var(--${p.toLowerCase()})" aria-pressed="${p === RS.plan}" data-rsplan="${p}">${SHORT[p]}</button>`).join("");
   return `<div><div class="eyebrow">Step 3</div><h2 style="font-size:1.6rem">How the plans respond</h2>
     <p class="lede">Follow each group of issues into the themes of the five master plans, and then into the objectives, strategies or actions that respond to them.</p></div>
-  <div class="callout">No document maps the collated issues to plan objectives, strategies or actions. Apart from three Environment issues whose wording the plan repeats, these links are <b>proposed</b> by shared words, or are <b>related content</b> found in the detail of a plan response (its sub-actions, KPIs or outputs) through groups of related words, such as heat with shade, canopy and cooling. All need confirming by the plan teams; the list under each diagram marks every link and shows its evidence. Hover over any box to follow its chain; click it to list what's behind it. <label style="margin-left:8px"><input type="checkbox" id="rsweak" ${RS.weak ? "checked" : ""}> Include weak matches</label></div>
   <section class="tier"><div class="tier-label"><h3>All five plans</h3><span class="muted">groups → sub-groups → master plan themes</span></div>
     <div class="flow-box" id="masterflow"></div>
-    <div class="legend"><span>Band width = issue–response links.</span><span>Each band takes the colour of the box it leaves, so you can follow a group into its sub-groups and on into the plans.</span><span>Grey = nothing in any plan matches, even in related words.</span></div>
+    <div class="legend"><span>Band width = issue–response links.</span><span>Each band takes the colour of the box it leaves, so you can follow a group into its sub-groups and on into the plans.</span></div>
     <div id="masterlist"></div></section>
   <section class="tier"><div class="tier-label"><h3>One plan in detail</h3><span class="muted">sub-groups → themes → objectives, strategies or actions</span></div>
     <div class="seg" role="group" aria-label="Choose a plan">${btn}</div>
@@ -208,7 +303,7 @@ function drawPlan(){
       segs.push({col: 1, from: n._theme.id, to: x.r, style: x.style, c: c.id, r: x.r});
     });
   });
-  $("#plansummary").textContent = `${FB.planNames[k]}: ${nIss} collated issues connect to its responses. ${nGap ? `${nGap} more ${nGap === 1 ? "was" : "were"} tagged to this plan by the engagement team, but nothing in the plan matches ${nGap === 1 ? "it" : "them"}, even in related words.` : "Every issue tagged to this plan has at least one matching or related response."}`;
+  $("#plansummary").textContent = `${FB.planNames[k]}: ${nIss} collated issue${nIss === 1 ? "" : "s"} connect${nIss === 1 ? "s" : ""} to its responses.`;
   const resp = [...new Set(segs.filter(s => s.col === 1).map(s => s.to))].map(id => { const n = N.get(id); return {id, label: `${n.code ? n.code + " " : ""}${n.title || n.text}`, color: tcolor(n), th: n._theme._ci}; }).sort((a, b) => a.th - b.th || a.label.localeCompare(b.label, undefined, {numeric: true}));
   const cols = [
     FB.grouping.groups.flatMap(g => g.subs.map(sb => ({id: sb.key, label: sb.name, color: GCOL(g)}))),
@@ -226,7 +321,6 @@ function vSay(){
     <p class="lede">This workshop is to check two things: whether the issues you raised were captured and grouped correctly, and whether the master plans respond to them.</p></div>
   <div class="steps">
     <div class="step"><h3>Rate the plans, card by card</h3><p>One card for each theme or issue category in the plans. Answer one question per card on your phone: Yes, Partly, No or Not sure.</p><a class="btn" href="cards/">Open the validation cards</a></div>
-    <div class="step"><h3>Comment on a specific issue</h3><p>Open any collated issue and use the comment box under it. Say if it was captured wrongly or if a plan is missing a response.</p><a class="btn ghost" href="#public-issues">Find an issue</a></div>
     <div class="step"><h3>Comment on a plan objective or action</h3><p>Browse any plan and comment on an objective, strategy or action directly.</p><a class="btn ghost" href="#browse">Browse a plan</a></div>
     <div class="step"><h3>See what others said</h3><p>All comments in one list, with the issue or plan item each one is about.</p><a class="btn ghost" href="#comments">All comments</a></div>
   </div>`;

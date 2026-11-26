@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Issue Radial Slide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{
+  --paper:#eef1f4; --ink:#3a3f45; --ink-2:#6b737b;
+  --h1:#4a1030; --h2:#3d7fc1; --h3:#d6362f; --h4:#3f8f7c; --h5:#d63a8e; --h6:#f0a43c; --h7:#8a8672; --h8:#7b5fb5;
+  --f:"Source Sans 3","Helvetica Neue",Arial,sans-serif;
+}
+html,body{margin:0;background:var(--paper);overflow:hidden}
+svg{display:block;width:100vw;height:100vh;font-family:var(--f)}
+.lab{font-size:13.5px}
+.title{font-size:40px;font-weight:700;fill:var(--ink)}
+.sub{font-size:19px;fill:var(--ink-2)}
+.key{font-size:19px;font-weight:600}
+.keyn{font-size:17px;fill:var(--ink-2);font-weight:400}
+.note{font-size:16px;fill:var(--ink-2)}
+</style>
+</head>
+<body>
+<svg id="s" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+(async function(){
+const D = await fetch("feedback.json").then(r => r.json());
+const ISS = D.compiled;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s => " " + String(s || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ") + " ";
+const matches = text => { const t = norm(text); return Object.entries(D.relatedGroups).filter(([, ws]) => ws.some(w => t.includes(" " + w + " "))).map(([g]) => g); };
+
+// topic membership (same word-group rule as the site), eight largest topics
+const ALL = {}; ISS.forEach(x => ALL[x.id] = matches(x.summary + " " + x.details + " " + x.solution));
+const cnt0 = {}; Object.values(ALL).forEach(v => v.forEach(g => cnt0[g] = (cnt0[g] || 0) + 1));
+const TOP = Object.entries(cnt0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8).map(e => e[0]);
+const CNT = Object.fromEntries(TOP.map(g => [g, cnt0[g]]));
+const COLOR = Object.fromEntries(TOP.map((g, i) => [g, `var(--h${i + 1})`]));
+
+// each issue is placed once: under the topic its headline names (the smallest such topic),
+// otherwise under its smallest topic; its other topics become the curves
+const items = ISS.map(x => {
+  const ts = ALL[x.id].filter(g => TOP.includes(g));
+  if (!ts.length) return null;
+  const head = matches(x.summary).filter(g => ts.includes(g));
+  const pick = (head.length ? head : ts).sort((a, b) => CNT[a] - CNT[b])[0];
+  return { x, ts, home: pick, others: ts.filter(g => g !== pick) };
+}).filter(Boolean);
+
+// angles: groups in topic order with a gap between them
+const CX = 1200, CY = 540, R = 268, GAP = 0.09;
+const groups = TOP.map(g => ({ g, list: items.filter(i => i.home === g).sort((a, b) => b.ts.length - a.ts.length || a.x.row - b.x.row) })).filter(G => G.list.length);
+const slots = items.length, span = 2 * Math.PI - GAP * groups.length, step = span / slots;
+let ang = -Math.PI / 2 + GAP / 2;
+groups.forEach(G => {
+  G.a0 = ang;
+  G.list.forEach(i => { i.a = ang + step / 2; ang += step; });
+  G.a1 = ang; G.mid = (G.a0 + G.a1) / 2; ang += GAP;
+});
+const byHome = Object.fromEntries(groups.map(G => [G.g, G]));
+const pt = (a, r) => [CX + r * Math.cos(a), CY + r * Math.sin(a)];
+
+let s = `<rect width="1920" height="1080" fill="var(--paper)"/>`;
+
+// curves: from each issue to the middle of every other topic it belongs to, bundled through the centre
+items.forEach(i => i.others.forEach(g => {
+  const G = byHome[g];
+  // aim at a point inside the target group's arc, spread by the issue's own angle so curves fan in
+  const spread = G.list.length > 1 ? (G.a1 - G.a0) * 0.8 : 0;
+  const ta = G.mid + ((((i.a * 1000) | 0) % 7) / 6 - 0.5) * spread;
+  const [x1, y1] = pt(i.a, R - 12), [x2, y2] = pt(ta, R - 12);
+  const k = 0.18;
+  const c1 = [CX + (x1 - CX) * k, CY + (y1 - CY) * k], c2 = [CX + (x2 - CX) * k, CY + (y2 - CY) * k];
+  s += `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${COLOR[i.home]}" stroke-opacity=".55" stroke-width="2"/>`;
+}));
+
+// dots and labels
+items.forEach(i => {
+  const [x, y] = pt(i.a, R), rr = 4 + 3.2 * (i.ts.length - 1);
+  s += `<line x1="${pt(i.a, R - 12)[0].toFixed(1)}" y1="${pt(i.a, R - 12)[1].toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${COLOR[i.home]}" stroke-width="1.5"/>`;
+  s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr}" fill="${COLOR[i.home]}"/>`;
+  const deg = i.a * 180 / Math.PI, left = Math.cos(i.a) < 0;
+  const [lx, ly] = pt(i.a, R + 16 + rr);
+  // full headline, wrapped at about 30 characters; line breaks in the workbook start a new line
+  const lines = [];
+  i.x.summary.split(/\n+/).forEach(part => {
+    let line = "";
+    part.trim().split(/\s+/).forEach(w => {
+      if ((line + " " + w).trim().length > 30 && line) { lines.push(line); line = w; } else line = (line + " " + w).trim();
+    });
+    if (line) lines.push(line);
+  });
+  const LH = 15, rot = (left ? deg + 180 : deg).toFixed(2);
+  s += `<text class="lab" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="${COLOR[i.home]}" dominant-baseline="middle" text-anchor="${left ? "end" : "start"}" transform="rotate(${rot} ${lx.toFixed(1)} ${ly.toFixed(1)})">` +
+    lines.map((l, k) => `<tspan x="${lx.toFixed(1)}" dy="${k ? LH : -(lines.length - 1) * LH / 2}">${esc(l)}</tspan>`).join("") + `</text>`;
+});
+
+// title, key, notes on the left
+const multi = items.filter(i => i.ts.length > 1).length;
+s += `<text class="title" x="70" y="110">Where public issues overlap</text>`;
+s += `<text class="sub" x="70" y="148">${items.length} of ${ISS.length} collated issues, in the eight largest topics</text>`;
+groups.forEach((G, k) => {
+  const y = 240 + k * 52;
+  s += `<circle cx="84" cy="${y - 7}" r="9" fill="${COLOR[G.g]}"/><text class="key" x="106" y="${y}" fill="${COLOR[G.g]}">${esc(G.g)} <tspan class="keyn">${CNT[G.g]} issues in topic</tspan></text>`;
+});
+const ny = 240 + groups.length * 52 + 30;
+const notes = [
+  `Each issue appears once, coloured by its main topic.`,
+  `Curves run to the other topics it also falls under`,
+  `(${multi} issues sit in two or more).`,
+  `Bigger dot = more topics. Key counts include issues placed under another topic.`
+];
+s += notes.map((t, k) => `<text class="note" x="70" y="${ny + k * 24}">${esc(t)}</text>`).join("");
+s += `<text class="note" x="70" y="1030">Source: stakeholder engagement, compiled data.xlsx. Topics matched by keyword (review tool's grouping, not the engagement team's).</text>`;
+
+const svg = document.getElementById("s");
+svg.innerHTML = s;
+if (location.hash === "#fixed") Object.assign(svg.style, { width: "1920px", height: "1080px" });
+})();
+</script>
+</body>
+</html>

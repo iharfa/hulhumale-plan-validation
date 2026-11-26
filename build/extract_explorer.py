@@ -11,7 +11,7 @@ FILES = {
     'UDF': 'UDF v1.3',
     'UDMP': 'Urban Development Masterplan - Draft v7',
     'SDMP': '2026.11.05 - Social Development Masterplan- V8 Final Draft for Validation',
-    'TMP': 'Hulhumale Transport Masterplan.V2.Validation',
+    'TMP': 'Hulhumale Transport Masterplan.V3.Validation',
     'EMP': '2026.10.14 - Environment Master Plan - V3 Final Draft for Vaidation',
     'LMP': 'LDM_V2',
 }
@@ -334,17 +334,34 @@ def do_sdmp():
     note('SDMP', 'The "Links" column in every Objectives & Actions table is empty.')
 
 # ---------------------------------------------------------------- TMP
+# Transport Master Plan V3 (Validation). Chapter 3A lists 33 numbered issues (I-01 to I-33) in seven
+# categories; Chapter 6 numbers every action (e.g. 1.1a) under a focus area and strategic direction;
+# Annex 01 maps each issue to the actions that address it. Issues link to those named actions.
+def tmp_codes(spec):
+    """Expand an 'Addressed by' cell such as '2.6a, 2.6f, 2.6i–l' into action numbers."""
+    out = []
+    for part in re.split(r'\s*,\s*', spec.strip()):
+        if not part: continue
+        m = re.match(r'^(\d+\.\d+)([a-z])\s*[–-]\s*([a-z])$', part)
+        if m:
+            out += [m.group(1) + chr(c) for c in range(ord(m.group(2)), ord(m.group(3)) + 1)]
+        else:
+            out.append(part)
+    return out
+
 def do_tmp():
     L = lines_of('TMP')
     def idx(s, start=0, starts=False):
         for i in range(start, len(L)):
             if (L[i].startswith(s) if starts else L[i] == s): return i
         raise KeyError(s)
-    i6 = idx('# Chapter 6: Objectives and Strategic Actions')
-    # chapter 6 actions
-    themes = []; th = None; focus = None; sds = {}
+    loose = lambda x: re.sub(r'[^a-z0-9]', '', x.lower())
+
+    # Chapter 6: themes > strategic directions (with their focus area) > numbered actions
+    i6 = idx('# Chapter 6: Strategic Actions'); iA1 = idx('# Annex 01', starts=True)
+    themes = []; th = None; sds = {}; acts = {}; ch6_issues = {}
     intable = False
-    for l in L[i6 + 1:]:
+    for l in L[i6 + 1:iA1]:
         m = re.match(r'^## Theme (\d): (.+)$', l)
         if m:
             n = int(m.group(1)); th = node(f'TMP:t{n}', 'theme', f'Theme {n}', m.group(2), '', loc=f'Chapter 6 > Theme {n}')
@@ -354,112 +371,120 @@ def do_tmp():
         if not intable: continue
         c = cells(l)
         if c[0] == 'Focus Area': continue
-        if len(c) == 1 and c[0].startswith('Focus'):
-            focus = c[0]; continue
-        if len(c) >= 6:
-            _, sd, act, kpi, tl, st = c[:6]
-            key = (th['id'], norm(sd))
-            if key not in sds:
-                k = len([x for x in sds if x[0] == th['id']]) + 1
-                o = node(f"{th['id']}.s{k}", 'objective', focus.split(' – ')[0], sd, '', {'Focus area': focus}, loc=f"Chapter 6 > {th['code']} > {focus}")
-                th['children'].append(o); sds[key] = o
-            o = sds[key]
-            f = {}
-            if kpi: f['KPI'] = kpi
-            if tl: f['Timeline'] = tl
-            if st: f['2040 Status'] = st
-            o['children'].append(node(f"{o['id']}.a{len(o['children'])+1}", 'action', '', '', act, f, loc=o['loc']))
-        else:
-            note('TMP', 'Unparsed Chapter 6 table row', l[:120])
-    # chapter 5 issues: headings found structurally (short line directly before the description paragraphs that precede "Key Issues")
-    i5 = idx('# Chapter 5: Strategic Themes and Key Issues')
+        if len(c) < 5 or not re.match(r'^\d+\.\d+[a-z]$', c[2]):
+            note('TMP', 'Unparsed Chapter 6 table row', l[:120]); continue
+        focus, sd, no, act, addressed = c[:5]
+        key = (th['id'], focus, norm(sd))
+        if key not in sds:
+            k = len([x for x in sds if x[0] == th['id']]) + 1
+            o = node(f"{th['id']}.s{k}", 'objective', focus.split(' – ')[0], sd, '', {'Focus area': focus}, loc=f"Chapter 6 > {th['code']} > {focus}")
+            th['children'].append(o); sds[key] = o
+        o = sds[key]
+        f = {'Addressed issues': addressed} if addressed else {}
+        a = node(f'TMP:{no}', 'action', no, '', act, f, loc=o['loc'])
+        if a['id'] in acts: note('TMP', f'Action number {no} appears more than once in Chapter 6.')
+        o['children'].append(a); acts[a['id']] = a
+        for code in re.findall(r'I-\d\d', addressed):
+            ch6_issues.setdefault(code, set()).add(no)
+
+    # Chapter 5: theme introductions and the description of each strategic direction
+    i5 = idx('# Chapter 5: Strategic Themes')
     ch5_intro = L[i5 + 1]
-    loose = lambda x: re.sub(r'[^a-z0-9]', '', x.lower())
-    ki = [k for k in range(i5, i6) if L[k] == 'Key Issues']
-    heads = []
-    for k in ki:
-        j = k - 1
-        while len(L[j]) > 250: j -= 1
-        heads.append(j)
     theme_ids = {t['code']: t for t in themes}
-    # theme / focus context for each line
-    ctx_theme = {}; ctx_focus = {}; cth = None; cfo = None
-    for k in range(i5, i6):
-        m = re.match(r'^## Theme (\d): (.+)$', L[k])
-        if m: cth = theme_ids[f'Theme {m.group(1)}']; cfo = None; cth['fields'].setdefault('Chapter 5 title', m.group(2))
-        mf = re.match(r'^### (Focus (\d+) – .+)$', L[k])
-        if mf: cfo = mf.group(1)
-        ctx_theme[k] = cth; ctx_focus[k] = cfo
-    issues = []; unmatched = {}
-    for n, (k, h) in enumerate(zip(ki, heads)):
-        th5 = ctx_theme[k]; fo = ctx_focus[k]; sdname = L[h]
-        sd_desc = [l for l in L[h + 1:k] if l]
-        end = i6
-        if n + 1 < len(heads): end = heads[n + 1]
-        block = []
-        for l in L[k + 1:end]:
-            if l.startswith('#'): break
-            if l: block.append(strip_bullet(l))
-        match = [o for o in th5['children'] if loose(o['title']) == loose(sdname) and o['code'] == fo.split(' – ')[0]]
-        if match:
-            links = [match[0]['id']]; basis = 'direction'
-            if not match[0]['text']: match[0]['text'] = NL.join(sd_desc)
-        else:
-            fnum = fo.split(' – ')[0]
-            links = [o['id'] for o in th5['children'] if o['code'] == fnum]
-            basis = 'focus'
-            unmatched.setdefault(f"{th5['code']} · {fo}", []).append(sdname)
-        for t in block:
-            issues.append({'id': f'TMP:i{len(issues)+1}', 'group': f"{th5['code']} · {fo.split(' – ')[0]} · {sdname}", 'title': t, 'text': '',
-                           'links': links, 'basis': basis, 'sd': sdname, 'sdText': NL.join(sd_desc) if basis == 'focus' else '',
-                           'loc': f"Chapter 5 > {th5['code']} > {fo} > {sdname} > Key Issues"})
-    # strategic directions written in Chapter 5 without a "Key Issues" label
-    headset = set(heads)
-    for k in range(i5, i6):
-        th5 = ctx_theme[k]; fo = ctx_focus[k]
-        if th5 is None or fo is None or k in headset or len(L[k]) > 150 or not L[k] or L[k].startswith('#'): continue
-        m_ = [o for o in th5['children'] if loose(o['title']) == loose(L[k]) and o['code'] == fo.split(' – ')[0]]
-        if not m_ or len(L[k + 1]) < 250: continue
-        j = k + 1
-        while j < i6 and not L[j].startswith('This strateg'): j += 1
-        if j - k > 5: continue
-        desc = [l for l in L[k + 1:j + 1] if l]
-        if not m_[0]['text']: m_[0]['text'] = NL.join(desc)
-        n0 = len(issues)
-        for l in L[j + 1:i6]:
-            if l.startswith('#') or (l and len(l) < 150 and len(L[L.index(l, j) + 1]) > 250 and not l.endswith('.')) or l == 'Key Issues': break
-            if l in (L[h] for h in heads): break
-            if l: issues.append({'id': f'TMP:i{len(issues)+1}', 'group': f"{th5['code']} · {fo.split(' – ')[0]} · {L[k]}", 'title': strip_bullet(l), 'text': '',
-                                 'links': [m_[0]['id']], 'basis': 'direction', 'sd': L[k], 'sdText': '',
-                                 'loc': f"Chapter 5 > {th5['code']} > {fo} > {L[k]}"})
-        note('TMP', f'Chapter 5 lists {len(issues) - n0} issues under "{L[k]}" ({th5["code"]}, {fo.split(" – ")[0]}) without the "Key Issues" label used elsewhere; the tool includes them.')
-    for k in range(i5, i6):
+    cth = None; cfo = None
+    for k in range(i5 + 1, i6):
         m = re.match(r'^## Theme (\d): (.+)$', L[k])
         if m:
-            t = theme_ids[f'Theme {m.group(1)}']; j = k + 1
-            while L[j] != 'Focus Areas and Issues' and not L[j].startswith('###'):
-                if L[j]: t['text'] = (t['text'] + NL + L[j]).strip()
+            cth = theme_ids.get(f'Theme {m.group(1)}'); cfo = None
+            if cth is None: continue
+            cth['fields'].setdefault('Chapter 5 title', m.group(2))
+            j = k + 1
+            while j < i6 and L[j] != 'Focus Areas' and not L[j].startswith('#'):
+                if L[j]: cth['text'] = (cth['text'] + NL + L[j]).strip()
                 j += 1
-    for key, names in unmatched.items():
-        note('TMP', f'{key}: the strategic directions named in Chapter 5 do not match the names used in Chapter 6, so their Key Issues are linked to all Chapter 6 actions in the same focus area. Chapter 5 names: ' + '; '.join(names))
-    # strategic directions with no issues
-    for t in themes:
-        for o in t['children']:
-            if not any(o['id'] in i['links'] for i in issues):
-                note('TMP', f"Strategic direction \"{o['title']}\" ({t['code']}, {o['code']}) has actions in Chapter 6 but no Key Issues in Chapter 5 name it or its focus area.")
-    vision_ph = [l for l in L[idx('Vision, Goals, and Objectives'):idx('# Chapter 3: Methodology (Study Area Profile)')]]
-    note('TMP', 'Chapter 2 "Vision, Goals, and Objectives" contains placeholder headings only; no vision statement is written yet.', ' / '.join(vision_ph))
-    note('TMP', 'Chapter 1 Executive Summary contains placeholder notes only.', ' / '.join(L[idx('# Chapter 1: Executive Summary') + 1: idx('# Chapter 2: Introduction to the Transport Master Plan')]))
-    note('TMP', 'Chapter 4 consultation paragraph ends with "TBC….".')
-    intro = [l for l in L[idx('# Chapter 2: Introduction to the Transport Master Plan') + 1: idx('Vision, Goals, and Objectives')] if l]
-    consult = [l for l in L[idx('# Chapter 4: Present Transport Context') + 1: idx('# Chapter 4: Present Transport Context') + 4] if l.startswith('Preliminary')]
+            continue
+        mf = re.match(r'^### (Focus \d+ – .+)$', L[k])
+        if mf: cfo = mf.group(1); continue
+        if cth is None or cfo is None or not L[k].startswith('- '): continue
+        name = strip_bullet(L[k])
+        match = [o for o in cth['children'] if loose(o['title']) == loose(name) and o['code'] == cfo.split(' – ')[0]]
+        if not match: continue
+        desc = []
+        for l in L[k + 1:i6]:
+            if not l: continue
+            if l.startswith('- ') or l.startswith('#') or l.startswith('Issues addressed:'): break
+            desc.append(l)
+        if desc and not match[0]['text']: match[0]['text'] = NL.join(desc)
+
+    # Chapter 3A: the 33 issues, grouped by category
+    i3 = idx('# Chapter 3A: Key Issues and Findings'); i4 = idx('# Chapter 4', i3, starts=True)
+    issues = []; cat = None; by_code = {}
+    for l in L[i3 + 1:i4]:
+        m = re.match(r'^## 3A\.\d+ (.+)$', l)
+        if m: cat = m.group(1); continue
+        mi = re.match(r'^- (I-\d\d): ', l)
+        if mi and cat:
+            i = {'id': f'TMP:{mi.group(1)}', 'group': cat, 'title': strip_bullet(l), 'text': '', 'links': [], 'basis': 'none',
+                 'loc': f'Chapter 3A > {cat}'}
+            issues.append(i); by_code[mi.group(1)] = i
+
+    # Annex 01: the actions that address each issue
+    annex_intro = L[iA1 + 1]
+    intable = False; seen = set()
+    for l in L[iA1 + 1:]:
+        if l.startswith('#'): break
+        if l.startswith('[TABLE'): intable = True; continue
+        if l == '[/TABLE]': break
+        if not intable: continue
+        c = cells(l)
+        if c[0] == 'Code' or len(c) < 4: continue
+        code, _, _, spec = c[:4]
+        i = by_code.get(code)
+        if not i: note('TMP', f'Annex 01 lists {code}, which is not in Chapter 3A.'); continue
+        seen.add(code)
+        nos = tmp_codes(spec)
+        missing = [x for x in nos if f'TMP:{x}' not in acts]
+        if missing: note('TMP', f'Annex 01 says {code} is addressed by {", ".join(missing)}, but Chapter 6 has no action with that number.')
+        i['links'] = [f'TMP:{x}' for x in nos if f'TMP:{x}' in acts]
+        i['basis'] = 'action' if i['links'] else 'none'
+        i['addressedBy'] = spec
+        i['loc'] = f'Chapter 3A > {i["group"]}; Annex 01'
+        ch6 = ch6_issues.get(code, set())
+        only_annex = sorted(set(nos) - ch6); only_ch6 = sorted(ch6 - set(nos))
+        if only_annex or only_ch6:
+            note('TMP', f'{code}: Annex 01 and the "Addressed Issues" column of Chapter 6 differ.'
+                 + (f' Only in Annex 01: {", ".join(only_annex)}.' if only_annex else '')
+                 + (f' Only in Chapter 6: {", ".join(only_ch6)}.' if only_ch6 else '')
+                 + ' The tool follows Annex 01.')
+    for code in by_code:
+        if code not in seen: note('TMP', f'{code} is listed in Chapter 3A but not in Annex 01.')
+
+    # Vision and goals (Chapter 2A)
+    i2a = idx('# Chapter 2A: Vision and Goals'); i3m = idx('# Chapter 3: Methodology')
+    vision = []
+    iv = idx('Vision', i2a)
+    vision.append({'label': 'Vision', 'text': L[iv + 1], 'loc': 'Chapter 2A'})
+    intable = False
+    for l in L[iv + 2:i3m]:
+        if l.startswith('[TABLE'): intable = True; continue
+        if l == '[/TABLE]': break
+        if not intable: continue
+        c = cells(l)
+        if c[0] == 'Goal' or len(c) < 2: continue
+        vision.append({'label': 'Goal ' + c[0], 'text': c[1], 'loc': 'Chapter 2A > Goals'})
+
+    ex = L[idx('# Chapter 1: Executive Summary') + 1: idx('# Chapter 2: Introduction to the Transport Master Plan')]
+    note('TMP', 'Chapter 1 Executive Summary contains placeholder notes only.', ' / '.join(ex))
+    intro = [l for l in L[idx('# Chapter 2: Introduction to the Transport Master Plan') + 1: i2a] if l]
+    consult = [l for l in L[idx('### 3.2.2 Stakeholder Consultation Sessions') + 1: idx('## 3.3 Development of Themes')] if l.startswith('Stakeholder consultation sessions were held')]
     plans.append({
         'key': 'TMP', 'name': 'Transport Master Plan', 'file': FILES['TMP'] + '.docx', 'level': 2,
         'labels': {'theme': 'Theme', 'objective': 'Strategic direction', 'action': 'Action'},
-        'vision': [], 'visionMissing': 'No vision statement is written in this draft. Chapter 2 holds placeholder headings only.',
-        'about': [intro[4]] if len(intro) > 4 else intro[-1:], 'consultation': consult, 'chapter5': ch5_intro,
-        'themes': themes, 'issues': issues, 'linkMode': 'direction',
-        'linkNote': 'Each Key Issue in Chapter 5 sits under a named strategic direction. Chapter 6 lists the actions for the same strategic direction, so an issue links to those actions.',
+        'vision': vision,
+        'about': [l for l in intro if l.startswith('The Dhathuru Rihla Transport Master Plan')] or intro[-1:],
+        'consultation': consult, 'chapter5': ch5_intro,
+        'themes': themes, 'issues': issues, 'linkMode': 'action', 'linkQuote': annex_intro,
+        'linkNote': 'Annex 01 maps each of the 33 issues in Chapter 3A to the numbered Chapter 6 actions that address it.',
     })
 
 # ---------------------------------------------------------------- EMP

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Issue Overlap Slide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap">
+<style>
+:root{
+  --plate:#f6f1e7; --ink:#3b3431; --ink-2:#7a6f68; --hi:#9e2a12;
+  --w1:#ec8a3a; --w2:#de6b3e; --w3:#d98e6c; --w4:#ddae8e; --w5:#d39a90; --w6:#c4aaa0; --w7:#b6aab0; --w8:#cdb9a6;
+  --f:"Source Serif 4",Georgia,serif;
+}
+html,body{margin:0;background:var(--plate);overflow:hidden}
+svg{display:block;width:100vw;height:100vh;font-family:var(--f)}
+.shape{fill-opacity:.56;mix-blend-mode:multiply}
+.lbl{font-size:24px;fill:var(--ink);paint-order:stroke;stroke:var(--plate);stroke-width:6px;stroke-linejoin:round}
+.lbl .n{font-size:20px;fill:var(--ink-2)}
+.dot{fill:var(--ink);fill-opacity:.6}
+.hair{stroke:var(--ink);stroke-width:.8;opacity:.55}
+.mk{font-size:15px;font-weight:700;fill:var(--plate)}
+.title{font-size:56px;font-weight:600;fill:var(--ink)}
+.sub{font-size:24px;fill:var(--ink-2)}
+.head{font-size:18px;fill:var(--ink);letter-spacing:.03em}
+.cn{font-size:44px;font-weight:700;fill:var(--ink)}
+.ct{font-size:22px;fill:var(--ink)}
+.cs{font-size:18px;fill:var(--ink-2)}
+.foot{font-size:16px;fill:var(--ink-2)}
+</style>
+</head>
+<body>
+<svg id="s" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+(async function(){
+const D = await fetch("feedback.json").then(r => r.json());
+const ISS = D.compiled;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s => " " + String(s || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ") + " ";
+const hash = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); };
+const SEP = "\u0001";
+
+// topic membership, same word-group rule as the site
+const ALL = {};
+ISS.forEach(x => {
+  const t = norm(x.summary + " " + x.details + " " + x.solution);
+  ALL[x.id] = Object.entries(D.relatedGroups).filter(([, ws]) => ws.some(w => t.includes(" " + w + " "))).map(([g]) => g);
+});
+const cnt0 = {};
+Object.values(ALL).forEach(v => v.forEach(g => cnt0[g] = (cnt0[g] || 0) + 1));
+const TOP = Object.entries(cnt0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8).map(e => e[0]);
+const MEM = {}; ISS.forEach(x => MEM[x.id] = ALL[x.id].filter(g => TOP.includes(g)));
+const CNT = Object.fromEntries(TOP.map(g => [g, cnt0[g]]));
+const PAIR = {};
+Object.values(MEM).forEach(v => { for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) { const k = [v[i], v[j]].sort().join(SEP); PAIR[k] = (PAIR[k] || 0) + 1; } });
+const shared = (a, b) => PAIR[[a, b].sort().join(SEP)] || 0;
+const covered = ISS.filter(x => MEM[x.id].length).length;
+const multi = ISS.filter(x => MEM[x.id].length > 1).length;
+const COLOR = Object.fromEntries(TOP.map((g, i) => [g, `var(--w${i + 1})`]));
+
+// cluster layout
+const C = TOP.map((g, i) => ({ g, r: 40 + 26 * Math.sqrt(CNT[g]), x: 120 * Math.cos(i * 2.39996) * Math.sqrt(i + .5), y: 120 * Math.sin(i * 2.39996) * Math.sqrt(i + .5) }));
+for (let it = 0; it < 1500; it++) {
+  const k = it < 1000 ? 1 : .4;
+  for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) {
+    const a = C[i], b = C[j]; let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01;
+    const s = shared(a.g, b.g); let f = 0;
+    if (s) { const frac = s / Math.min(CNT[a.g], CNT[b.g]); const t = Math.max(Math.abs(a.r - b.r) * .7, (a.r + b.r) * (1 - .55 * frac)); f = (d - t) * (d > t ? .012 : .05) * k; }
+    else if (d < (a.r + b.r) * 1.12 + 24) f = (d - ((a.r + b.r) * 1.12 + 24)) * .18 * k;
+    dx /= d; dy /= d; a.x += dx * f; a.y += dy * f; b.x -= dx * f; b.y -= dy * f;
+  }
+  C.forEach(c => { c.x *= .997; c.y *= .997; });
+}
+const byG = Object.fromEntries(C.map(c => [c.g, c]));
+// dots
+const DR = 6;
+const P = ISS.filter(x => MEM[x.id].length).map(x => {
+  const cs = MEM[x.id].map(g => byG[g]);
+  const mx = cs.reduce((s, c) => s + c.x, 0) / cs.length, my = cs.reduce((s, c) => s + c.y, 0) / cs.length, h = hash(x.id);
+  return { id: x.id, cs, mx, my, x: mx + h % 21 - 10, y: my + (h >> 5) % 21 - 10 };
+});
+for (let it = 0; it < 600; it++) {
+  P.forEach(p => {
+    p.x += (p.mx - p.x) * .02; p.y += (p.my - p.y) * .02;
+    p.cs.forEach(c => { const dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy) || .01, l = c.r - DR - 8; if (d > l) { p.x -= dx / d * (d - l) * .35; p.y -= dy / d * (d - l) * .35; } });
+    C.forEach(c => { if (p.cs.includes(c)) return; const dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy) || .01, l = c.r * 1.14 + DR + 3; if (d < l) { p.x += dx / d * (l - d) * .12; p.y += dy / d * (l - d) * .12; } });
+  });
+  for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], b = P[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, m = 2 * DR + 6; if (d < m) { const f = (m - d) / 2; a.x -= dx / d * f; a.y -= dy / d * f; b.x += dx / d * f; b.y += dy / d * f; } }
+}
+
+// fit into the diagram area (left of the callout column)
+const AREA = { x0: 90, y0: 250, x1: 1180, y1: 960 };
+let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+C.forEach(c => { const e = c.r * 1.15; x0 = Math.min(x0, c.x - e); y0 = Math.min(y0, c.y - e); x1 = Math.max(x1, c.x + e); y1 = Math.max(y1, c.y + e); });
+const sc = Math.min((AREA.x1 - AREA.x0 - 260) / (x1 - x0), (AREA.y1 - AREA.y0) / (y1 - y0));
+const ox = (AREA.x0 + AREA.x1) / 2 - (x0 + x1) / 2 * sc, oy = (AREA.y0 + AREA.y1) / 2 - (y0 + y1) / 2 * sc;
+const T = (x, y) => [x * sc + ox, y * sc + oy];
+C.forEach(c => { [c.X, c.Y] = T(c.x, c.y); c.R = c.r * sc; c.rot = hash(c.g) % 15 - 7; });
+P.forEach(p => [p.X, p.Y] = T(p.x, p.y));
+
+function squircle(c){
+  const rx = c.R * 1.1, ry = c.R * .97, a = c.rot * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a); let d = "";
+  for (let i = 0; i < 80; i++) { const t = i / 80 * 2 * Math.PI, ct = Math.cos(t), st = Math.sin(t); const x = rx * Math.sign(ct) * Math.sqrt(Math.abs(ct)), y = ry * Math.sign(st) * Math.sqrt(Math.abs(st)); d += (i ? "L" : "M") + (c.X + x * ca - y * sa).toFixed(1) + " " + (c.Y + x * sa + y * ca).toFixed(1); }
+  return d + "Z";
+}
+const diamond = (x, y, s, fill) => `<path d="M${x} ${y - s}L${x + s} ${y}L${x} ${y + s}L${x - s} ${y}Z" fill="${fill}"/>`;
+
+// strongest overlaps, numbered, marked where the two shapes meet
+const pairs = Object.entries(PAIR).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 7).map(([k, n], i) => {
+  const [a, b] = k.split(SEP).map(g => byG[g]);
+  const t = a.R / (a.R + b.R);
+  return { a, b, n, i: i + 1, x: a.X + (b.X - a.X) * t, y: a.Y + (b.Y - a.Y) * t };
+});
+// keep markers apart
+for (let it = 0; it < 80; it++) for (let i = 0; i < pairs.length; i++) for (let j = i + 1; j < pairs.length; j++) {
+  const p = pairs[i], q = pairs[j], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || .01;
+  if (d < 40) { const f = (40 - d) / 2; p.x -= dx / d * f; p.y -= dy / d * f; q.x += dx / d * f; q.y += dy / d * f; }
+}
+
+let h = `<defs><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .23  0 0 0 0 .2  0 0 0 0 .19  0 0 0 .6 0"/></filter></defs>`;
+h += `<rect width="1920" height="1080" fill="var(--plate)"/>`;
+h += `<text class="head" x="90" y="70">Hulhumalé plans validation</text><text class="head" x="1830" y="70" text-anchor="end">Public engagement · issue overlaps</text>`;
+h += `<text class="title" x="90" y="160">Most public issues fall under more than one topic</text>`;
+h += `<text class="sub" x="90" y="204">${multi} of the ${covered} issues in the eight largest topics sit in two or more. Each dot is one issue; darker colour means more topics stack there.</text>`;
+
+h += [...C].sort((a, b) => b.R - a.R).map(c => `<path class="shape" d="${squircle(c)}" fill="${COLOR[c.g]}"/>`).join("");
+h += P.map(p => `<circle class="dot" cx="${p.X.toFixed(1)}" cy="${p.Y.toFixed(1)}" r="${DR}"/>`).join("");
+
+// labels outside each shape, pointing away from the middle
+const gx = C.reduce((s, c) => s + c.X, 0) / C.length, gy = C.reduce((s, c) => s + c.Y, 0) / C.length;
+const L = C.map(c => {
+  let ux = c.X - gx, uy = c.Y - gy; const m = Math.hypot(ux, uy) || 1; ux /= m; uy /= m;
+  const ax = c.X + ux * (c.R * 1.18 + 8), ay = c.Y + uy * (c.R * 1.18 + 8);
+  const anchor = ux > .3 ? "start" : ux < -.3 ? "end" : "middle";
+  return { c, ax, ay, anchor, ly: ay + (uy > .3 ? 22 : uy < -.3 ? -6 : 8), w: (c.g.length + 3) * 11.5 };
+});
+const box = l => { const x = l.anchor === "start" ? l.ax : l.anchor === "end" ? l.ax - l.w : l.ax - l.w / 2; return [x, l.ly - 22, x + l.w, l.ly + 6]; };
+for (let it = 0; it < 300; it++) for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+  const A = box(L[i]), B = box(L[j]);
+  if (A[0] < B[2] && B[0] < A[2] && A[1] < B[3] && B[1] < A[3]) { const p = (Math.min(A[3], B[3]) - Math.max(A[1], B[1])) / 2 + .5; if (L[i].ly <= L[j].ly) { L[i].ly -= p; L[j].ly += p; } else { L[i].ly += p; L[j].ly -= p; } }
+}
+h += L.map(l => { const ux = (l.ax - l.c.X), uy = (l.ay - l.c.Y), m = Math.hypot(ux, uy) || 1; const ex = l.c.X + ux / m * l.c.R * .95, ey = l.c.Y + uy / m * l.c.R * .95; const lx = l.ax, ly = l.ly - 7; return `<line class="hair" x1="${ex.toFixed(1)}" y1="${ey.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="3" fill="var(--ink)"/>`; }).join("");
+h += L.map(l => `<text class="lbl" x="${l.ax.toFixed(1)}" y="${l.ly.toFixed(1)}" text-anchor="${l.anchor}">${esc(l.c.g)} <tspan class="n">${CNT[l.c.g]}</tspan></text>`).join("");
+
+// overlap markers on the diagram
+h += pairs.map(p => diamond(+p.x.toFixed(1), +p.y.toFixed(1), 17, "var(--ink)") + `<text class="mk" x="${p.x.toFixed(1)}" y="${(p.y + 5).toFixed(1)}" text-anchor="middle">${p.i}</text>`).join("");
+
+// callout column with ruled line
+const CX = 1300;
+h += [-4, 0, 4].map(o => `<line class="hair" x1="${CX + o}" y1="250" x2="${CX + o}" y2="960"/>`).join("");
+h += diamond(CX, 250, 8, "var(--w1)") + diamond(CX, 960, 8, "var(--ink)");
+h += `<text class="cs" x="${CX + 40}" y="268" letter-spacing="1.5">TOPIC PAIRS SHARING THE MOST ISSUES</text>`;
+pairs.forEach((p, k) => {
+  const y = 330 + k * 90;
+  h += diamond(CX + 56, y - 4, 16, "var(--ink)") + `<text class="mk" x="${CX + 56}" y="${y + 1}" text-anchor="middle">${p.i}</text>`;
+  h += `<text class="cn" x="${CX + 92}" y="${y + 14}">${p.n}</text>`;
+  h += `<text class="ct" x="${CX + 140}" y="${y - 6}">${esc(p.a.g)}</text><text class="ct" x="${CX + 140}" y="${y + 22}"><tspan class="cs">+ </tspan>${esc(p.b.g)}</text>`;
+});
+h += `<text class="cs" x="${CX + 40}" y="${330 + pairs.length * 90 - 10}">Number = issues in both. Diamonds mark the overlap.</text>`;
+h += `<text class="foot" x="90" y="1030">Source: stakeholder engagement, compiled data.xlsx (${ISS.length} collated issues, six sessions). Topics are matched by keyword in each issue's text; the grouping is the review tool's, not the engagement team's. Shape size follows issue count.</text>`;
+h += `<rect width="1920" height="1080" filter="url(#grain)" opacity=".08" pointer-events="none"/>`;
+document.getElementById("s").innerHTML = h;
+if (location.hash === "#fixed") Object.assign(document.getElementById("s").style, { width: "1920px", height: "1080px" });
+document.body.dataset.ready = "1";
+})();
+</script>
+</body>
+</html>

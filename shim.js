@@ -10,9 +10,15 @@
     tok = btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     ls.set("hpv_participant", tok);
   }
-  const fkey = ls.get("hpv_facilitator") || "";
+  let fkey = ls.get("hpv_facilitator") || "";
   const headers = () => Object.assign({ "Content-Type": "application/json", "x-participant": tok }, fkey ? { "x-facilitator-key": fkey } : {});
-  const status = fetch(API + "?col=_status", { headers: headers(), cache: "no-store" }).then(r => r.json()).catch(() => ({ enabled: false }));
+  const getStatus = () => fetch(API + "?col=_status", { headers: headers(), cache: "no-store" });
+  // A stored passcode that is wrong, or locked out after too many tries, is dropped so the page carries on as a participant.
+  const status = getStatus()
+    .then(r => (r.status === 429 && fkey ? (fkey = "", getStatus()) : r))
+    .then(r => r.json())
+    .then(s => { if (fkey && s.enabled && s.facilitatorConfigured && !s.facilitator) fkey = ""; return s; })
+    .catch(() => ({ enabled: false }));
 
   async function call(method, col, id, body) {
     const r = await fetch(`${API}?col=${encodeURIComponent(col)}${id != null ? "&id=" + encodeURIComponent(id) : ""}`,

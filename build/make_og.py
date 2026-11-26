@@ -58,7 +58,7 @@ d = ImageDraw.Draw(img, "RGBA")
 d.text((72, 92), "VALIDATION WORKSHOP · HOUSING DEVELOPMENT CORPORATION", font=font(SB, 21), fill=teal)
 d.text((70, 136), "Hulhumalé", font=font(B, 84), fill=ink)
 d.text((70, 228), "Plans Validation", font=font(B, 84), fill=ink)
-d.text((72, 360), "974 issues traced to the vision, objectives and", font=font(R, 31), fill=ink2)
+d.text((72, 360), "163 issues traced to the vision, objectives and", font=font(R, 31), fill=ink2)
 d.text((72, 400), "actions of six plans, quoted from the drafts.", font=font(R, 31), fill=ink2)
 x = 72; f = font(SB, 19)
 for name, col in plans:

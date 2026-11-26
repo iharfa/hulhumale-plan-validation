@@ -3,50 +3,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>[hidden]{display:none!important}</style>
-<title>Hulhumalé Plans Validation</title>
-<meta name="description" content="Trace 974 issues identified for Hulhumalé to the vision, objectives and actions of HDC’s Urban Development Framework and five masterplans, quoted from the validation drafts.">
+<script src="theme.js"></script>
+<script src="nav.js"></script>
+<title>Hulhumalé Master Plan Validation Workshop</title>
+<meta name="description" content="Trace 163 issues identified for Hulhumalé to the vision, objectives and actions of HDC’s Urban Development Framework and five masterplans, quoted from the validation drafts.">
 <link rel="canonical" href="https://hulhumale-plan-validation.vercel.app/">
-<meta name="theme-color" content="#0d1a20">
+<meta name="theme-color" content="#f5f2ef" data-follow-theme>
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Hulhumalé Plans Validation">
-<meta property="og:title" content="Hulhumalé Plans Validation">
-<meta property="og:description" content="Trace 974 issues identified for Hulhumalé to the vision, objectives and actions of HDC’s Urban Development Framework and five masterplans, quoted from the validation drafts.">
+<meta property="og:site_name" content="Hulhumalé Master Plan Validation Workshop">
+<meta property="og:title" content="Hulhumalé Master Plan Validation Workshop">
+<meta property="og:description" content="Trace 163 issues identified for Hulhumalé to the vision, objectives and actions of HDC’s Urban Development Framework and five masterplans, quoted from the validation drafts.">
 <meta property="og:url" content="https://hulhumale-plan-validation.vercel.app/">
 <meta property="og:image" content="https://hulhumale-plan-validation.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Hulhumalé Plans Validation: issues traced to the vision, objectives and actions of six plans">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Hulhumalé Plans Validation">
-<meta name="twitter:description" content="Trace 974 issues identified for Hulhumalé to the vision, objectives and actions of HDC’s Urban Development Framework and five masterplans, quoted from the validation drafts.">
+<meta name="twitter:title" content="Hulhumalé Master Plan Validation Workshop">
+<meta name="twitter:description" content="Trace 163 issues identified for Hulhumalé to the vision, objectives and actions of HDC’s Urban Development Framework and five masterplans, quoted from the validation drafts.">
 <meta name="twitter:image" content="https://hulhumale-plan-validation.vercel.app/og.png">
+<link rel="icon" type="image/png" href="hdc-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: a lagoon-ink workbench — sticky tab bar, then one view at a time; Browse is a three-pane reader (issues | responses | detail+comments). */
+/* Hallmark · theme: Coral base (modern-minimal) · warm-grey paper, HDC-green accent, Geist, pill buttons, light/dark switch
+ * Layout: a workbench — sticky tab bar, then one view at a time; Browse is a three-pane reader (issues | responses | detail+comments). */
 :root{
-  --bg:#f4f7f7; --surface:#ffffff; --sunk:#e8eff0; --line:#d3dfe1; --line-strong:#a9bfc3;
-  --ink:#0f2a36; --ink-2:#3d5761; --ink-3:#566d75;
-  --accent:#0b6f78; --accent-ink:#ffffff; --accent-soft:#d6ecee;
+  --bg:oklch(96.6% 0.006 60); --surface:oklch(99.3% 0.003 60); --sunk:oklch(93.4% 0.008 60); --line:oklch(88.5% 0.01 55); --line-strong:oklch(77% 0.014 55);
+  --ink:oklch(23% 0.012 45); --ink-2:oklch(41% 0.012 45); --ink-3:oklch(49% 0.012 45);
+  /* HDC green: the logo's #169C50 is oklch(60.9% 0.156 151.5). Buttons and links use a deeper shade of the same hue so white text stays readable (AA). */
+  --accent:oklch(47% 0.125 151.5); --accent-ink:oklch(99% 0.005 150); --accent-soft:oklch(93.5% 0.035 150);
   --udf:#2e3f8f; --udmp:#0b6f78; --sdmp:#8a3f7a; --tmp:#9a5a00; --emp:#2f7d32; --lmp:#6b7d1f;
   --c1:#0b6f78; --c2:#c0563a; --c3:#5a4fb0; --c4:#8a6800; --c5:#2f7d32; --c6:#b0417a; --c7:#3b7fb8; --c8:#7a5a3a;
   --ok:#2f7d32; --warn:#9a6400; --bad:#b3261e; --none:#657579;
-  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-  --f-body:"Source Sans 3", "Segoe UI", system-ui, sans-serif;
-  --f-mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --f-display:"Geist", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Geist", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"Geist Mono", ui-monospace, Consolas, monospace;
   --r:6px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0d1a20; --surface:#13242b; --sunk:#0a151a; --line:#24404a; --line-strong:#3a5d68;
-  --ink:#e4eef0; --ink-2:#b2c6cb; --ink-3:#7f979e;
-  --accent:#4fc0c8; --accent-ink:#06262a; --accent-soft:#16383d;
+  --bg:oklch(18.5% 0.008 50); --surface:oklch(22.5% 0.009 50); --sunk:oklch(15.5% 0.007 50); --line:oklch(32% 0.012 50); --line-strong:oklch(43% 0.014 50);
+  --ink:oklch(94.5% 0.006 60); --ink-2:oklch(81% 0.01 60); --ink-3:oklch(69% 0.012 60);
+  --accent:oklch(74% 0.15 151.5); --accent-ink:oklch(20% 0.04 150); --accent-soft:oklch(30% 0.05 150);
   --udf:#8f9ef0; --udmp:#4fc0c8; --sdmp:#e08fce; --tmp:#f0a64a; --emp:#74c477; --lmp:#b9cc5c;
   --c1:#4fc0c8; --c2:#f08a6c; --c3:#a59bf2; --c4:#e6c150; --c5:#74c477; --c6:#ef86b8; --c7:#7cb6ea; --c8:#c9a47c;
   --ok:#74c477; --warn:#e6b450; --bad:#f2827a; --none:#6f8187; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0d1a20; --surface:#13242b; --sunk:#0a151a; --line:#24404a; --line-strong:#3a5d68;
-  --ink:#e4eef0; --ink-2:#b2c6cb; --ink-3:#7f979e;
-  --accent:#4fc0c8; --accent-ink:#06262a; --accent-soft:#16383d;
+  --bg:oklch(18.5% 0.008 50); --surface:oklch(22.5% 0.009 50); --sunk:oklch(15.5% 0.007 50); --line:oklch(32% 0.012 50); --line-strong:oklch(43% 0.014 50);
+  --ink:oklch(94.5% 0.006 60); --ink-2:oklch(81% 0.01 60); --ink-3:oklch(69% 0.012 60);
+  --accent:oklch(74% 0.15 151.5); --accent-ink:oklch(20% 0.04 150); --accent-soft:oklch(30% 0.05 150);
   --udf:#8f9ef0; --udmp:#4fc0c8; --sdmp:#e08fce; --tmp:#f0a64a; --emp:#74c477; --lmp:#b9cc5c;
   --c1:#4fc0c8; --c2:#f08a6c; --c3:#a59bf2; --c4:#e6c150; --c5:#74c477; --c6:#ef86b8; --c7:#7cb6ea; --c8:#c9a47c;
   --ok:#74c477; --warn:#e6b450; --bad:#f2827a; --none:#6f8187; color-scheme:dark}
@@ -67,14 +72,31 @@ h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;font-weight:700
 /* header */
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
 .top-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:10px}
-.brand{display:flex;flex-direction:column;min-width:0}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{width:34px;height:34px;flex:none;border-radius:6px}
 .brand h1{font-size:1.15rem}
 .brand span{font-size:.78rem;color:var(--ink-3)}
-nav.tabs{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto}
-nav.tabs a{padding:7px 12px;border-radius:var(--r);color:var(--ink-2);text-decoration:none;font-weight:600;font-size:.9rem}
-nav.tabs a:hover{background:var(--sunk)}
-nav.tabs a[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+nav.tabs{margin-left:auto}
+.nav-list{display:flex;gap:2px;flex-wrap:wrap;align-items:center;list-style:none;margin:0;padding:0}
+.nav-list > li{position:relative}
+.nav-list > li > a,.dd > button{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border:0;border-radius:999px;background:none;color:var(--ink-2);text-decoration:none;font-weight:600;font-size:.9rem;white-space:nowrap;line-height:1.2}
+.nav-list > li > a:hover,.dd > button:hover{background:var(--sunk);color:var(--ink)}
+.nav-list > li > a[aria-current="page"],.dd.current > button{background:var(--accent);color:var(--accent-ink)}
+.dd .chev{transition:transform 150ms var(--ease-out,ease-out)}
+.dd > button[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.dd-panel{position:absolute;top:calc(100% + 6px);left:0;z-index:20;min-width:250px;list-style:none;margin:0;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px -14px oklch(20% 0.02 45 / .35)}
+.nav-list > li.dd:last-child .dd-panel{left:auto;right:0}
+.dd-panel a{display:block;padding:8px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:.9rem;white-space:nowrap}
+.dd-panel a:hover{background:var(--sunk)}
+.dd-panel a[aria-current="page"]{background:var(--accent-soft);font-weight:600}
+.dd-panel .sep{height:1px;background:var(--line);margin:6px 6px}
+.nav-menu-btn{display:none;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:var(--ink-2);border-radius:999px;padding:6px 12px;font-weight:600;font-size:.85rem;line-height:1;white-space:nowrap}
+@media (prefers-reduced-motion: reduce){.dd .chev{transition:none}}
 .whoami{font-size:.78rem;color:var(--ink-3)}
+.theme-toggle{display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap;border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font-weight:600;font-size:.85rem;line-height:1}
+.theme-toggle:hover{background:var(--tt-hover,rgba(127,127,127,.12))}
+.top-row .theme-toggle{color:var(--ink-2)}
+@media (max-width:1400px) and (min-width:761px){.top-row .theme-toggle .tt-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)} .top-row .theme-toggle{padding:7px 9px} .nav-list > li > a,.dd > button{padding:7px 10px}}
 
 main{padding-block:20px 60px}
 section.view{display:flex;flex-direction:column;gap:20px}
@@ -109,12 +131,14 @@ section.view{display:flex;flex-direction:column;gap:20px}
 .plan-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .plan-card header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .plan-card h4{font-family:var(--f-display);font-size:1.12rem;margin:0}
-.plan-card .file{font-family:var(--f-mono);font-size:.72rem;color:var(--ink-3);word-break:break-all}
 .vision{font-size:.98rem;line-height:1.45;margin:0}
 .vision small{display:block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:700;margin-bottom:2px}
 .vision.missing{color:var(--ink-3);font-style:italic}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font-size:.8rem;padding:3px 9px;border-radius:4px;background:var(--sunk);border:1px solid var(--line);color:var(--ink-2)}
+.theme-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:6px}
+.theme-chips .chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;height:100%;min-width:0;text-align:left;padding:7px 10px;line-height:1.3;border-left:3px solid var(--pc)}
+.theme-chips .chip .code{margin:0}
 button.chip:hover{border-color:var(--pc,var(--accent));color:var(--ink)}
 .stats{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.82rem;color:var(--ink-2)}
 .stats b{font-family:var(--f-mono);font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -198,7 +222,7 @@ details.more summary{cursor:pointer;color:var(--accent);font-weight:600;font-siz
 .cbox{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
 .cbox h4{font-family:var(--f-display);font-size:.98rem;margin:0}
 textarea.input{min-height:84px;resize:vertical}
-.btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:7px 14px;border-radius:var(--r);font-weight:700;font-size:.88rem}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:7px 16px;border-radius:999px;font-weight:700;font-size:.88rem}
 .btn.ghost{background:transparent;color:var(--accent)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .matches{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;font-size:.84rem;background:var(--bg)}
@@ -246,8 +270,12 @@ mark{background:var(--accent-soft);color:inherit;padding:0 1px;border-radius:2px
   .pane > .pb{max-height:65vh}
   .browse[data-m="issues"] .pane:not(.issuepane),.browse[data-m="resp"] .pane:not(.resppane),.browse[data-m="detail"] .pane:not(.detailpane){display:none}
   .mobile-tabs{display:flex}
-  nav.tabs{margin-left:0;width:100%}
-  nav.tabs a{padding:6px 9px;font-size:.84rem}
+  .nav-menu-btn{display:inline-flex}
+  .nav-list{display:none}
+  nav.tabs.open .nav-list{display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:2px;position:absolute;left:0;right:0;top:100%;z-index:20;padding:8px max(16px,env(safe-area-inset-left,0px)) 14px;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 16px 28px -18px oklch(20% 0.02 45 / .4);max-height:calc(100dvh - 120px);overflow-y:auto}
+  nav.tabs.open .nav-list > li > a,nav.tabs.open .dd > button{width:100%;justify-content:space-between;padding:10px 12px;font-size:.95rem}
+  nav.tabs.open .dd-panel{position:static;box-shadow:none;border:0;border-left:2px solid var(--line);border-radius:0;margin:2px 0 6px 14px;padding:0 0 0 6px;min-width:0}
+  nav.tabs.open .dd-panel a{white-space:normal}
 }
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
@@ -255,17 +283,34 @@ mark{background:var(--accent-soft);color:inherit;padding:0 1px;border-radius:2px
 <header class="top">
   <div class="wrap top-row">
     <div class="brand">
-      <h1>Hulhumalé Plans Validation</h1>
-      <span>How five master plans respond to public feedback · validation drafts</span>
+      <img src="hdc-logo.png" alt="HDC" width="34" height="34">
+      <h1>Hulhumalé Master Plan Validation Workshop</h1>
     </div>
-    <nav class="tabs" aria-label="Views">
-      <a href="#home">Home</a>
-      <a href="#told">What you told us</a>
-      <a href="#grouped">How it was grouped</a>
-      <a href="#respond">How the plans respond</a>
-      <a href="#overview">The plans</a>
-      <a href="#say">Have your say</a>
+    <nav class="tabs" aria-label="Site" data-nav>
+      <button type="button" class="nav-menu-btn" data-nav-toggle aria-expanded="false" aria-controls="navlist"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Menu</button>
+      <ul class="nav-list" id="navlist">
+        <li><a href="#home" data-view="home">Home</a></li>
+        <li><a href="#told" data-view="told">What you told us</a></li>
+        <li><a href="#grouped" data-view="grouped">How it was grouped</a></li>
+        <li><a href="#respond" data-view="respond">How the plans respond</a></li>
+        <li class="dd"><button type="button" aria-expanded="false" aria-controls="dd-plans">The plans<svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <ul class="dd-panel" id="dd-plans" hidden>
+            <li><a href="#overview" data-view="overview">Vision &amp; hierarchy</a></li>
+            <li><a href="#browse" data-view="browse">Browse a plan</a></li>
+            <li><a href="#search" data-view="search">Search all plans</a></li>
+          </ul></li>
+        <li class="dd"><button type="button" aria-expanded="false" aria-controls="dd-say">Have your say<svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <ul class="dd-panel" id="dd-say" hidden>
+            <li><a href="#say" data-view="say">How to take part</a></li>
+            <li><a href="#comments" data-view="comments">All comments</a></li>
+            <li class="sep" role="presentation"></li>
+            <li><a href="cards/">Validation cards</a></li>
+            <li><a href="cards/#results">Live card results</a></li>
+            <li><a href="facilitator.html">Facilitator sign-in</a></li>
+          </ul></li>
+      </ul>
     </nav>
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Dark mode">Dark</button>
   </div>
 </header>
 
@@ -297,11 +342,14 @@ function toast(msg){ const t = $("#toast"); t.textContent = msg; t.hidden = fals
 const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch {} } };
 
 /* ---------- index ---------- */
+// Show a title written in capitals in sentence case ("GREEN DEVELOPMENT" -> "Green development").
+function sentenceCase(s){ const t = s.toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); }
 function buildIndex(){
   for (const p of D.plans){
     P[p.key] = p;
     const walk = (n, parent, theme, ti) => {
       n._p = p.key; n._parent = parent; n._theme = theme || n; n._ci = ti;
+      if (n.title && /[A-Z]{3}/.test(n.title) && n.title === n.title.toUpperCase()) n.title = sentenceCase(n.title);
       N.set(n.id, n);
       n.children.forEach(c => walk(c, n, theme || n, ti));
     };
@@ -343,12 +391,12 @@ function basisBadge(b, resolved){
 }
 
 /* ---------- routing ---------- */
-const VIEWS = ["home", "told", "grouped", "respond", "say", "engagement", "public-issues", "overview", "flow", "browse", "search", "comments"];
+const VIEWS = ["home", "told", "grouped", "respond", "say", "engagement", "overview", "browse", "search", "comments"];
 const EXTRA_VIEWS = {};
 function route(){
   const h = location.hash.slice(1);
   S.view = VIEWS.includes(h) ? h : "home";
-  document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + S.view ? "page" : "false"));
+  window.markNav?.(S.view);
   render();
 }
 function go(view){ if (location.hash === "#" + view) route(); else location.hash = view; window.scrollTo(0, 0); }
@@ -356,7 +404,7 @@ function go(view){ if (location.hash === "#" + view) route(); else location.hash
 function render(){
   const app = $("#app");
   if (!D) return;
-  const r = {...EXTRA_VIEWS, overview: vOverview, flow: vFlow, browse: vBrowse, search: vSearch, comments: vComments}[S.view];
+  const r = {...EXTRA_VIEWS, overview: vOverview, browse: vBrowse, search: vSearch, comments: vComments}[S.view];
   app.innerHTML = `<section class="view">${r()}</section>`;
   after[S.view]?.();
 }
@@ -383,16 +431,15 @@ function visionHTML(p, max = 3){
     (p.vision.length > max ? `<details class="more"><summary>${p.vision.length - max} more statements</summary>${p.vision.slice(max).map(v => `<p class="vision" style="margin-top:8px"><small>${esc(v.label)}</small>${esc(v.text)}</p>`).join("")}</details>` : "");
 }
 function themeChips(p){
-  return `<div class="chips">${p.themes.map(t => `<button class="chip" data-open-node="${esc(t.id)}" style="--pc:${tcolor(t)}"><span class="code">${esc(t.code)}</span>${esc(t.title)}</button>`).join("")}</div>`;
+  return `<div class="chips theme-chips">${p.themes.map(t => `<button class="chip" data-open-node="${esc(t.id)}" style="--pc:${tcolor(t)}"><span class="code">${esc(t.code)}</span><span>${esc(t.title)}</span></button>`).join("")}</div>`;
 }
 function planCard(p, opts = {}){
   return `<article class="plan-card" data-p="${p.key}" style="--pc:var(--${p.key.toLowerCase()})">
     <header><span class="pchip" data-p="${p.key}">${SHORT[p.key]}</span><h4>${esc(p.name)}</h4></header>
-    <div class="file">${esc(p.file)}</div>
     ${visionHTML(p, opts.max || 1)}
     ${themeChips(p)}
     ${planStats(p)}
-    <div class="toolbar"><button class="btn ghost" data-browse-plan="${p.key}">Browse issues</button><button class="btn ghost" data-flow-plan="${p.key}">See flow</button></div>
+    <div class="toolbar"><button class="btn ghost" data-browse-plan="${p.key}">Browse issues</button></div>
   </article>`;
 }
 function vOverview(){
@@ -416,12 +463,11 @@ function vOverview(){
     <div class="tier-label"><h3>Spatial framework</h3><span class="muted">tier 2</span></div>
     <article class="plan-card" data-p="UDMP" style="--pc:var(--udmp)">
       <header><span class="pchip" data-p="UDMP">UDMP</span><h4>${esc(udmp.name)}</h4></header>
-      <div class="file">${esc(udmp.file)}</div>
       ${visionHTML({vision: udmp.vision.slice(0, 1)})}
       <div class="lll">${lll.map(v => `<div><b>${v.label}</b>${esc(v.text)}</div>`).join("")}</div>
       ${themeChips(udmp)}
       ${planStats(udmp)}
-      <div class="toolbar"><button class="btn ghost" data-browse-plan="UDMP">Browse issues</button><button class="btn ghost" data-flow-plan="UDMP">See flow</button></div>
+      <div class="toolbar"><button class="btn ghost" data-browse-plan="UDMP">Browse issues</button></div>
     </article>
   </div>
   <div class="connector"><span class="stem"></span><q>${esc(udmp.hierarchy[3] || "")}</q></div>
@@ -436,81 +482,6 @@ function vOverview(){
 after.overview = () => {};
 function lllFix(){}
 
-/* ---------- flow (sankey) ---------- */
-function flowGroups(p){
-  const groups = new Map();
-  const gkey = i => {
-    if (p.key === "TMP"){ const parts = i.loc.split(" > "); return parts[1] + " · " + parts[2]; }
-    if (p.key === "UDF" || p.key === "UDMP") return i.title;
-    return i.group;
-  };
-  for (const i of p.issues){
-    const k = gkey(i);
-    if (!groups.has(k)) groups.set(k, {key: k, issues: [], targets: new Map()});
-    const g = groups.get(k); g.issues.push(i);
-    const th = new Set(i.links.map(l => N.get(l)?._theme?.id).filter(Boolean));
-    if (!th.size) th.add(i.resolved ? "__resolved" : "__none");
-    th.forEach(t => { if (!g.targets.has(t)) g.targets.set(t, []); g.targets.get(t).push(i.id); });
-  }
-  return [...groups.values()];
-}
-function vFlow(){
-  const p = P[S.flowPlan];
-  const btn = ORDER.map(k => `<button data-p="${k}" style="--pc:var(--${k.toLowerCase()})" aria-pressed="${k === S.flowPlan}" data-flowpick="${k}">${SHORT[k]}</button>`).join("");
-  const msg = p.linkMode === "none"
-    ? `<b>This document does not map its issues to its themes.</b> ${esc(p.linkNote)}`
-    : esc(p.linkNote);
-  return `<div><h2 style="font-size:1.6rem">Each plan's own issue lists</h2>
-    <p class="lede">Each plan lists issues from its own consultations and assessments. Follow them into the plan's themes, as the document links them. For the public engagement issues, see <a href="#respond">How the plans respond</a>.</p></div>
-  <div class="callout">Each link shows its basis:
-    <span class="basis b-action">Named action</span> the plan's issue table names the action;
-    <span class="basis b-direction">Same strategic direction</span> the issue and actions sit under the same heading;
-    <span class="basis b-focus">Same focus area</span> linked through the focus area;
-    <span class="basis b-theme">Same theme</span> listed in the theme chapter, no action named;
-    <span class="basis b-none">Not linked in source</span> the document does not link the issue.</div>
-  <section class="tier"><div class="tier-label"><h3>${esc(p.name)}</h3><span class="muted">issue groups → ${esc(label(p.key, "theme").toLowerCase())}s${p.issues.some(i => i.links.some(l => N.get(l))) ? " → objectives, strategies or actions" : ""}</span></div>
-    <div class="seg" role="group" aria-label="Choose a plan">${btn}</div>
-    <div class="muted" style="font-size:.9rem">${msg}${p.linkQuote ? ` Source: <q>${esc(p.linkQuote)}</q>` : ""}</div>
-    <div class="flow-box" id="flowbox"></div>
-    <div class="legend"><span>Band width = issue–response links.</span><span>Each band takes the colour of the box it leaves.</span><span>Grey = the document does not link the issue.</span>${p.issues.some(i => i.basis === "theme") ? `<span>Where an issue is listed under a theme with no objective named, the band runs to every objective in that theme.</span>` : ""}<span>Hover over any box to follow its chain; click it to list the issues.</span></div>
-    <div id="flowlist"></div></section>`;
-}
-after.flow = () => drawFlow();
-function drawFlow(){
-  const p = P[S.flowPlan], box = $("#flowbox");
-  const segs = [], kinds = {}, groups = flowGroups(p), byIssue = p.issues.length <= 60;
-  const gcol = gi => `var(--c${(gi % 8) + 1})`;
-  let themeOnly = false;
-  groups.forEach(g => g.issues.forEach(i => {
-    const from = byIssue ? i.id : g.key;
-    const ls = i.links.filter(l => N.get(l)?._theme);
-    if (!ls.length){ segs.push({col: 0, from, to: i.resolved ? "__resolved" : "__none", style: i.resolved ? "stated" : "none", c: i.id}); return; }
-    ls.forEach(l => { const n = N.get(l);
-      segs.push({col: 0, from, to: n._theme.id, style: "stated", c: i.id, r: l});
-      // theme-level link: the plan places objectives in the same theme without naming one, so show the theme's objectives
-      const targets = n._theme !== n ? [n] : (themeOnly = true, (n.children || []).filter(ch => ch.kind !== "issue"));
-      targets.forEach(ch => { kinds[ch.kind] = (kinds[ch.kind] || 0) + 1; segs.push({col: 1, from: n._theme.id, to: ch.id, style: "stated", c: i.id, r: ch.id}); });
-    });
-  }));
-  if (!segs.length){ box.innerHTML = `<div class="empty">No issues listed in this plan.</div>`; return; }
-  const resp = [...new Set(segs.filter(s => s.col === 1).map(s => s.to))].map(id => { const n = N.get(id); return {id, label: `${n.code ? n.code + " " : ""}${n.title || n.text}`, color: tcolor(n), th: n._theme._ci}; })
-    .sort((a, b) => a.th - b.th || a.label.localeCompare(b.label, undefined, {numeric: true}));
-  const cols = [
-    byIssue ? groups.flatMap((g, gi) => g.issues.map(i => ({id: i.id, label: i.title || trunc(i.text, 80), color: gcol(gi)}))) : groups.map((g, gi) => ({id: g.key, label: g.key, color: gcol(gi)})),
-    [...p.themes.map(t => ({id: t.id, label: `${t.code} ${t.title}`, color: tcolor(t)})), {id: "__resolved", label: "Resolved (stated in source)", color: "var(--ok)"}, {id: "__none", label: "Not linked in source", color: "var(--none)"}],
-    resp,
-  ];
-  const kind = Object.entries(kinds).sort((a, b) => b[1] - a[1])[0]?.[0];
-  const colL = byIssue ? "ISSUES" : p.key === "TMP" ? "ISSUES BY FOCUS AREA" : "ISSUE GROUPS";
-  const heads = [colL, `${label(p.key, "theme").toUpperCase()}S`];
-  if (kind) heads.push(`${label(p.key, kind).toUpperCase()}S${themeOnly ? " IN THE SAME THEME" : ""}`); else cols.pop();
-  drawSankeyN(box, cols, segs, heads, kind ? [0.22, 0.42, 0.6] : [0.3, 0.56], (sel, title) => {
-    const ids = [...new Set(sel.map(s => s.c))];
-    $("#flowlist").innerHTML = `<div class="flow-list"><h3>${esc(title)} <span class="muted">· ${ids.length} issue${ids.length === 1 ? "" : "s"}</span></h3>
-      <ol>${ids.map(id => { const i = N.get(id); return `<li><button data-open-issue="${esc(id)}">${issueTitleHTML(i)}</button> ${basisBadge(i.basis, i.resolved)}</li>`; }).join("")}</ol></div>`;
-  });
-}
-
 /* ---------- browse ---------- */
 function vBrowse(){
   const p = P[S.plan];
@@ -523,8 +494,8 @@ function vBrowse(){
   <div class="browse" data-m="${S.m}">
     <div class="pane issuepane">
       <div class="ph"><h2>${S.bmode === "issues" ? `Issues <span class="muted">· ${fmt(p.issues.length)}</span>` : `${esc(p.name)}`}</h2>
-        ${S.bmode === "issues" ? `<input class="input" id="ifilter" type="search" placeholder="Filter these issues" value="${esc(S.ifilter || "")}">` : ""}
-        <div class="note-why">${esc(p.linkNote)}</div>
+        ${S.bmode === "issues" ? `<input class="input" id="ifilter" type="search" maxlength="100" placeholder="Filter these issues" value="${esc(S.ifilter || "")}">` : ""}
+        ${p.linkMode === "none" ? "" : `<div class="note-why">${esc(p.linkNote)}</div>`}
       </div>
       <div class="pb" id="leftlist"></div>
     </div>
@@ -610,7 +581,7 @@ function detailHTML(x){
       ${x.text ? `<p>${esc(x.text)}</p>` : ""}
       <dl class="kv"><dt>Group</dt><dd>${esc(x.group)}</dd>${x.addressedBy ? `<dt>Addressed by (as written)</dt><dd>${esc(x.addressedBy)}</dd>` : ""}${x.sd && x.basis === "focus" ? `<dt>Chapter 5 heading</dt><dd>${esc(x.sd)}</dd>` : ""}</dl>
       ${x.sdText ? `<details class="more"><summary>Chapter 5 text for “${esc(trunc(x.sd, 60))}”</summary><p style="margin-top:6px">${esc(x.sdText)}</p></details>` : ""}
-      <div class="srcbox">Source: <span class="mono">${esc(p.file)}</span><br>${esc(x.loc)}</div>
+      <div class="srcbox">Source: ${esc(p.name)} · ${esc(x.loc)}</div>
       ${commentBox(x)}</div>`;
   }
   const lab = label(x._p, x.kind), linked = REV.get(x.id) || [];
@@ -622,7 +593,7 @@ function detailHTML(x){
     ${fieldsHTML(x.fields)}
     ${x.kind === "action" && x.children.length ? `<div><div class="eyebrow" style="margin-bottom:4px">${esc(label(x._p, "subaction"))}s · ${x.children.length}</div><ul class="tree">${x.children.map(c => `<li><button class="node" data-node="${esc(c.id)}"><span class="code">${esc(c.code)}</span>${esc(c.text)}</button></li>`).join("")}</ul></div>` : ""}
     ${linked.length ? `<div class="muted" style="font-size:.85rem">${linked.length} issue${linked.length > 1 ? "s" : ""} linked directly · <button class="linkbtn" data-show-linked="${esc(x.id)}">show</button></div>` : ""}
-    <div class="srcbox">Source: <span class="mono">${esc(p.file)}</span><br>${esc(x.loc)}</div>
+    <div class="srcbox">Source: ${esc(p.name)} · ${esc(x.loc)}</div>
     ${commentBox(x)}</div>`;
 }
 
@@ -635,7 +606,7 @@ function commentBox(x){
     <label class="eyebrow" for="ckind">Type of comment</label>
     <select class="input" id="ckind">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
     <label class="eyebrow" for="ctext">Your comment</label>
-    <textarea class="input" id="ctext" placeholder="What is missing, conflicting or needs changing? Name the plan or place if you can."></textarea>
+    <textarea class="input" id="ctext" maxlength="4000" placeholder="What is missing, conflicting or needs changing? Name the plan or place if you can."></textarea>
     <div id="cmatches"></div>
     <div class="toolbar"><button class="btn" id="csend" disabled>Post comment</button><span class="muted" style="font-size:.8rem">Posted comments are visible to everyone with access to this page.</span></div></div>`;
 }
@@ -721,7 +692,7 @@ const TOPICS = ["drainage", "flood", "shade", "parking", "accessib", "waste", "h
 function vSearch(){
   return `<div><h2 style="font-size:1.6rem">Find where a topic appears, across every plan</h2>
     <p class="muted" style="max-width:80ch;margin:6px 0 0">Matches words in the source text of issues, themes, objectives, actions and sub-actions. A shared word doesn't mean the plans link the items to each other; the documents contain no cross-plan links.</p></div>
-    <input class="input" id="sq" type="search" placeholder="Try: drainage, shade, parking…" value="${esc(S.q)}" style="max-width:640px;font-size:1.05rem;padding:10px 12px">
+    <input class="input" id="sq" type="search" maxlength="100" placeholder="Try: drainage, shade, parking…" value="${esc(S.q)}" style="max-width:640px;font-size:1.05rem;padding:10px 12px">
     <div class="chips"><span class="muted" style="font-size:.8rem;align-self:center">Quick searches:</span>${TOPICS.map(t => `<button class="chip" data-topic="${esc(t)}">${esc(t)}</button>`).join("")}</div>
     <div id="sres" class="sres"></div>`;
 }
@@ -780,8 +751,7 @@ async function exportCSV(){
 document.addEventListener("click", e => {
   const t = e.target.closest("button, a"); if (!t) return;
   const d = t.dataset;
-  if (d.flowpick){ S.flowPlan = d.flowpick; render(); }
-  else if (d.planpick){ S.plan = d.planpick; S.issue = S.node = S.issueDetail = null; S.ifilter = ""; S.m = "issues"; render(); }
+  if (d.planpick){ S.plan = d.planpick; S.issue = S.node = S.issueDetail = null; S.ifilter = ""; S.m = "issues"; render(); }
   else if (d.bmode){ S.bmode = d.bmode; S.issue = S.node = S.issueDetail = null; S.m = "issues"; render(); }
   else if (d.m){ S.m = d.m; $(".browse").dataset.m = d.m; document.querySelectorAll("[data-m]").forEach(b => b.tagName === "BUTTON" && b.setAttribute("aria-pressed", b.dataset.m === d.m)); }
   else if (d.issue){
@@ -793,7 +763,6 @@ document.addEventListener("click", e => {
     else { S.node = d.node; drawMid(); drawDetail(); setM("detail"); }
   }
   else if (d.browsePlan){ S.plan = d.browsePlan; S.bmode = "issues"; S.issue = S.node = null; go("browse"); }
-  else if (d.flowPlan){ S.flowPlan = d.flowPlan; go("flow"); }
   else if (d.openIssue){ openAny(d.openIssue); }
   else if (d.openAny){ openAny(d.openAny); }
   else if (d.openNode){ openAny(d.openNode); }

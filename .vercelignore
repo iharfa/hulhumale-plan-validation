@@ -1,0 +1,12 @@
+# Not published on the website.
+# feedback.json holds every session note in full; the site loads feedback.public.json instead
+# (made by build/publish_feedback.py). Build scripts and review sheets are internal.
+feedback.json
+build/
+review/
+exports/
+# Working slides and diagrams for the workshop deck; they read the full feedback.json, so they stay off the site.
+slide*.html
+slide*.png
+venn.html
+.hallmark/

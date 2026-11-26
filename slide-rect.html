@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Issue Overlap Columns</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{
+  --paper:#eef1f4; --ink:#3a3f45; --ink-2:#6b737b; --rule:#d5dbe0;
+  --h1:#4a1030; --h2:#3d7fc1; --h3:#d6362f; --h4:#3f8f7c; --h5:#d63a8e; --h6:#e2921f; --h7:#8a8672; --h8:#7b5fb5;
+  --f:"Source Sans 3","Helvetica Neue",Arial,sans-serif;
+}
+html,body{margin:0;background:var(--paper);overflow:hidden}
+svg{display:block;width:100vw;height:100vh;font-family:var(--f)}
+.lab{font-size:22px}
+.title{font-size:36px;font-weight:700;fill:var(--ink)}
+.sub{font-size:19px;fill:var(--ink-2)}
+.key{font-size:15px;font-weight:600}
+.keyn{font-weight:400;fill:var(--ink-2)}
+.note{font-size:14px;fill:var(--ink-2)}
+</style>
+</head>
+<body>
+<svg id="s" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+(async function(){
+const D = await fetch("feedback.json").then(r => r.json());
+const ISS = D.compiled;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s => " " + String(s || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ") + " ";
+const matches = text => { const t = norm(text); return Object.entries(D.relatedGroups).filter(([, ws]) => ws.some(w => t.includes(" " + w + " "))).map(([g]) => g); };
+
+// topic membership (same word-group rule as the site), eight largest topics
+const ALL = {}; ISS.forEach(x => ALL[x.id] = matches(x.summary + " " + x.details + " " + x.solution));
+const cnt0 = {}; Object.values(ALL).forEach(v => v.forEach(g => cnt0[g] = (cnt0[g] || 0) + 1));
+const TOP = Object.entries(cnt0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8).map(e => e[0]);
+const CNT = Object.fromEntries(TOP.map(g => [g, cnt0[g]]));
+const COLOR = Object.fromEntries(TOP.map((g, i) => [g, `var(--h${i + 1})`]));
+
+// each issue placed once: under the topic its headline names (smallest such), else its smallest topic
+const items = ISS.map(x => {
+  const ts = ALL[x.id].filter(g => TOP.includes(g));
+  if (!ts.length) return null;
+  const head = matches(x.summary).filter(g => ts.includes(g));
+  const home = (head.length ? head : ts).sort((a, b) => CNT[a] - CNT[b])[0];
+  return { x, ts, home, others: ts.filter(g => g !== home) };
+}).filter(Boolean);
+const groups = TOP.map(g => ({ g, list: items.filter(i => i.home === g).sort((a, b) => b.ts.length - a.ts.length || a.x.row - b.x.row) })).filter(G => G.list.length);
+
+// split groups between the two columns, keeping each group whole
+const half = items.length / 2; let acc = 0;
+groups.forEach(G => { G.side = acc + G.list.length / 2 <= half ? "L" : "R"; if (G.side === "L") acc += G.list.length; });
+
+function wrap(s){
+  const out = [];
+  s.split(/\n+/).forEach(part => {
+    let line = "";
+    part.trim().split(/\s+/).forEach(w => { if ((line + " " + w).trim().length > 40 && line) { out.push(line); line = w; } else line = (line + " " + w).trim(); });
+    if (line) out.push(line);
+  });
+  return out;
+}
+
+// vertical positions: each item gets height for its lines, plus a gap between groups
+const XL = 660, XR = 1260, TOPY = 165, BOTY = 975, LH = 25, PAD = 10, GG = 22;
+["L", "R"].forEach(side => {
+  const gs = groups.filter(G => G.side === side);
+  gs.forEach(G => G.list.forEach(i => { i.lines = wrap(i.x.summary); i.h = i.lines.length * LH + PAD; }));
+  const need = gs.reduce((s, G) => s + G.list.reduce((t, i) => t + i.h, 0), 0) + GG * (gs.length - 1);
+  const k = Math.min(1.25, (BOTY - TOPY) / need);
+  let y = TOPY + Math.max(0, (BOTY - TOPY - need * k) / 2);
+  gs.forEach(G => {
+    G.y0 = y;
+    G.list.forEach(i => { i.side = side; i.X = side === "L" ? XL : XR; i.Y = y + i.h * k / 2; y += i.h * k; });
+    G.y1 = y; y += GG * k;
+  });
+});
+const byHome = Object.fromEntries(groups.map(G => [G.g, G]));
+
+let s = `<rect width="1920" height="1080" fill="var(--paper)"/>`;
+s += `<text class="title" x="70" y="78">Where public issues overlap</text>`;
+s += `<text class="sub" x="70" y="112">${items.length} of ${ISS.length} collated issues in the eight largest topics. Each issue appears once; curves link it to the other topics it also falls under.</text>`;
+
+// curves
+items.forEach((i, n) => i.others.forEach(g => {
+  const G = byHome[g];
+  const t = G.list.length > 1 ? ((n * 37) % 11) / 10 : .5;
+  const ty = G.y0 + 8 + (G.y1 - G.y0 - 16) * t, tx = G.side === "L" ? XL : XR;
+  const sx = i.X + (i.side === "L" ? 14 : -14), ex = tx + (G.side === "L" ? 14 : -14);
+  const k1 = i.side === G.side ? 260 : 340;
+  const c1x = sx + (i.side === "L" ? k1 : -k1), c2x = ex + (G.side === "L" ? k1 : -k1);
+  s += `<path d="M${sx} ${i.Y.toFixed(1)}C${c1x} ${i.Y.toFixed(1)} ${c2x} ${ty.toFixed(1)} ${ex} ${ty.toFixed(1)}" fill="none" stroke="${COLOR[i.home]}" stroke-opacity=".5" stroke-width="2.2"/>`;
+}));
+
+// group spines, dots, labels
+groups.forEach(G => {
+  const x = G.side === "L" ? XL : XR;
+  s += `<line x1="${x}" y1="${(G.y0 + 4).toFixed(1)}" x2="${x}" y2="${(G.y1 - 4).toFixed(1)}" stroke="${COLOR[G.g]}" stroke-width="4" stroke-linecap="round"/>`;
+});
+items.forEach(i => {
+  const rr = 5 + 3.4 * (i.ts.length - 1), left = i.side === "L";
+  s += `<circle cx="${i.X}" cy="${i.Y.toFixed(1)}" r="${rr}" fill="${COLOR[i.home]}" stroke="var(--paper)" stroke-width="2"/>`;
+  const lx = i.X + (left ? -(rr + 14) : rr + 14), y0 = i.Y - (i.lines.length - 1) * LH / 2;
+  s += `<text class="lab" fill="${COLOR[i.home]}" text-anchor="${left ? "end" : "start"}" dominant-baseline="middle">` +
+    i.lines.map((l, k) => `<tspan x="${lx}" y="${(y0 + k * LH).toFixed(1)}">${esc(l)}</tspan>`).join("") + `</text>`;
+});
+
+// bottom bar: key on one row, note and source underneath
+s += `<line x1="70" y1="1004" x2="1850" y2="1004" stroke="var(--rule)" stroke-width="1"/>`;
+s += `<g id="key"></g>`;
+s += `<text class="note" x="70" y="1058">Bigger dot = issue falls under more topics. Counts are all issues in each topic, including those placed under another. Source: stakeholder engagement, compiled data.xlsx; topics matched by keyword (review tool's grouping, not the engagement team's).</text>`;
+
+const svg = document.getElementById("s");
+svg.innerHTML = s;
+// lay the key out left to right using measured widths
+const key = svg.querySelector("#key"); let kx = 70;
+groups.forEach(G => {
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  g.innerHTML = `<circle cx="${kx + 6}" cy="1026" r="6" fill="${COLOR[G.g]}"/><text class="key" x="${kx + 18}" y="1031" fill="${COLOR[G.g]}">${esc(G.g)} <tspan class="keyn">${CNT[G.g]}</tspan></text>`;
+  key.appendChild(g);
+  kx += g.getBBox().width + 28;
+});
+if (location.hash === "#fixed") Object.assign(svg.style, { width: "1920px", height: "1080px" });
+})();
+</script>
+</body>
+</html>

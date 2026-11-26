@@ -8,9 +8,9 @@ The site is a walkthrough for the public and the institutions consulted:
 |---|---|
 | `/#home` | **Home**: the plan hierarchy (UDF → Urban Development Masterplan → four sectoral plans) and the steps below |
 | `/#told` | **What you told us**: the six sessions and the feedback analysis |
-| `/#grouped` | **How it was grouped**: sessions → 7 groups → 20 sub-groups; `#public-issues` lists every collated issue and session note |
+| `/#grouped` | **How it was grouped**: sessions → 7 groups → 20 sub-groups |
 | `/#respond` | **How the plans respond**: groups → sub-groups → master plan themes; one plan in detail down to its objectives, strategies or actions |
-| `/#overview` | **The plans**: vision and hierarchy, browse, search, and each plan's own issue lists |
+| `/#overview` | **The plans**: vision and hierarchy, browse and search |
 | `/#say` | **Have your say**: validation cards and comments |
 | `/cards/` | **Validation cards**: one card per theme, consultation category or focus area, for participants to rate whether each plan responds to the issues raised |
 
@@ -30,6 +30,23 @@ python build/extract.py <txt_folder> <docx_folder> build/data_cards.json
 python build/build_cards.py build/data_cards.json cards/cards.json
 ```
 
+**Replacing one plan.** When only one document has a new version and the others are not to hand, re-extract that plan alone and swap it into `data.json`, then check it, rebuild its cards and re-run the engagement matching:
+
+```bash
+python build/dump.py <folder_with_new_docx> <txt_folder>
+python build/replace_plan.py TMP <txt_folder> <folder_with_new_docx> "Hulhumale Transport Masterplan.V3.Validation" data.json
+python build/verify.py <txt_folder> data.json TMP
+python build/compare_feedback.py data.json feedback.json feedback.json
+python build/map_udf.py data.json feedback.json
+python build/related_feedback.py data.json build/related_terms.json feedback.json
+python build/publish_feedback.py feedback.json feedback.public.json
+node build/test_store.js
+```
+
+For the cards, run `python build/build_cards.py data.json <tmp_cards.json>` and copy only that plan's cards into `cards/cards.json`, so the other plans' cards stay exactly as built from their documents.
+
+The Transport Master Plan was replaced this way with V3 (26 November 2026). In V3, Annex 01 maps each of its 33 issues to numbered Chapter 6 actions, so Transport issues now link to named actions.
+
 Engagement data, from `stakeholder engagement, compiled data.xlsx` and the text of `2025.12.29 Engagement feedback analysis.pdf`:
 
 ```bash
@@ -39,7 +56,10 @@ python build/group_feedback.py build/grouping.json <workbook.xlsx> feedback.json
 python build/map_udf.py data.json feedback.json
 python build/related_feedback.py data.json build/related_terms.json feedback.json
 python build/verify_feedback.py <workbook.xlsx> <analysis_pdf_text.txt> feedback.json
+python build/publish_feedback.py feedback.json feedback.public.json
 ```
+
+**What is public.** `feedback.json` keeps every session note in full for the build scripts and is not deployed (`.vercelignore`). The site loads `feedback.public.json`: sessions, counts, and each collated issue's summary, group and plan links, with no note text, details or proposed solutions. Re-run `publish_feedback.py` after any change to `feedback.json`.
 
 How collated issues link to plans: **plan tags** come from the engagement team's tags on the session notes a collated issue reuses word for word; **documented traces** are feedback wording that a plan's own issue table repeats; **proposed** matches are shared headline words with a plan response; **related content** is found anywhere in a response (including sub-actions, KPIs and outputs) through the word groups in `build/related_terms.json`, for issues with no proposed match in a plan they are tagged to. Only documented traces are stated in a document.
 
