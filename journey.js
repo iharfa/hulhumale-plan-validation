@@ -137,7 +137,7 @@ function vHome(){
       <div class="home-cta"><a class="btn home-btn" href="cards/">Rate the plans</a><a class="btn ghost home-btn" href="#respond">Follow the flow</a></div>
     </div>
     <figure class="home-flow" aria-label="From the engagement sessions, through the issue groups, into the master plans">${homeFlowSVG()}
-      <figcaption>Every band is a real issue: from the session that raised it, through its group, into the plans that respond. <button class="linkbtn" data-browse-plan="UDF">All five sit under the Urban Development Framework →</button></figcaption>
+      <figcaption>Every band is a real issue: from the session that raised it, through its group, into the plans that respond.</figcaption>
     </figure>
     <nav class="home-steps" aria-label="The steps of this workshop">${steps.map(([h, t, n, d], i) => `
       <a class="home-step" href="#${h}"><span class="hs-n">${i + 1}</span><span class="hs-t">${t}</span><b>${n}</b><span class="hs-d">${d}</span></a>`).join("")}
