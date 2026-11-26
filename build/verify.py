@@ -1,15 +1,17 @@
 """Check that every piece of plan content in data.json appears verbatim in the source document text.
 Whitespace and non-breaking spaces are normalised; nothing else is.
-Usage: python -P verify.py <txt_dir> <data.json>
+Usage: python -P verify.py <txt_dir> <data.json> [PLAN,PLAN...]
+The optional third argument checks only the named plans (e.g. TMP), for when only those documents are to hand.
 """
 import sys, os, re, json
 TXT, DATA = sys.argv[1], sys.argv[2]
 FILES = {'UDF': 'UDF v1.3', 'UDMP': 'Urban Development Masterplan - Draft v7',
          'SDMP': '2026.11.05 - Social Development Masterplan- V8 Final Draft for Validation',
-         'TMP': 'Hulhumale Transport Masterplan.V2.Validation',
+         'TMP': 'Hulhumale Transport Masterplan.V3.Validation',
          'EMP': '2026.10.14 - Environment Master Plan - V3 Final Draft for Vaidation', 'LMP': 'LDM_V2'}
 def n(s): return re.sub(r'\s+', ' ', s.replace(' ', ' ').replace(' / ', ' ').replace(' | ', ' ')).strip()
-src = {k: n(open(os.path.join(TXT, v + '.txt'), encoding='utf-8').read()) for k, v in FILES.items()}
+ONLY = set(sys.argv[3].split(',')) if len(sys.argv) > 3 else set(FILES)
+src = {k: n(open(os.path.join(TXT, v + '.txt'), encoding='utf-8').read()) for k, v in FILES.items() if k in ONLY}
 d = json.load(open(DATA, encoding='utf-8'))
 checked = 0; fails = []
 def chk(plan, s, where):
@@ -27,6 +29,7 @@ def walk(plan, nd):
     for c in nd['children']: walk(plan, c)
 for p in d['plans']:
     k = p['key']
+    if k not in ONLY: continue
     for v in p.get('vision', []): chk(k, v['text'], 'vision')
     for pr in p.get('principles', []): chk(k, pr['name'], 'principle'); chk(k, pr['text'], 'principle')
     for f in ('about', 'hierarchy', 'feedback', 'consultation', 'diagnosis'):
@@ -41,7 +44,7 @@ for p in d['plans']:
         g = i['group']
         if k in ('EMP', 'UDF', 'UDMP'): pass
 for it in d['integrity']:
-    if it.get('quote'):
+    if it['plan'] in ONLY and it.get('quote'):
         for part in it['quote'].split(' / '): chk(it['plan'], part, 'integrity quote')
 print(f'checked {checked} text segments; {len(fails)} not found verbatim')
 for f in fails[:40]: print(' FAIL', f)

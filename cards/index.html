@@ -3,10 +3,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>[hidden]{display:none!important}</style>
+<script src="../theme.js"></script>
+<script src="../nav.js"></script>
 <title>Hulhumalé Validation Cards</title>
 <meta name="description" content="Workshop cards for validating Hulhumalé’s masterplans: rate whether each plan responds to the issues raised, theme by theme, with live results.">
 <link rel="canonical" href="https://hulhumale-plan-validation.vercel.app/cards/">
-<meta name="theme-color" content="#1c2654">
+<meta name="theme-color" content="#2b2522">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hulhumalé Plans Validation">
 <meta property="og:title" content="Hulhumalé Validation Cards">
@@ -21,25 +23,27 @@
 <meta name="twitter:description" content="Workshop cards for validating Hulhumalé’s masterplans: rate whether each plan responds to the issues raised, theme by theme, with live results.">
 <meta name="twitter:image" content="https://hulhumale-plan-validation.vercel.app/og-cards.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: one card at a time, phone-first. Deep-sea band on top, white card, four big answer buttons; facilitator results as a ranked list. */
+/* Hallmark · theme: Coral base (modern-minimal) · warm-grey paper, HDC-green accent, Geist, pill buttons, light/dark switch
+ * Layout: one card at a time, phone-first. Charcoal band on top, white card, four big answer buttons; facilitator results as a ranked list. */
 :root{
-  --bg:#eef0f6; --band:#1c2654; --band-ink:#ffffff; --card:#ffffff; --ink:#151a33; --ink-2:#454b68; --ink-3:#5f647c; --line:#d9dcea; --soft:#f5f6fb;
-  --accent:#e8a317; --accent-ink:#1c2654;
+  --bg:oklch(96.6% 0.006 60); --band:oklch(25% 0.012 45); --band-ink:oklch(98.5% 0.004 60); --card:oklch(99.3% 0.003 60); --ink:oklch(23% 0.012 45); --ink-2:oklch(41% 0.012 45); --ink-3:oklch(49% 0.012 45); --line:oklch(88.5% 0.01 55); --soft:oklch(95.2% 0.007 60);
+  /* HDC green. Placeholder until the exact brand hex is confirmed. */
+  --accent:oklch(47% 0.12 150); --accent-ink:oklch(99% 0.005 150);
   --yes:#2b7a4b; --partly:#946300; --no:#b83a2e; --unsure:#5f647c;
   --udf:#3a4ba8; --udmp:#0a7480; --sdmp:#8c3f7d; --tmp:#9a5a00; --emp:#2f7d32; --lmp:#68791c;
-  --f-d:"Archivo", "Segoe UI", system-ui, sans-serif; --f-b:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-d:"Geist", "Segoe UI", system-ui, sans-serif; --f-b:"Geist", "Segoe UI", system-ui, sans-serif;
   --r:10px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0c1022; --band:#161e45; --band-ink:#eef0ff; --card:#151b36; --ink:#e9ebf7; --ink-2:#b5badb; --ink-3:#8389ad; --line:#2a3260; --soft:#1b2244;
-  --accent:#f2b63c; --accent-ink:#161e45;
+  --bg:oklch(18.5% 0.008 50); --band:oklch(24% 0.012 45); --band-ink:oklch(96% 0.006 60); --card:oklch(22.5% 0.009 50); --ink:oklch(94.5% 0.006 60); --ink-2:oklch(81% 0.01 60); --ink-3:oklch(69% 0.012 60); --line:oklch(32% 0.012 50); --soft:oklch(26% 0.01 50);
+  --accent:oklch(74% 0.15 150); --accent-ink:oklch(20% 0.04 150);
   --yes:#5fbf85; --partly:#e7b343; --no:#ee7a6c; --unsure:#9aa0bd;
   --udf:#8f9cf2; --udmp:#4cc3cd; --sdmp:#e08fd0; --tmp:#f1a54f; --emp:#78c67b; --lmp:#bccd5f; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0c1022; --band:#161e45; --band-ink:#eef0ff; --card:#151b36; --ink:#e9ebf7; --ink-2:#b5badb; --ink-3:#8389ad; --line:#2a3260; --soft:#1b2244;
-  --accent:#f2b63c; --accent-ink:#161e45;
+  --bg:oklch(18.5% 0.008 50); --band:oklch(24% 0.012 45); --band-ink:oklch(96% 0.006 60); --card:oklch(22.5% 0.009 50); --ink:oklch(94.5% 0.006 60); --ink-2:oklch(81% 0.01 60); --ink-3:oklch(69% 0.012 60); --line:oklch(32% 0.012 50); --soft:oklch(26% 0.01 50);
+  --accent:oklch(74% 0.15 150); --accent-ink:oklch(20% 0.04 150);
   --yes:#5fbf85; --partly:#e7b343; --no:#ee7a6c; --unsure:#9aa0bd;
   --udf:#8f9cf2; --udmp:#4cc3cd; --sdmp:#e08fd0; --tmp:#f1a54f; --emp:#78c67b; --lmp:#bccd5f; color-scheme:dark}
 *{box-sizing:border-box}
@@ -54,9 +58,21 @@ h1,h2,h3{font-family:var(--f-d);margin:0;text-wrap:balance;letter-spacing:-.01em
 .band{background:var(--band);color:var(--band-ink);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
 .band-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:10px}
 .band h1{font-size:1.05rem;font-weight:800}
-.band nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
-.band nav a{color:var(--band-ink);text-decoration:none;font-weight:700;font-size:.9rem;padding:6px 10px;border-radius:8px;opacity:.8}
-.band nav a[aria-current="page"]{background:var(--accent);color:var(--accent-ink);opacity:1}
+.band nav{margin-left:auto}
+.band .nav-list{display:flex;gap:4px;flex-wrap:wrap;align-items:center;list-style:none;margin:0;padding:0}
+.band .nav-list > li{position:relative}
+.band .nav-list > li > a,.band .dd > button{display:inline-flex;align-items:center;gap:5px;color:var(--band-ink);text-decoration:none;font-weight:700;font-size:.9rem;padding:6px 12px;border:0;background:none;border-radius:999px;opacity:.85;white-space:nowrap;line-height:1.2}
+.band .nav-list > li > a:hover,.band .dd > button:hover{opacity:1;background:oklch(100% 0 0 / .1)}
+.band .nav-list > li > a[aria-current="page"]{background:var(--accent);color:var(--accent-ink);opacity:1}
+.band .dd > button[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.band .dd-panel{position:absolute;top:calc(100% + 6px);left:0;z-index:20;min-width:min(270px,calc(100vw - 32px));max-height:min(70vh,560px);overflow-y:auto;list-style:none;margin:0;padding:6px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px -14px oklch(10% 0.02 45 / .45)}
+.band .dd-panel a{display:block;padding:8px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:.9rem;font-weight:500}
+.band .dd-panel a:hover{background:var(--soft)}
+.band .dd-panel .sep{height:1px;background:var(--line);margin:6px}
+.band :focus-visible{outline-color:var(--band-ink)}
+.theme-toggle{display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap;border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font-weight:600;font-size:.85rem;line-height:1}
+.theme-toggle:hover{background:var(--tt-hover,rgba(127,127,127,.12))}
+.band .theme-toggle{border-color:rgba(255,255,255,.28);color:var(--band-ink)}
 .stations{display:flex;gap:6px;overflow-x:auto;padding-block:0 10px;scrollbar-width:thin}
 .st{flex:none;border:1px solid rgba(255,255,255,.28);background:transparent;color:var(--band-ink);border-radius:99px;padding:5px 12px;font-weight:700;font-size:.85rem;display:flex;gap:6px;align-items:center}
 .st[aria-pressed="true"]{background:var(--band-ink);color:var(--band)}
@@ -105,7 +121,7 @@ textarea{min-height:90px;resize:vertical}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .saved{font-size:.85rem;color:var(--ink-3)}
 .saved.ok{color:var(--yes)}
-.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:700;background:var(--band);color:var(--band-ink)}
+.btn{border:0;border-radius:999px;padding:11px 20px;white-space:nowrap;flex:none;font-weight:700;background:var(--accent);color:var(--accent-ink)}
 .btn.accent{background:var(--accent);color:var(--accent-ink)}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
@@ -147,7 +163,29 @@ textarea{min-height:90px;resize:vertical}
   <div class="wrap pad">
     <div class="band-row">
       <h1>Hulhumalé Validation Cards</h1>
-      <nav aria-label="Views"><a href="../">Plan explorer</a><a href="#cards">Cards</a><a href="#results">Results</a><a href="#about">About</a></nav>
+      <nav class="cnav" aria-label="Site" data-nav>
+        <ul class="nav-list">
+          <li class="dd"><button type="button" aria-expanded="false" aria-controls="dd-explorer">Plan explorer<svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <ul class="dd-panel" id="dd-explorer" hidden>
+            <li><a href="../#home">Home</a></li>
+            <li><a href="../#told">What you told us</a></li>
+            <li class="sep" role="presentation"></li>
+            <li><a href="../#grouped">How the issues were grouped</a></li>
+            <li><a href="../#respond">How the plans respond</a></li>
+            <li class="sep" role="presentation"></li>
+            <li><a href="../#overview">The plans: vision &amp; hierarchy</a></li>
+            <li><a href="../#browse">Browse a plan</a></li>
+            <li><a href="../#search">Search all plans</a></li>
+            <li><a href="../#flow">Each plan's own issue lists</a></li>
+            <li class="sep" role="presentation"></li>
+            <li><a href="../#say">How to take part</a></li>
+            <li><a href="../#comments">All comments</a></li>
+            <li><a href="../facilitator.html">Facilitator sign-in</a></li>
+          </ul></li>
+          <li><a href="#cards">Cards</a></li><li><a href="#results">Results</a></li><li><a href="#about">About</a></li>
+        </ul>
+      </nav>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Dark mode">Dark</button>
     </div>
     <div class="stations" id="stations" role="group" aria-label="Plan stations"></div>
   </div>
@@ -189,7 +227,7 @@ const ans = id => mine["a_" + id];
 function route(){
   const h = location.hash.slice(1);
   S.view = ["cards", "results", "about"].includes(h) ? h : "cards";
-  document.querySelectorAll(".band nav a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + S.view ? "page" : "false"));
+  document.querySelectorAll(".band .nav-list > li > a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + S.view ? "page" : "false"));
   render();
 }
 function render(){
@@ -256,7 +294,7 @@ function cardView(){
     <div class="card-head"><div class="meta"><span class="pchip">${esc(SHORT[c.plan])}</span><span>${esc(C.plans[c.plan].name)}</span>${c.theme ? `<span>${esc(c.theme)}</span>` : ""}</div><h2>${esc(c.title)}</h2></div>
     ${saidHTML(c)}${propsHTML(c)}${pairsHTML(c)}
     ${c.note ? `<div class="sec"><div class="note">${esc(c.note)}</div></div>` : ""}
-    <div class="src">Quoted from ${esc(c.src)}</div>
+    <div class="src">Quoted from ${esc(C.plans[c.plan].name)}${c.src.includes(" · ") ? " · " + esc(c.src.slice(c.src.indexOf(" · ") + 3)) : ""}</div>
   </article>
   <section class="ask" aria-labelledby="q">
     <h3 id="q">${esc(QUESTIONS[c.q])}</h3>
@@ -389,10 +427,10 @@ function about(){
   return `<div class="panel" style="display:flex;flex-direction:column;gap:12px">
     <h2 style="font-size:1.4rem">About these cards</h2>
     <p>There is one card for each theme, consultation category or focus area in the five masterplans, plus the vision of each plan and of the Urban Development Framework. ${cards.length} cards in all.</p>
-    <p>Issue and response text on every card is quoted from the validation drafts, including their spelling and numbering. A card only pairs issues with responses where the document itself places them together: Environment issues with the actions Appendix G names, Transport key issues with the strategic directions of the same focus area, and Social and Landscape issues with the objectives in the same theme chapter. ${v.checked ? `All plan text was checked word for word against the source documents (${v.checked.toLocaleString("en-GB")} text segments, ${v.failed} not found).` : ""}</p>
+    <p>Issue and response text on every card is quoted from the validation drafts, including their spelling and numbering. A card only pairs issues with responses where the document itself places them together: Environment issues with the actions Appendix G names, Transport issues with the actions Annex 01 names, and Social and Landscape issues with the objectives in the same theme chapter. ${v.checked ? `All plan text was checked word for word against the source documents (${v.checked.toLocaleString("en-GB")} text segments, ${v.failed} not found).` : ""}</p>
     <p>Answers are stored with your group, not your name, and everyone with access to this page can see the combined results. Facilitators with edit access can lead the room: participants who leave “Follow the facilitator” on move to the same card.${window.claude && window.claude.__web ? ' On this web version, facilitators sign in at <a href="../facilitator.html">the facilitator page</a>.' : ""}</p>
     <h3 style="font-size:1rem">Source documents</h3>
-    <ul>${ORDER.map(k => `<li>${esc(C.plans[k].name)} · <span class="hint">${esc(C.plans[k].file)}</span></li>`).join("")}</ul>
+    <ul>${ORDER.map(k => `<li>${esc(C.plans[k].name)}</li>`).join("")}</ul>
   </div>`;
 }
 
@@ -439,6 +477,9 @@ function rewireLive(){
 S.follow = store.get("follow") !== "0";
 fetch("cards.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => {
   C = j; cards = C.cards; cards.forEach(c => byId[c.id] = c);
+  // Titles written in capitals (Landscape themes) are shown in sentence case: "Theme 1 – GREEN DEVELOPMENT" -> "Theme 1 – Green development".
+  const capsPart = s => /[A-Z]{3}/.test(s) && s === s.toUpperCase() ? s.charAt(0) + s.slice(1).toLowerCase() : s;
+  cards.forEach(c => { c.title = c.title.split(" – ").map(capsPart).join(" – "); if (c.theme) c.theme = c.theme.split(": ").map(capsPart).join(": "); });
   ORDER.forEach(k => S.idx[k] = 0);
   route();
 }).catch(err => { $("#app").innerHTML = `<p class="hint">The cards didn't load (${esc(err.message)}). Reload to try again.</p>`; });

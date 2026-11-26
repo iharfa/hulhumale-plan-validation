@@ -36,14 +36,12 @@ const RS = {plan: "EMP", weak: false};
 
 /* ---------- section sub-navigation ---------- */
 const SECTIONS = {
-  grouped: [["grouped", "How the issues were grouped"], ["public-issues", "Every issue and session note"]],
-  "public-issues": "grouped",
   overview: [["overview", "Vision & hierarchy"], ["browse", "Browse a plan"], ["search", "Search all plans"], ["flow", "Each plan's own issue lists"]],
   browse: "overview", search: "overview", flow: "overview",
   say: [["say", "How to take part"], ["comments", "All comments"]],
   comments: "say",
 };
-const PARENT = {"public-issues": "grouped", browse: "overview", search: "overview", flow: "overview", comments: "say", engagement: "told"};
+const PARENT = {browse: "overview", search: "overview", flow: "overview", comments: "say", engagement: "told"};
 function subnavHTML(view){
   let items = SECTIONS[view]; if (typeof items === "string") items = SECTIONS[items];
   if (!items) return "";
@@ -55,8 +53,7 @@ render = function(){
   const sec = document.querySelector("#app > section.view");
   const sn = subnavHTML(S.view);
   if (sec && sn) sec.insertAdjacentHTML("afterbegin", sn);
-  const top = PARENT[S.view] || S.view;
-  document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + top ? "page" : "false"));
+  window.markNav?.(S.view === "engagement" ? "told" : S.view);
 };
 
 /* ---------- link helpers ---------- */
@@ -109,7 +106,7 @@ function vTold(){
   return `<div><div class="eyebrow">Step 1</div><h2 style="font-size:1.6rem">What you told us</h2>
     <p class="lede">Six sessions were held in October 2025 for the Social, Landscape, Transport and Environment plans. The notes taken at each session are below, exactly as recorded.</p></div>
   <div class="meet-grid">${FB.meetings.map(m => { const n = FB.raw.filter(r => r.meeting === m.key).length;
-    return `<div class="meet"><h4>${esc(MEET_SHORT[m.key])}</h4><div class="muted">${esc(m.date)}</div><div>${esc(m.participants)}</div><div class="muted">${n} notes recorded</div><button class="linkbtn" data-fbmeet="${m.key}">Read this session's notes</button></div>`; }).join("")}</div>
+    return `<div class="meet"><h4>${esc(MEET_SHORT[m.key])}</h4><div class="muted">${esc(m.date)}</div><div>${esc(m.participants)}</div><div class="muted">${n} notes recorded</div></div>`; }).join("")}</div>
   <section class="tier"><div class="tier-label"><h3>What the analysis found</h3><span class="muted">${esc(FB.sources.analysis)}</span></div>
     <div class="ana"><div class="panel"><h4 style="margin:0 0 10px;font-family:var(--f-display)">${esc(A.totalIssues)} · by plan</h4><div class="bars">${A.byPlan.map(b => `<div class="barrow"><span>${esc(b.label)}</span><div class="track"><span style="width:${b.count / maxc * 100}%"></span></div><b>${b.count}</b></div>`).join("")}</div>
       <p class="muted" style="font-size:.8rem;margin:10px 0 0">${esc(A.crossCutting)}. “Others” are issues the analysis says cannot be tackled within the four plans.</p></div>
@@ -126,7 +123,7 @@ function vGrouped(){
   <div class="legend"><span>Sessions → groups → sub-groups. Band width = number of times a session raised an issue in that group.</span><span>Click a box or band to list the issues.</span></div>
   <div id="gsflowlist"></div>
   ${groupingSection(false)}
-  <div class="toolbar"><a class="btn ghost" href="#public-issues">Browse every issue and session note</a><a class="btn" href="#respond">Next: how the plans respond →</a></div>`;
+  <div class="toolbar"><a class="btn" href="#respond">Next: how the plans respond →</a></div>`;
 }
 function drawGroupedFlow(){
   const box = $("#gsflow"); if (!box) return;
@@ -147,7 +144,7 @@ function drawGroupedFlow(){
 }
 function listIssues(target, sel, title, extra){
   const ids = [...new Set(sel.map(s => s.c))];
-  $(target).innerHTML = `<div class="flow-list"><h3>${esc(title)} <span class="muted">· ${ids.length} collated issue${ids.length === 1 ? "" : "s"}</span></h3><ol>${ids.map(id => `<li><button data-fbopen="${id}">${esc(FBI.get(id).summary)}</button>${extra ? extra(id, sel.filter(s => s.c === id)) : ` <span class="muted" style="font-size:.8rem">${esc(SUBS[FBI.get(id).group.sub].name)}</span>`}</li>`).join("")}</ol></div>`;
+  $(target).innerHTML = `<div class="flow-list"><h3>${esc(title)} <span class="muted">· ${ids.length} collated issue${ids.length === 1 ? "" : "s"}</span></h3><ol>${ids.map(id => `<li><span class="iss-name">${esc(FBI.get(id).summary)}</span>${extra ? extra(id, sel.filter(s => s.c === id)) : ` <span class="muted" style="font-size:.8rem">${esc(SUBS[FBI.get(id).group.sub].name)}</span>`}</li>`).join("")}</ol></div>`;
 }
 
 /* ---------- How the plans respond ---------- */
@@ -156,10 +153,9 @@ function vRespond(){
   const btn = PLAN_ORDER.map(p => `<button data-p="${p}" style="--pc:var(--${p.toLowerCase()})" aria-pressed="${p === RS.plan}" data-rsplan="${p}">${SHORT[p]}</button>`).join("");
   return `<div><div class="eyebrow">Step 3</div><h2 style="font-size:1.6rem">How the plans respond</h2>
     <p class="lede">Follow each group of issues into the themes of the five master plans, and then into the objectives, strategies or actions that respond to them.</p></div>
-  <div class="callout">No document maps the collated issues to plan objectives, strategies or actions. Apart from three Environment issues whose wording the plan repeats, these links are <b>proposed</b> by shared words, or are <b>related content</b> found in the detail of a plan response (its sub-actions, KPIs or outputs) through groups of related words, such as heat with shade, canopy and cooling. All need confirming by the plan teams; the list under each diagram marks every link and shows its evidence. Hover over any box to follow its chain; click it to list what's behind it. <label style="margin-left:8px"><input type="checkbox" id="rsweak" ${RS.weak ? "checked" : ""}> Include weak matches</label></div>
   <section class="tier"><div class="tier-label"><h3>All five plans</h3><span class="muted">groups → sub-groups → master plan themes</span></div>
     <div class="flow-box" id="masterflow"></div>
-    <div class="legend"><span>Band width = issue–response links.</span><span>Each band takes the colour of the box it leaves, so you can follow a group into its sub-groups and on into the plans.</span><span>Grey = nothing in any plan matches, even in related words.</span></div>
+    <div class="legend"><span>Band width = issue–response links.</span><span>Each band takes the colour of the box it leaves, so you can follow a group into its sub-groups and on into the plans.</span></div>
     <div id="masterlist"></div></section>
   <section class="tier"><div class="tier-label"><h3>One plan in detail</h3><span class="muted">sub-groups → themes → objectives, strategies or actions</span></div>
     <div class="seg" role="group" aria-label="Choose a plan">${btn}</div>
@@ -208,7 +204,7 @@ function drawPlan(){
       segs.push({col: 1, from: n._theme.id, to: x.r, style: x.style, c: c.id, r: x.r});
     });
   });
-  $("#plansummary").textContent = `${FB.planNames[k]}: ${nIss} collated issues connect to its responses. ${nGap ? `${nGap} more ${nGap === 1 ? "was" : "were"} tagged to this plan by the engagement team, but nothing in the plan matches ${nGap === 1 ? "it" : "them"}, even in related words.` : "Every issue tagged to this plan has at least one matching or related response."}`;
+  $("#plansummary").textContent = `${FB.planNames[k]}: ${nIss} collated issue${nIss === 1 ? "" : "s"} connect${nIss === 1 ? "s" : ""} to its responses.`;
   const resp = [...new Set(segs.filter(s => s.col === 1).map(s => s.to))].map(id => { const n = N.get(id); return {id, label: `${n.code ? n.code + " " : ""}${n.title || n.text}`, color: tcolor(n), th: n._theme._ci}; }).sort((a, b) => a.th - b.th || a.label.localeCompare(b.label, undefined, {numeric: true}));
   const cols = [
     FB.grouping.groups.flatMap(g => g.subs.map(sb => ({id: sb.key, label: sb.name, color: GCOL(g)}))),
@@ -226,7 +222,6 @@ function vSay(){
     <p class="lede">This workshop is to check two things: whether the issues you raised were captured and grouped correctly, and whether the master plans respond to them.</p></div>
   <div class="steps">
     <div class="step"><h3>Rate the plans, card by card</h3><p>One card for each theme or issue category in the plans. Answer one question per card on your phone: Yes, Partly, No or Not sure.</p><a class="btn" href="cards/">Open the validation cards</a></div>
-    <div class="step"><h3>Comment on a specific issue</h3><p>Open any collated issue and use the comment box under it. Say if it was captured wrongly or if a plan is missing a response.</p><a class="btn ghost" href="#public-issues">Find an issue</a></div>
     <div class="step"><h3>Comment on a plan objective or action</h3><p>Browse any plan and comment on an objective, strategy or action directly.</p><a class="btn ghost" href="#browse">Browse a plan</a></div>
     <div class="step"><h3>See what others said</h3><p>All comments in one list, with the issue or plan item each one is about.</p><a class="btn ghost" href="#comments">All comments</a></div>
   </div>`;

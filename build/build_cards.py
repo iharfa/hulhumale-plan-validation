@@ -93,8 +93,12 @@ add(id='EMP-pressures', plan='EMP', q='address', title='Key environmental pressu
     pairs=[{'a': i['title'], 'ad': i['text'], 'b': i['fields']['EMP response']} for i in pres],
     pairsLabel=['Pressure and context', 'EMP response'], src=p['file'] + ' · Section 2.6')
 
-# TMP: one card per focus area
+# TMP: vision and goals, then one card per focus area. Issues are those Annex 01 says the focus area's actions address.
 p = P['TMP']
+if p['vision']:
+    add(id='TMP-vision', plan='TMP', q='vision', title='Vision and goals', said=[], saidLabel='',
+        props=[{'code': v['label'], 't': v['text']} for v in p['vision']], propLabel='The Transport Master Plan sets out',
+        src=p['file'] + ' · Chapter 2A')
 for t in p['themes']:
     focus = []
     for o in t['children']:
@@ -102,13 +106,13 @@ for t in p['themes']:
         if f not in focus: focus.append(f)
     for f in focus:
         sds = [o for o in t['children'] if o['fields']['Focus area'] == f]
-        sd_ids = {o['id'] for o in sds}
-        iss = [i for i in p['issues'] if set(i['links']) & sd_ids]
+        ids = {o['id'] for o in sds} | {a['id'] for o in sds for a in o['children']}
+        iss = [i for i in p['issues'] if set(i['links']) & ids]
         add(id=f"TMP-{t['id'].split(':')[1]}-{f.split(' – ')[0].replace(' ', '')}", plan='TMP', q='address',
             title=f, theme=f"{t['code']}: {t['title']}",
-            said=[{'t': i['title'], 'g': i.get('sd', '')} for i in iss], saidLabel='Key issues (Chapter 5)',
+            said=[{'t': i['title'], 'g': i['group']} for i in iss], saidLabel='Issues these actions address (Chapter 3A, as mapped in Annex 01)',
             props=[prop(o) for o in sds], propLabel='Strategic directions and actions (Chapter 6)',
-            src=p['file'] + ' · Chapters 5 and 6')
+            src=p['file'] + ' · Chapters 3A and 6, Annex 01')
 
 out = {'cards': cards, 'plans': {k: {'name': P[k]['name'], 'file': P[k]['file']} for k in P}, 'verification': d.get('verification')}
 json.dump(out, open(sys.argv[2], 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
