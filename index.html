@@ -740,7 +740,7 @@ after.comments = () => {
   $("#csv")?.addEventListener("click", exportCSV);
 };
 async function exportCSV(){
-  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const q = v => { let s = String(v ?? ""); if (/^[=+\-@]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };   // a leading = + - @ would run as a spreadsheet formula
   const rows = [["created_at", "plan", "target_id", "target_kind", "target_text", "comment_type", "comment", "author", "status", "similar_items"]];
   comments.forEach(c => { const t = N.get(c.target);
     rows.push([c.createdAt, c.plan, c.target, c.targetKind, t ? (t.kind === "issue" ? issueLabel(t) : nodeText(t)) : "", KINDS[c.kind] || c.kind, c.text, names[c.author] || c.author, STATUS[c.status || "open"], (c.matches || []).map(m => m.id).join(" ")]); });

@@ -8,9 +8,16 @@ const { neon } = require("@neondatabase/serverless");
 const DB_URL = process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
 const FAC_KEY = process.env.FACILITATOR_KEY || "";
 const MAX_BODY = 60000;
-const MAX_DOCS = 20000;
+// Per-collection limits, enforced in the same SQL statement as the write. The byte budget keeps a full
+// list read (GET without id) well under the platform's ~4.5 MB response limit, however many anonymous
+// identities write to it.
+const CAPS = {
+  comments: { docs: 5000, bytes: 3000000 },
+  responses: { docs: 2000, bytes: 3000000 },
+  live: { docs: 1, bytes: 10000 },
+};
 
-const sql = DB_URL ? neon(DB_URL) : null;
+let sql = DB_URL ? neon(DB_URL) : null;
 let ready = null;   // one schema check per warm function instance
 function ensureSchema() {
   if (!ready) {
@@ -24,7 +31,20 @@ function ensureSchema() {
 const db = {
   async get(col, id) { const r = await sql.query("select data from hpv_docs where col = $1 and id = $2", [col, id]); return r.length ? r[0].data : null; },
   async list(col) { return sql.query("select id, data from hpv_docs where col = $1 order by updated_at", [col]); },
-  async count(col) { const r = await sql.query("select count(*)::int as n from hpv_docs where col = $1", [col]); return r[0].n; },
+  // Insert or update one document only if the collection stays within its row and byte caps.
+  // Returns false (nothing written) when the write would exceed them.
+  async putCapped(col, id, data) {
+    const cap = CAPS[col], json = JSON.stringify(data);
+    const r = await sql.query(`insert into hpv_docs (col, id, data, updated_at)
+      select $1, $2, $3::jsonb, now()
+      where (exists (select 1 from hpv_docs where col = $1 and id = $2)
+             or (select count(*) from hpv_docs where col = $1) < $4)
+        and (select coalesce(sum(octet_length(data::text)), 0) from hpv_docs where col = $1 and id <> $2)
+            + $6 <= $5
+      on conflict (col, id) do update set data = excluded.data, updated_at = now()
+      returning id`, [col, id, json, cap.docs, cap.bytes, Buffer.byteLength(json)]);
+    return r.length > 0;
+  },
   async put(col, id, data) {
     await sql.query(`insert into hpv_docs (col, id, data, updated_at) values ($1, $2, $3::jsonb, now())
       on conflict (col, id) do update set data = excluded.data, updated_at = now()`, [col, id, JSON.stringify(data)]);
@@ -148,9 +168,28 @@ const RULES = {
 };
 
 // Slow down passcode guessing: after 10 wrong facilitator keys from one address in 10 minutes,
-// further attempts get 429 until the window passes. This lives in one warm instance only, so it
-// stops casual guessing; a long random FACILITATOR_KEY is still the real protection.
+// further key checks from that address are refused until the window passes. This lives in one warm
+// instance only, so it stops casual guessing; a long random FACILITATOR_KEY is the real protection.
+//
+// Devices that have already signed in as facilitator are remembered (collection "_facdev", keyed by
+// participant id, never readable through the API). While an address is locked, a remembered device
+// still has its key checked, so participants sharing the venue's network cannot lock the facilitator
+// out by typing wrong passcodes; new devices and new guesses from that address stay blocked.
 const FAIL_WINDOW = 10 * 60 * 1000, FAIL_LIMIT = 10, fails = new Map();
+const TRUSTED_COL = "_facdev", trusted = new Set();
+async function isTrustedDevice(me) {
+  if (!me || !sql) return false;
+  if (trusted.has(me)) return true;
+  await ensureSchema();
+  if (await db.get(TRUSTED_COL, me)) { trusted.add(me); return true; }
+  return false;
+}
+async function rememberDevice(me) {
+  if (!me || !sql || trusted.has(me)) return;
+  await ensureSchema();
+  await db.put(TRUSTED_COL, me, { at: new Date().toISOString() });
+  trusted.add(me);
+}
 const clientIp = req => String(req.headers["x-real-ip"] || req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
 function lockedOut(ip) {
   const f = fails.get(ip);
@@ -176,17 +215,24 @@ module.exports = async (req, res) => {
   if (token && !/^[A-Za-z0-9_-]{16,64}$/.test(token)) return deny(res, 400, "invalid_participant");
   const me = token ? participantId(token) : null;
   const ip = clientIp(req);
-  // While an address is locked out its key is not checked at all, so the request carries on as an
-  // ordinary participant. Pages poll with whatever key is stored, so a stale key never breaks the site.
+  // While an address is locked out, keys are only checked for devices that have signed in as
+  // facilitator before; any other request carries on as an ordinary participant. Pages poll with
+  // whatever key is stored, so a stale key never breaks the site.
   const triedKey = !!req.headers["x-facilitator-key"];
   const locked = triedKey && lockedOut(ip);
-  const fac = !locked && isFacilitator(req);
-  if (triedKey && !locked && !fac && FAC_KEY) noteFail(ip);
+  let fac = false;
+  try {
+    if (!triedKey) fac = false;
+    else if (!locked) {
+      fac = isFacilitator(req);
+      if (fac) await rememberDevice(me); else if (FAC_KEY) noteFail(ip);
+    } else if (await isTrustedDevice(me)) fac = isFacilitator(req);
+  } catch (e) { console.error(e); }
   const enabled = !!sql;
 
   if (col === "_status") {
     if (req.method !== "GET") return deny(res, 405, "not_allowed");
-    if (locked) return deny(res, 429, "too_many_attempts");
+    if (locked && !fac) return deny(res, 429, "too_many_attempts");
     return res.json({ enabled, facilitator: fac, facilitatorConfigured: !!FAC_KEY, me });
   }
   if (!enabled) return deny(res, 503, "not_configured");
@@ -210,15 +256,14 @@ module.exports = async (req, res) => {
     if (req.method === "POST") {
       if (!rule.add) return deny(res, 405, "not_allowed");
       const doc = rule.add(me, body, fac);   // validate before touching the database
-      if ((await db.count(col)) >= MAX_DOCS) return deny(res, 507, "store_full");
       const newId = Date.now().toString(36) + "-" + crypto.randomBytes(5).toString("hex");
-      await db.put(col, newId, doc);
+      if (!(await db.putCapped(col, newId, doc))) return deny(res, 507, "store_full");
       return res.status(201).json({ id: newId });
     }
     if (id == null) return deny(res, 400, "id_required");
     if (req.method === "PUT") {
       if (!rule.set) return deny(res, 405, "not_allowed");
-      await db.put(col, id, rule.set(me, id, body, fac));
+      if (!(await db.putCapped(col, id, rule.set(me, id, body, fac)))) return deny(res, 507, "store_full");
       return res.json({ id });
     }
     const old = await db.get(col, id);
@@ -244,3 +289,5 @@ module.exports = async (req, res) => {
 
 // Exposed for the local checks in build/test_store.js.
 module.exports._rules = RULES;
+module.exports._caps = CAPS;
+module.exports._setSqlForTest = s => { sql = s; ready = null; trusted.clear(); fails.clear(); };

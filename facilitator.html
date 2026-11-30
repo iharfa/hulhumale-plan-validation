@@ -37,8 +37,22 @@ button.theme-toggle{display:inline-flex;align-items:center;gap:6px;white-space:n
 <script>
 const msg = document.getElementById("msg");
 const setMsg = (t, ok) => { msg.textContent = t; msg.className = "msg " + (ok ? "ok" : "bad"); };
+// The same anonymous browser id the other pages use (shim.js). Sending it lets the server remember this
+// device after a successful sign-in, so the facilitator stays signed in even if someone on the same
+// network triggers the wrong-passcode lockout.
+function participantToken(){
+  let t = null;
+  try { t = localStorage.getItem("hpv_participant"); } catch {}
+  if (!t || !/^[A-Za-z0-9_-]{16,64}$/.test(t)){
+    const b = new Uint8Array(24); crypto.getRandomValues(b);
+    t = btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    try { localStorage.setItem("hpv_participant", t); } catch {}
+  }
+  return t;
+}
 async function check(key){
-  const r = await fetch("/api/store?col=_status", {headers: key ? {"x-facilitator-key": key} : {}, cache: "no-store"});
+  const headers = Object.assign({"x-participant": participantToken()}, key ? {"x-facilitator-key": key} : {});
+  const r = await fetch("/api/store?col=_status", {headers, cache: "no-store"});
   if (r.status === 429) return {locked: true};
   return r.json();
 }

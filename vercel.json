@@ -29,7 +29,7 @@
       ]
     },
     {
-      "source": "/(data|feedback).json",
+      "source": "/data.json",
       "headers": [
         {
           "key": "Cache-Control",

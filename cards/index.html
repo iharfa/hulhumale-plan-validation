@@ -413,7 +413,7 @@ function wireResults(){
   ["rplan", "rgroup", "rsort"].forEach(id => $("#" + id).addEventListener("change", e => { S[id] = e.target.value; render(); }));
   document.querySelectorAll("[data-ropen]").forEach(d => d.addEventListener("toggle", () => S.open["r:" + d.dataset.ropen] = d.open));
   $("#csv")?.addEventListener("click", async () => {
-    const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const q = v => { let s = String(v ?? ""); if (/^[=+\-@]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };   // a leading = + - @ would run as a spreadsheet formula
     const rows = [["participant", "group", "plan", "card_id", "card_title", "question", "answer", "comment", "conflict_with", "saved_at"]];
     all.forEach((d, n) => cards.forEach(c => { const a = d["a_" + c.id]; if (!a) return;
       rows.push(["P" + (n + 1), d.group || "", C.plans[c.plan].name, c.id, c.title, QUESTIONS[c.q], a.r ? RATES.find(x => x[0] === a.r)[1] : "", a.txt || "", a.conflict ? C.plans[a.conflictPlan]?.name || "" : "", a.at || ""]); }));
