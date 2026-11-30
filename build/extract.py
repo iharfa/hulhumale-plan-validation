@@ -13,7 +13,7 @@ FILES = {
     'SDMP': '2026.11.05 - Social Development Masterplan- V8 Final Draft for Validation',
     'TMP': 'Hulhumale Transport Masterplan.V3.Validation',
     'EMP': '2026.10.14 - Environment Master Plan - V3 Final Draft for Vaidation',
-    'LMP': 'LDM_V2',
+    'LMP': '2026 11 28 Landscape Design Masterplan',
 }
 
 def lines_of(k):
@@ -588,47 +588,74 @@ def do_emp():
     })
 
 # ---------------------------------------------------------------- LMP
+# Landscape Design Masterplan (28 November 2026). Chapter 5 tables the major issues with their impacts;
+# Chapters 6 to 9 are the four themes, each with an overview, Key Issues, objectives (e.g. 6.3.1) with
+# titled actions (e.g. 6.3.1.1), and an implementation table (lead and supporting teams). Chapter 8 is
+# written without heading styles, so headings are matched by their text, with or without "#".
 def do_lmp():
     L = lines_of('LMP')
     def idx(s, start=0, starts=False):
         for i in range(start, len(L)):
             if (L[i].startswith(s) if starts else L[i] == s): return i
         raise KeyError(s)
-    iv = idx('Vision – ', 0, True)
-    vision = [{'label': 'Vision', 'text': L[iv], 'loc': 'Chapter 3'}, {'label': 'Vision', 'text': L[iv + 1], 'loc': 'Chapter 3'},
-              {'label': 'Mission', 'text': L[iv + 2], 'loc': 'Chapter 3'}]
-    im = idx('- Major issues:')
-    major = []
-    j = im + 1
-    while L[j].startswith('- '):
-        major.append(L[j][2:]); j += 1
+    plain = lambda l: re.sub(r'^#+ ', '', l)
+
+    # Vision and mission (Chapter 3)
+    i3 = idx('# Chapter 3 Introduction', 0, True)
+    iv = idx('Vision', i3); im = idx('Mission', i3)
+    vision = [{'label': 'Vision', 'text': L[iv + 1], 'loc': 'Chapter 3'}]
+    if im > iv + 2: vision.append({'label': 'Vision', 'text': L[iv + 2], 'loc': 'Chapter 3'})
+    vision.append({'label': 'Mission', 'text': L[im + 1], 'loc': 'Chapter 3'})
+
+    # Major issues and their impacts (Chapter 5, section 5.4 table)
+    i54 = idx('5.4 Major issues', 0, True)
+    issues = []; j = i54 + 1; intable = False
+    while j < len(L):
+        l = L[j]; j += 1
+        if l.startswith('[TABLE'): intable = True; continue
+        if l == '[/TABLE]': break
+        if not intable: continue
+        c = cells(l)
+        if c[0] == 'Key Issue' or len(c) < 2 or not c[0]: continue
+        title = re.sub(r'\s+', ' ', re.sub(r'\s+/\s+', ' ', c[0])).strip()
+        impact = '\n'.join(x.strip() for x in c[1].split(' / ') if x.strip())
+        issues.append({'id': f'LMP:m{len(issues)+1}', 'group': 'Major issues (Chapter 5)', 'title': title, 'text': impact, 'links': [], 'basis': 'none',
+                       'loc': 'Chapter 5 > 5.4 Major issues Identified from Existing Landscape'})
+    while j < len(L) and not L[j]: j += 1
     consolidation = L[j]
-    exec_themes = [strip_bullet(l) for l in L if l.startswith('- ') and ' – ' in l and l[2:].split(' – ')[0] in ('Enhancing Pedestrian Experience', 'Green Development', 'Green Forest', 'Green Economic Activation')]
-    issues = [{'id': f'LMP:m{n+1}', 'group': 'Major issues (Chapter 5)', 'title': t, 'text': '', 'links': [], 'basis': 'none',
-               'loc': 'Chapter 5 Existing Landscape and Open Space Assessment'} for n, t in enumerate(major)]
-    themes = []; th = None; sec = None; ob = None; act = None; mode = None
+
+    # Themes (Chapters 6 to 9)
+    themes = []; th = None; sec = None; ob = None; act = None; intable = False
     for l in L[j + 1:]:
-        m = re.match(r'^# (?:Chapter|CHAPTER) (\d+) THEME (\d) – (.+)$', l)
+        p = plain(l)
+        if re.match(r'^(?:Chapter|CHAPTER) \d+ (?:CONCLUSION|Conclusion)', p): break
+        m = re.match(r'^(?:Chapter|CHAPTER) (\d+) THEME (\d) – (.+)$', p)
         if m:
             ch, n = int(m.group(1)), int(m.group(2))
             th = node(f'LMP:t{n}', 'theme', f'Theme {n}', m.group(3), '', loc=f'Chapter {ch} Theme {n}')
             themes.append(th); sec = 'overview'; ob = None; act = None; continue
         if th is None: continue
-        mh = re.match(r'^#+ \d+\.\d+ (.+)$', l)
-        if mh and not l.startswith('## Objective'):
-            h = mh.group(1).lower()
-            sec = 'overview' if 'overview' in h else 'issues' if 'key issues' in h else 'objectives' if h == 'objectives' else 'matrix' if 'implementation' in h else h
-            ob = None if sec != 'objectives' else ob; act = None
+        if l.startswith('[TABLE'): intable = True; continue
+        if l == '[/TABLE]': intable = False; continue
+        if intable:
+            c = cells(l)
+            if c[0] == 'Lead': continue
+            if len(c) >= 2:
+                th['fields']['Lead'] = c[0]; th['fields']['Internal supporting teams'] = c[1]
             continue
-        mo = re.match(r'^## Objective (\d+\.\d+\.\d+) (.+)$', l)
+        mo = re.match(r'^Objective (\d+\.\d+\.\d+) (.+)$', p)
         if mo:
             ob = node(f'LMP:o{mo.group(1)}', 'objective', f'Objective {mo.group(1)}', mo.group(2), '', loc=f"{th['loc']} > Objective {mo.group(1)}")
-            th['children'].append(ob); act = None; continue
-        ma = re.match(r'^### Action (\d+\.\d+\.\d+\.\d+)$', l)
-        if ma:
-            act = node(f'LMP:a{ma.group(1)}', 'action', f'Action {ma.group(1)}', '', '', loc=f"{th['loc']} > Action {ma.group(1)}")
-            ob['children'].append(act); mode = 'title'; continue
-        if l == '#### Sub-actions': mode = 'sub'; continue
+            th['children'].append(ob); act = None; sec = 'objectives'; continue
+        ma = re.match(r'^Action (\d+\.\d+\.\d+\.\d+) (.+)$', p)
+        if ma and ob is not None:
+            act = node(f'LMP:a{ma.group(1)}', 'action', f'Action {ma.group(1)}', ma.group(2), '', loc=f"{th['loc']} > Action {ma.group(1)}")
+            ob['children'].append(act); continue
+        mh = re.match(r'^\d+\.\d+ (.+)$', p)
+        if mh:
+            h = mh.group(1).lower()
+            sec = 'overview' if 'overview' in h else 'issues' if 'key issues' in h else 'objectives' if h == 'objectives' else 'matrix' if 'implementation' in h else h
+            ob = None; act = None; continue
         if not l: continue
         if sec == 'overview': th['text'] = (th['text'] + '\n' + l).strip()
         elif sec == 'issues':
@@ -637,35 +664,39 @@ def do_lmp():
             issues.append({'id': f'LMP:i{len(issues)+1}', 'group': f"{th['code']} – {th['title']}", 'title': l, 'text': '', 'links': [th['id']],
                            'basis': 'theme', 'loc': f"{th['loc']} > Key Issues"})
         elif sec == 'objectives':
-            if act is None and ob is not None: ob['text'] = (ob['text'] + '\n' + l).strip()
-            elif act is not None:
-                t = strip_head(l)
-                if mode == 'title' and not act['title']: act['title'] = t
-                elif mode == 'title': act['text'] = (act['text'] + '\n' + t).strip()
-                elif mode == 'sub':
-                    t2 = strip_bullet(t); sm = re.match(r'^(\d+\.\d+\.\d+\.\d+\.\d+)\s+(.*)$', t2)
-                    if sm: act['children'].append(node(f"LMP:s{sm.group(1)}", 'subaction', sm.group(1), '', sm.group(2), loc=act['loc']))
-                    else: act['children'].append(node(f"{act['id']}.x{len(act['children'])+1}", 'subaction', '', '', t2, loc=act['loc']))
-        elif sec == 'matrix': th['fields'].setdefault('Implementation matrix', []).append(l)
+            if act is not None: act['text'] = (act['text'] + '\n' + l).strip()
+            elif ob is not None: ob['text'] = (ob['text'] + '\n' + l).strip()
+        elif sec == 'matrix': th['fields']['Implementation'] = (th['fields'].get('Implementation', '') + '\n' + l).strip()
+
+    # Executive summary themes table, as written
+    ie = idx('# Chapter 1 Executive Summary'); i2 = idx('# Chapter 2 Structure of the report')
+    exec_rows = [cells(l) for l in L[ie:i2] if ' | ' in l]
+    exec_names = [c[0] for c in exec_rows]
+    for n, t in enumerate(themes):
+        if n < len(exec_names) and exec_names[n].lower() != t['title'].lower():
+            note('LMP', f'The Executive Summary names {t["code"]} "{exec_names[n]}", while its chapter heading names it "{t["title"]}".')
     for t in themes:
+        if not any(i['links'] == [t['id']] for i in issues): note('LMP', f'{t["code"]} lists no Key Issues.')
         for o in t['children']:
-            for a in o['children']:
-                for s in a['children']:
-                    if not s['code']:
-                        note('LMP', f"A sub-action under {a['code']} has no number.", s['text'][:90])
-                    elif not s['code'].startswith(a['code'].split(' ')[1]):
-                        note('LMP', f"Sub-action {s['code']} sits under {a['code']} but is numbered for a different action.", s['text'][:90])
-    note('LMP', 'The Executive Summary names Theme 3 "Green Forest", while the Chapter 8 heading names it "URBAN TREE NETWORK".')
-    note('LMP', 'The Theme 1 Implementation matrix says "[separate attachment]"; the attachment was not part of the files provided.')
-    note('LMP', 'The cover table points to an "Actions and issues excel doc" that was not part of the files provided.')
-    note('LMP', 'The 16 Major issues in Chapter 5 are stated to be "consolidated and classified into four strategic themes", but each theme chapter lists its own Key Issues in different wording. The tool shows both and links only the theme-chapter Key Issues to themes.')
+            if not o['children']: note('LMP', f'{o["code"]} ({t["code"]}) has no actions.')
+    empty = [L[k] for k in range(idx('# Chapter 5', 0, True) + 1, i54) if re.match(r'^5\.\d ', L[k]) and (k + 1 >= len(L) or re.match(r'^5\.\d ', L[k + 1]))]
+    if empty: note('LMP', 'Chapter 5 has section headings with no text under them: ' + '; '.join(empty) + '.')
+    nums = [L[k].split(' ')[0] for k in range(i54) if re.match(r'^5\.\d ', L[k])]
+    dup = sorted({x for x in nums if nums.count(x) > 1})
+    if dup: note('LMP', f'Chapter 5 uses the section number {", ".join(dup)} twice.')
+    ith = idx('Themes', i3)
+    if ith + 1 < len(L) and L[ith + 1].startswith('#'): note('LMP', 'Chapter 3 has a "Themes" heading with no text under it.')
+
     plans.append({
         'key': 'LMP', 'name': 'Landscape Masterplan', 'file': FILES['LMP'] + '.docx', 'level': 2,
-        'labels': {'theme': 'Theme', 'objective': 'Objective', 'action': 'Action', 'subaction': 'Sub-action'},
-        'vision': vision, 'about': exec_themes, 'consultation': [L[idx('Stakeholder consultations were conducted with relevant government authorities', 0, True)]],
+        'labels': {'theme': 'Theme', 'objective': 'Objective', 'action': 'Action'},
+        'vision': vision,
+        'about': [l for l in L[ie + 1:i2] if l.startswith('The Garden Island – Hulhumalé Landscape Masterplan provides')][:1],
+        'consultation': [l for l in L[idx('# Chapter 4 Methodology'):idx('# Chapter 5', 0, True)] if l.startswith('Stakeholder engagement undertaken')][:1],
         'themes': themes, 'issues': issues, 'linkMode': 'theme', 'linkQuote': consolidation,
         'linkNote': 'Each theme chapter lists its Key Issues followed by the objectives and actions for that theme. Issues link to the theme as a whole, not to individual actions.',
     })
+
 
 for f in (do_udf, do_udmp, do_sdmp, do_tmp, do_emp, do_lmp):
     f()

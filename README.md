@@ -45,7 +45,7 @@ node build/test_store.js
 
 For the cards, run `python build/build_cards.py data.json <tmp_cards.json>` and copy only that plan's cards into `cards/cards.json`, so the other plans' cards stay exactly as built from their documents.
 
-The Transport Master Plan was replaced this way with V3 (26 November 2026). In V3, Annex 01 maps each of its 33 issues to numbered Chapter 6 actions, so Transport issues now link to named actions.
+The Transport Master Plan was replaced this way with V3 (26 November 2026), and the Landscape Masterplan with the 28 November 2026 Landscape Design Masterplan (30 November 2026), which has four themes (Open green spaces, Urban rewilding, Enhancing pedestrian experience, Green economic activation) and no sub-actions. In V3, Annex 01 maps each of its 33 issues to numbered Chapter 6 actions, so Transport issues now link to named actions.
 
 Engagement data, from `stakeholder engagement, compiled data.xlsx` and the text of `2025.12.29 Engagement feedback analysis.pdf`:
 

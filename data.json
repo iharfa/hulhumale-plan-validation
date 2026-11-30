@@ -18191,173 +18191,76 @@
   {
    "key": "LMP",
    "name": "Landscape Masterplan",
-   "file": "LDM_V2.docx",
+   "file": "2026 11 28 Landscape Design Masterplan.docx",
    "level": 2,
    "labels": {
     "theme": "Theme",
     "objective": "Objective",
-    "action": "Action",
-    "subaction": "Sub-action"
+    "action": "Action"
    },
    "vision": [
     {
      "label": "Vision",
-     "text": "Vision – “Garden Island – A Resilient Blue-Green Hulhumalé’ for People, Nature, and Community.”",
+     "text": "Garden Island – A Resilient Blue-Green Hulhumalé’ for People, Nature, and Community.",
      "loc": "Chapter 3"
     },
     {
      "label": "Vision",
-     "text": "A vibrant island city where landscapes, parks, and public spaces are seamlessly integrated to create a healthy, walkable, climate-resilient, and inclusive urban environment that enhances wellbeing, strengthens Maldivian identity, supports biodiversity, and improves everyday life for all.",
+     "text": "A vibrant island city where landscapes are seamlessly woven into the urban fabric, enhancing biodiversity, celebrating local landscape identity, and creating a resilient environment that fosters community well-being and supports sustainable local opportunities.",
      "loc": "Chapter 3"
     },
     {
      "label": "Mission",
-     "text": "Mission – To transform Hulhumalé into a sustainable and people-centered Garden Island City through integrated landscape planning, blue-green infrastructure, placemaking, ecological enhancement, and inclusive public spaces that promote walkability, climate resilience, community wellbeing, and long-term urban sustainability.",
+     "text": "To create a greener, more inclusive, and vibrant urban environments by enhancing public open spaces, strengthening urban biodiversity and ecological resilience, improving pedestrian connectivity and accessibility, and fostering community-led economic opportunities through productive and sustainable landscapes.",
      "loc": "Chapter 3"
     }
    ],
    "about": [
-    "Enhancing Pedestrian Experience – creating a connected, safe, accessible, and comfortable pedestrian network.",
-    "Green Development – improving parks, public open spaces, waterfronts, recreational facilities, and neighbourhood landscapes.",
-    "Green Forest – strengthening urban forestry, biodiversity, ecological resilience, and blue-green infrastructure.",
-    "Green Economic Activation – supporting community markets, productive landscapes, and landscape-based economic opportunities."
+    "The Garden Island – Hulhumalé Landscape Masterplan provides a long-term framework to guide the planning, design, development, enhancement, and management of the city's landscape and open space network. Building upon the approved Land Use Plan and existing urban development strategies, the masterplan establishes a coordinated approach to creating a resilient, universally accessible, walkable, and environmentally sustainable city."
    ],
    "consultation": [
-    "Stakeholder consultations were conducted with relevant government authorities, technical agencies, NGOs, and community representatives to gather feedback on landscape-related issues and development priorities. Public concerns related to walkability, urban heat, lack of shade, limited recreational facilities, underutilized open spaces, maintenance challenges, accessibility barriers, and environmental sustainability were considered during the planning process."
+    "Stakeholder engagement undertaken identified several recurring issues affecting the performance of the existing open space network. These include underutilized public spaces, inconsistent landscape quality, limited activation of parks and community spaces, fragmented green connections, insufficient shade and user amenities, and varying maintenance standards across different locations. Stakeholders also highlighted the need for improved accessibility, greater community-oriented programming, and a more coordinated approach to the planning and management of landscape assets. While Hulhumalé possesses a substantial inventory of public open spaces, many of these assets are not currently achieving their full social, environmental, or economic potential."
    ],
    "themes": [
     {
      "id": "LMP:t1",
      "kind": "theme",
      "code": "Theme 1",
-     "title": "ENHANCING PEDESTRIAN EXPERIENCE",
-     "text": "A safe, accessible, and well-connected pedestrian environment is fundamental to creating a healthy, inclusive, and resilient city. Walking is the most sustainable and universally accessible mode of transport, supporting healthier lifestyles, reducing reliance on private vehicles, improving environmental quality, and strengthening social interaction within the public realm.\nAs Hulhumalé continues to grow in population and urban density, creating an attractive and comfortable pedestrian environment becomes increasingly important. While the city benefits from an extensive network of pedestrian pathways, parks, and public open spaces, several challenges continue to affect walkability, accessibility, thermal comfort, wayfinding, and the overall quality of the public realm.\nThis theme establishes a comprehensive framework for improving pedestrian movement throughout Hulhumalé by strengthening connectivity, enhancing accessibility, improving pedestrian comfort, creating a distinctive public realm identity, and establishing effective streetscape management practices. Collectively, these actions support the vision of transforming Hulhumalé into a walkable, climate-responsive, and people-centered Garden Island City.",
+     "title": "OPEN GREEN SPACES",
+     "text": "Public open spaces are fundamental to creating healthy, vibrant, and resilient communities. They provide opportunities for recreation, relaxation, social interaction, environmental enhancement, while contributing significantly to the overall quality of urban life.\nThis theme establishes a framework for strengthening Hulhumalé's public open space network by improving the quality and distribution of parks, enhancing recreational opportunities, promoting inclusive and age-friendly design, integrating environmental functions, and creating vibrant public spaces that encourage community interaction.",
      "fields": {
-      "Key issues introduction": "The preparation of the Landscape Masterplan identified several issues affecting the quality of the pedestrian environment throughout Hulhumalé.",
-      "Implementation matrix": [
-       "To ensure the successful implementation of Theme 1, actions shall be prioritized based on urgency, available resources, and their contribution towards achieving the Landscape Masterplan vision. Implementation should be coordinated across HDC divisions and relevant government agencies, with regular monitoring to evaluate progress and adapt implementation where required",
-       "[separate attachment]"
-      ]
+      "Key issues introduction": "The preparation of the Landscape Masterplan identified several issues affecting the quality and functionality of public open spaces throughout Hulhumalé.",
+      "Implementation": "The successful implementation of Theme 1 requires coordinated planning, investment, and management across HDC and relevant government agencies. Priority should be given to projects that improve equitable access to public open spaces, enhance recreational opportunities, strengthen environmental performance, and encourage greater community use. Implementation should be phased according to available resources, development priorities, and community needs, while maintaining flexibility to respond to future urban growth and changing recreational demands.",
+      "Lead": "Urban Planning and Development, Landscape Planning and Design, Social and Environment",
+      "Internal supporting teams": "Social and Environment, Central Operations, CSR, Construction Management, Surveying and Environment"
      },
      "children": [
       {
        "id": "LMP:o6.3.1",
        "kind": "objective",
        "code": "Objective 6.3.1",
-       "title": "Improve Connectivity and Walkability",
-       "text": "A connected pedestrian network forms the foundation of a livable and sustainable city. Safe, direct, and attractive walking routes encourage active mobility, strengthen neighborhood connectivity, improve public health, and reduce dependence on motorized transport. As Hulhumalé continues to develop, pedestrian movement should become increasingly integrated with parks, beaches, community facilities, commercial areas, and public transport.\nAlthough Hulhumalé possesses a comprehensive pedestrian network, discontinuous routes, conflicts with vehicles, inconsistent streetscape quality, and missing links reduce the effectiveness of the existing system. Addressing these challenges will establish a continuous pedestrian network that improves accessibility while encouraging walking as the preferred mode of travel for short-distance trips.",
+       "title": "Improve Existing Open Space Network",
+       "text": "The Land Use Plan identifies several locations for future parks and major public open spaces that will complement existing facilities such as Central Park. These parks should be developed as destination landscapes with distinctive identities, high-quality recreational facilities, attractive planting, and flexible public spaces capable of accommodating both everyday activities and large community events.",
        "fields": {},
        "children": [
         {
          "id": "LMP:a6.3.1.1",
          "kind": "action",
          "code": "Action 6.3.1.1",
-         "title": "Develop a Citywide Pedestrian Connectivity Network",
-         "text": "Develop an integrated pedestrian network that provides continuous, safe, and convenient connections between neighborhoods and key destinations throughout Hulhumalé.",
+         "title": "Develop Planned City Parks",
+         "text": "City parks and destination parks are designated green spaces that act as the primary recreational and social hubs of Hulhumalé, providing opportunities for recreation, flexible community event spaces, and everyday leisure. These parks also play a major role in improving the overall biodiversity and provide environmental benefits.",
          "fields": {},
-         "children": [
-          {
-           "id": "LMP:s6.3.1.1.1",
-           "kind": "subaction",
-           "code": "6.3.1.1.1",
-           "title": "",
-           "text": "Prepare a citywide pedestrian network plan identifying primary and secondary pedestrian corridors linking residential areas, parks, schools, commercial centers, transport hubs, beaches, and community facilities.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.1.1"
-          },
-          {
-           "id": "LMP:s6.3.1.1.2",
-           "kind": "subaction",
-           "code": "6.3.1.1.2",
-           "title": "",
-           "text": "Upgrade and complete missing pedestrian links to establish a continuous, accessible, and universally designed pedestrian network across Hulhumalé.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.1.1"
-          },
-          {
-           "id": "LMP:s6.3.1.1.3",
-           "kind": "subaction",
-           "code": "6.3.1.1.3",
-           "title": "",
-           "text": "Develop design standards for pedestrian pathways, including paving materials, universal accessibility, lighting, shading, landscaping, seating, drainage, wayfinding, and public amenities.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.1.1"
-          },
-          {
-           "id": "LMP:s6.3.1.1.4",
-           "kind": "subaction",
-           "code": "6.3.1.1.4",
-           "title": "",
-           "text": "Integrate pedestrian network improvements into future road, infrastructure, and urban development projects to ensure long-term connectivity.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.1.1"
-          },
-          {
-           "id": "LMP:s6.3.1.1.5",
-           "kind": "subaction",
-           "code": "6.3.1.1.5",
-           "title": "",
-           "text": "Promote interactive and smart crossing solutions, including enhanced signage, pavement markings, tactile paving, countdown signals, and other pedestrian-friendly technologies where appropriate.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.1.1"
-          }
-         ],
+         "children": [],
          "loc": "Chapter 6 Theme 1 > Action 6.3.1.1"
         },
         {
          "id": "LMP:a6.3.1.2",
          "kind": "action",
          "code": "Action 6.3.1.2",
-         "title": "Establish Green Pedestrian Links through Secondary Streets and Alleyways",
-         "text": "Create attractive green pedestrian links through secondary streets and alleyways to provide safe, comfortable, and well-connected walking routes between key destinations.",
+         "title": "Neighbourhood Parks Revitalization",
+         "text": "Neighbourhood parks and pocket parks support everyday recreation, informal social interaction, children's play, relaxation, and community wellbeing while contributing to the environmental quality and visual character of neighborhoods.\nIdentify underserved neighbourhoods with limited access to parks and open spaces, and develop parks as integrated to the existing green network, with functions and amenities reflecting the needs of surrounding communities.",
          "fields": {},
-         "children": [
-          {
-           "id": "LMP:s6.3.1.2.1",
-           "kind": "subaction",
-           "code": "6.3.1.2.1",
-           "title": "",
-           "text": "Identify secondary streets, service lanes, and alleyways that can be transformed into safe pedestrian corridors connecting neighborhoods and public spaces.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.1.2"
-          },
-          {
-           "id": "LMP:s6.3.1.2.2",
-           "kind": "subaction",
-           "code": "6.3.1.2.2",
-           "title": "",
-           "text": "Introduce Street tree planting, pocket planting, shaded walkways, seating, lighting, public art, and landscape improvements to enhance pedestrian comfort and identity.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.1.2"
-          },
-          {
-           "id": "LMP:s6.3.1.2.3",
-           "kind": "subaction",
-           "code": "6.3.1.2.3",
-           "title": "",
-           "text": "Improve accessibility by removing physical barriers, managing parking conflicts, and ensuring continuous pedestrian movement along secondary routes.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.1.2"
-          },
-          {
-           "id": "LMP:s6.3.1.2.4",
-           "kind": "subaction",
-           "code": "6.3.1.2.4",
-           "title": "",
-           "text": "Create attractive neighbourhood walking routes that encourage walking, strengthen local connectivity, and provide alternative low-traffic pedestrian links between key destinations.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.1.2"
-          }
-         ],
+         "children": [],
          "loc": "Chapter 6 Theme 1 > Action 6.3.1.2"
         }
        ],
@@ -18367,181 +18270,38 @@
        "id": "LMP:o6.3.2",
        "kind": "objective",
        "code": "Objective 6.3.2",
-       "title": "Promote Universal Accessibility",
-       "text": "Universal accessibility is fundamental to creating an inclusive, equitable, and people-centered city. Public spaces should be designed to enable safe, convenient, and independent movement for people of all ages and abilities, including children, older persons, persons with disabilities, parents with strollers, and individuals with temporary mobility limitations. Beyond meeting accessibility standards, universally accessible environments improve comfort, safety, and usability for the entire community.\nWhile accessibility has been incorporated into many public projects within Hulhumalé, inconsistencies remain throughout the pedestrian network. Uneven paving surfaces, inaccessible crossings, inadequate tactile guidance, physical obstructions, and limited accessible public amenities continue to create barriers that restrict movement and reduce equitable access to parks, beaches, public facilities, and community spaces. Addressing these challenges will ensure that accessibility becomes an integral component of future landscape planning and public realm improvements.",
+       "title": "Improve Park Usage and Accessibility",
+       "text": "In the overall Open Space Network of Hulhumale’ parks should be integrated with Hulhumalé's existing pedestrian, cycling, and public transport networks. The individual park and public space designs, should respond to the needs of the community and encourage regular use.",
        "fields": {},
        "children": [
         {
          "id": "LMP:a6.3.2.1",
          "kind": "action",
          "code": "Action 6.3.2.1",
-         "title": "Establish Universal Design Standards",
-         "text": "Develop a consistent framework for incorporating Universal Design principles into all public realm, landscape, and streetscape projects.",
+         "title": "Improve Park Amenities",
+         "text": "Improve access to parks by strengthening connections with pedestrian, cycling, and public transport networks, while providing essential supporting amenities such as seating, lighting, public toilets, drinking fountains, and wayfinding facilities.",
          "fields": {},
-         "children": [
-          {
-           "id": "LMP:s6.3.2.1.1",
-           "kind": "subaction",
-           "code": "6.3.2.1.1",
-           "title": "",
-           "text": "Prepare a Hulhumalé Universal Design Manual for public realm projects.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.2.1"
-          },
-          {
-           "id": "LMP:s6.3.2.1.2",
-           "kind": "subaction",
-           "code": "6.3.2.1.2",
-           "title": "",
-           "text": "Establish minimum accessibility standards for pathways, parks, waterfronts, public plazas, recreational facilities, and streetscapes.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.2.1"
-          },
-          {
-           "id": "LMP:s6.3.2.1.3",
-           "kind": "subaction",
-           "code": "6.3.2.1.3",
-           "title": "",
-           "text": "Integrate Universal Design requirements into all future HDC landscape design projects.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.2.1"
-          },
-          {
-           "id": "LMP:s6.3.2.1.4",
-           "kind": "subaction",
-           "code": "6.3.2.1.4",
-           "title": "",
-           "text": "Review and update existing design guidelines to align with national regulations and recognized international best practices.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.2.1"
-          }
-         ],
+         "children": [],
          "loc": "Chapter 6 Theme 1 > Action 6.3.2.1"
         },
         {
          "id": "LMP:a6.3.2.2",
          "kind": "action",
          "code": "Action 6.3.2.2",
-         "title": "Improve Accessible Public Facilities",
-         "text": "Ensure that public parks, beaches, and community facilities are accessible and inclusive for all users.",
+         "title": "Diversify Recreational Facilities",
+         "text": "Develop diverse and multifunctional recreational facilities that cater to different age groups, abilities, and user needs, providing opportunities for both active and passive recreation, leisure, and everyday social interaction.",
          "fields": {},
-         "children": [
-          {
-           "id": "LMP:s6.3.2.2.1",
-           "kind": "subaction",
-           "code": "6.3.2.2.1",
-           "title": "",
-           "text": "Upgrade entrances to parks and public facilities to provide step-free access.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.2.2"
-          },
-          {
-           "id": "LMP:s6.3.2.2.2",
-           "kind": "subaction",
-           "code": "6.3.2.2.2",
-           "title": "",
-           "text": "Develop inclusive playgrounds that accommodate children with diverse physical and cognitive abilities.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.2.2"
-          },
-          {
-           "id": "LMP:s6.3.2.2.3",
-           "kind": "subaction",
-           "code": "6.3.2.2.3",
-           "title": "",
-           "text": "Install universally accessible seating, picnic areas, viewing decks, and public toilets.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.2.2"
-          },
-          {
-           "id": "LMP:s6.3.2.2.4",
-           "kind": "subaction",
-           "code": "6.3.2.2.4",
-           "title": "",
-           "text": "Improve beach accessibility through accessible boardwalks and beach access routes where appropriate.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.2.2"
-          },
-          {
-           "id": "LMP:s6.3.2.2.5",
-           "kind": "subaction",
-           "code": "6.3.2.2.5",
-           "title": "",
-           "text": "Provide accessible drinking water facilities and public amenities.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.2.2"
-          },
-          {
-           "id": "LMP:a6.3.2.2.x6",
-           "kind": "subaction",
-           "code": "",
-           "title": "",
-           "text": "Ensure recreational facilities incorporate inclusive design principles.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.2.2"
-          }
-         ],
+         "children": [],
          "loc": "Chapter 6 Theme 1 > Action 6.3.2.2"
         },
         {
          "id": "LMP:a6.3.2.3",
          "kind": "action",
          "code": "Action 6.3.2.3",
-         "title": "Improve Accessible Navigation",
-         "text": "Provide intuitive navigation systems that support independent movement throughout the public realm.",
+         "title": "Multifunctional Communal Spaces",
+         "text": "Provide flexible communal spaces, including event lawns, plazas, and gathering areas, that accommodate community events, cultural activities, public celebrations, and informal social gatherings.",
          "fields": {},
-         "children": [
-          {
-           "id": "LMP:s6.3.2.3.1",
-           "kind": "subaction",
-           "code": "6.3.2.3.1",
-           "title": "",
-           "text": "Install tactile guidance paving along primary pedestrian pathway in all open spaces and major parks.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.2.3"
-          },
-          {
-           "id": "LMP:s6.3.2.3.2",
-           "kind": "subaction",
-           "code": "6.3.2.3.2",
-           "title": "",
-           "text": "Install directional signage using universally recognized symbols in all open spaces and major parks.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.2.3"
-          },
-          {
-           "id": "LMP:s6.3.2.3.3",
-           "kind": "subaction",
-           "code": "6.3.2.3.3",
-           "title": "",
-           "text": "Provide accessible digital navigation compatible with assistive technologies in all open spaces and major parks.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.2.3"
-          },
-          {
-           "id": "LMP:s6.3.2.3.4",
-           "kind": "subaction",
-           "code": "6.3.2.3.4",
-           "title": "",
-           "text": "Improve lighting in all open spaces and major parks, to enhance visibility and safety during evening hours.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.2.3"
-          }
-         ],
+         "children": [],
          "loc": "Chapter 6 Theme 1 > Action 6.3.2.3"
         }
        ],
@@ -18551,358 +18311,32 @@
        "id": "LMP:o6.3.3",
        "kind": "objective",
        "code": "Objective 6.3.3",
-       "title": "Create Shaded Streets and a Comfortable Public Realm",
-       "text": "A comfortable pedestrian environment is essential to encouraging walking and increasing the use of public spaces. In Hulhumalé's tropical climate, prolonged exposure to sunlight, high humidity, and heat reflected from paved surfaces can discourage walking, reduce the use of parks and streets, and negatively affect public health and wellbeing. Creating comfortable outdoor environments therefore requires a combination of landscape planning, urban greening, climate-responsive design, and high-quality public amenities.\nTrees and vegetation play a vital role in improving thermal comfort by providing shade, reducing ambient temperatures, improving air quality, and enhancing biodiversity. When combined with well-designed seating areas, pedestrian amenities, lighting, and attractive landscape features, these interventions create vibrant public spaces that encourage walking, recreation, and social interaction. This objective focuses on transforming Hulhumalé's streets and public spaces into comfortable, attractive, and climate-responsive environments that support everyday life throughout the year.",
+       "title": "Establish Planning and Design Standards",
+       "text": "A consistent approach to park planning and design is essential to ensure that Hulhumalé's public open space network is functional, and capable of meeting the needs of a growing urban population.\nA comprehensive park planning framework will ensure that all public open spaces contribute to a connected and balanced park system while maintaining a consistent standard of design and user experience across the city.",
        "fields": {},
        "children": [
         {
          "id": "LMP:a6.3.3.1",
          "kind": "action",
          "code": "Action 6.3.3.1",
-         "title": "Develop a Street Shade Strategy",
-         "text": "Develop and implement a coordinated strategy to increase shade coverage along pedestrian corridors and public spaces through integrated landscape planning.",
+         "title": "Develop a Framework for Design",
+         "text": "Determine standards for different areas, specific to the context for Hulhumale’. Setting a guideline for park layout, facilities, amenities, and vegetation, standards for all public parks and open spaces.",
          "fields": {},
-         "children": [
-          {
-           "id": "LMP:s6.3.3.1.1",
-           "kind": "subaction",
-           "code": "6.3.3.1.1",
-           "title": "",
-           "text": "Prepare a Street Shade Strategy identifying priority pedestrian routes requiring additional shade.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.3.1"
-          },
-          {
-           "id": "LMP:s6.3.3.1.2",
-           "kind": "subaction",
-           "code": "6.3.3.1.2",
-           "title": "",
-           "text": "Prioritize shade improvements along school routes, commercial streets, parks, waterfronts, and public transport corridors.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.3.1"
-          },
-          {
-           "id": "LMP:s6.3.3.1.3",
-           "kind": "subaction",
-           "code": "6.3.3.1.3",
-           "title": "",
-           "text": "Integrate shade planning into future streetscape and public realm projects.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.3.1"
-          },
-          {
-           "id": "LMP:s6.3.3.1.4",
-           "kind": "subaction",
-           "code": "6.3.3.1.4",
-           "title": "",
-           "text": "Protect existing mature trees that contribute to pedestrian comfort.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.3.1"
-          },
-          {
-           "id": "LMP:s6.3.3.1.5",
-           "kind": "subaction",
-           "code": "6.3.3.1.5",
-           "title": "",
-           "text": "Periodically assess shade coverage and thermal comfort.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.3.1"
-          }
-         ],
+         "children": [],
          "loc": "Chapter 6 Theme 1 > Action 6.3.3.1"
         },
         {
          "id": "LMP:a6.3.3.2",
          "kind": "action",
          "code": "Action 6.3.3.2",
-         "title": "Improve Pedestrian Comfort and Public Amenities",
-         "text": "Provide high-quality public amenities that support walking and enhance the pedestrian experience.",
+         "title": "Strengthen Validation Process",
+         "text": "Create sustainable maintenance management responsibilities and introduce regular programming. Strengthen the current design validation process based on community feedback and site assessments, and encourage community stewardship.",
          "fields": {},
-         "children": [
-          {
-           "id": "LMP:s6.3.3.2.1",
-           "kind": "subaction",
-           "code": "6.3.3.2.1",
-           "title": "",
-           "text": "Establish resting nodes at regular intervals along major walking corridors.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.3.2"
-          },
-          {
-           "id": "LMP:s6.3.3.2.2",
-           "kind": "subaction",
-           "code": "6.3.3.2.2",
-           "title": "",
-           "text": "Provide urban furniture, drinking fountains, bicycle parking, and waste bins.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.3.2"
-          },
-          {
-           "id": "LMP:s6.3.3.2.3",
-           "kind": "subaction",
-           "code": "6.3.3.2.3",
-           "title": "",
-           "text": "Upgrade pedestrian lighting to improve comfort and safety.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.3.2"
-          },
-          {
-           "id": "LMP:s6.3.3.2.4",
-           "kind": "subaction",
-           "code": "6.3.3.2.4",
-           "title": "",
-           "text": "Increase the provision of waste bins and recycling stations along pedestrian corridors and public spaces.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.3.2"
-          },
-          {
-           "id": "LMP:s6.3.3.2.5",
-           "kind": "subaction",
-           "code": "6.3.3.2.5",
-           "title": "",
-           "text": "Improve the design and screening of waste collection areas to minimize visual impacts.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.3.2"
-          },
-          {
-           "id": "LMP:s6.3.3.2.6",
-           "kind": "subaction",
-           "code": "6.3.3.2.6",
-           "title": "",
-           "text": "Introduce smart waste management technologies where feasible to improve operational efficiency.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.3.2"
-          }
-         ],
+         "children": [],
          "loc": "Chapter 6 Theme 1 > Action 6.3.3.2"
-        },
-        {
-         "id": "LMP:a6.3.3.3",
-         "kind": "action",
-         "code": "Action 6.3.3.3",
-         "title": "Enhance Streetscape Landscaping",
-         "text": "Strengthen the environmental, ecological, and visual quality of streets through coordinated landscape improvements.",
-         "fields": {},
-         "children": [
-          {
-           "id": "LMP:s6.3.3.3.1",
-           "kind": "subaction",
-           "code": "6.3.3.3.1",
-           "title": "",
-           "text": "Introduce landscaped road verges to provide a green buffer between pedestrians and vehicular traffic while enhancing the visual quality of streets.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.3.3"
-          },
-          {
-           "id": "LMP:s6.3.3.3.2",
-           "kind": "subaction",
-           "code": "6.3.3.3.2",
-           "title": "",
-           "text": "Implement Road verge planting programmes using ornamental shrubs, flowering plants, and groundcovers to create attractive and vibrant streetscapes.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.3.3"
-          },
-          {
-           "id": "LMP:s6.3.3.3.3",
-           "kind": "subaction",
-           "code": "6.3.3.3.3",
-           "title": "",
-           "text": "Increase landscape planting around intersections, roundabouts, plazas, public gathering spaces, and key pedestrian corridors to soften the urban environment.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.3.3"
-          },
-          {
-           "id": "LMP:s6.3.3.3.4",
-           "kind": "subaction",
-           "code": "6.3.3.3.4",
-           "title": "",
-           "text": "Develop planting palettes that reflect Hulhumalé's coastal landscape character and provide seasonal color and year-round visual interest.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.3.3"
-          },
-          {
-           "id": "LMP:s6.3.3.3.5",
-           "kind": "subaction",
-           "code": "6.3.3.3.5",
-           "title": "",
-           "text": "Protect and enhance existing landscape features and mature planting wherever practical during future streetscape improvements.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.3.3"
-          },
-          {
-           "id": "LMP:s6.3.3.3.6",
-           "kind": "subaction",
-           "code": "6.3.3.3.6",
-           "title": "",
-           "text": "Establish community road verge planting programmes involving residents, schools, businesses, NGOs, and community organizations to encourage stewardship, environmental awareness, and a shared sense of ownership of public spaces.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.3.3"
-          }
-         ],
-         "loc": "Chapter 6 Theme 1 > Action 6.3.3.3"
         }
        ],
        "loc": "Chapter 6 Theme 1 > Objective 6.3.3"
-      },
-      {
-       "id": "LMP:o6.3.4",
-       "kind": "objective",
-       "code": "Objective 6.3.4",
-       "title": "Strengthen Wayfinding and Public Realm Identity",
-       "text": "A well-designed public realm should be intuitive to navigate, visually cohesive, and reflective of the city's identity. Effective wayfinding enables residents and visitors to move confidently between destinations while enhancing the overall pedestrian experience. However, wayfinding extends beyond directional signage. It encompasses the coordinated design of streets, parks, public spaces, landmarks, landscape character, and public amenities to create a legible and memorable urban environment.\nAs Hulhumalé continues to expand, the increasing number of neighborhoods, parks, beaches, and public facilities will require a coordinated wayfinding and placemaking approach. Establishing a consistent public realm identity will improve orientation, strengthen the city's visual character, encourage walking, and foster a greater sense of place and community pride. This objective seeks to create a recognizable landscape identity that celebrates Hulhumalé's coastal environment while reinforcing the vision of a vibrant Garden Island City.",
-       "fields": {},
-       "children": [
-        {
-         "id": "LMP:a6.3.4.1",
-         "kind": "action",
-         "code": "Action 6.3.4.1",
-         "title": "Develop a Citywide Wayfinding System",
-         "text": "Develop an integrated and user-friendly wayfinding system that improves navigation and enhances pedestrian movement throughout Hulhumalé.",
-         "fields": {},
-         "children": [
-          {
-           "id": "LMP:s6.3.4.1.1",
-           "kind": "subaction",
-           "code": "6.3.4.1.1",
-           "title": "",
-           "text": "Prepare a Citywide Wayfinding Strategy covering all public spaces, parks, beaches, transport facilities, and community destinations.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.4.1"
-          },
-          {
-           "id": "LMP:s6.3.4.1.2",
-           "kind": "subaction",
-           "code": "6.3.4.1.2",
-           "title": "",
-           "text": "Provide pedestrian maps at major parks and open spaces.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.4.1"
-          },
-          {
-           "id": "LMP:s6.3.4.1.3",
-           "kind": "subaction",
-           "code": "6.3.4.1.3",
-           "title": "",
-           "text": "Ensure all signage is universally accessible, multilingual where appropriate, and easy to understand.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.4.1"
-          },
-          {
-           "id": "LMP:s6.3.4.1.4",
-           "kind": "subaction",
-           "code": "6.3.4.1.4",
-           "title": "",
-           "text": "Regularly review and update wayfinding infrastructure to reflect future development.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.4.1"
-          },
-          {
-           "id": "LMP:s6.3.4.1.5",
-           "kind": "subaction",
-           "code": "6.3.4.1.5",
-           "title": "",
-           "text": "Install Park maps and visitor information showing facilities, walking routes, accessibility features, and emergency information.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.4.1"
-          },
-          {
-           "id": "LMP:s6.3.4.1.6",
-           "kind": "subaction",
-           "code": "6.3.4.1.6",
-           "title": "",
-           "text": "Integrate digital wayfinding solutions, including QR codes, digital maps, mobile applications, and smart information platforms, to provide real-time information on walking routes, public facilities, events, and accessibility features.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.4.1"
-          }
-         ],
-         "loc": "Chapter 6 Theme 1 > Action 6.3.4.1"
-        },
-        {
-         "id": "LMP:a6.3.4.2",
-         "kind": "action",
-         "code": "Action 6.3.4.2",
-         "title": "Strengthen Placemaking and the Identity of Parks and Public Spaces",
-         "text": "Enhance the identity, character, and attractiveness of parks and public spaces through coordinated branding, landscape design, interpretation, and placemaking initiatives that celebrate Hulhumalé's natural environment and foster community interaction.",
-         "fields": {},
-         "children": [
-          {
-           "id": "LMP:s6.3.4.2.1",
-           "kind": "subaction",
-           "code": "6.3.4.2.1",
-           "title": "",
-           "text": "Install Park identification signage at major entrances to improve visibility and recognition.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.4.2"
-          },
-          {
-           "id": "LMP:s6.3.4.2.2",
-           "kind": "subaction",
-           "code": "6.3.4.2.2",
-           "title": "",
-           "text": "Develop consistent branding, naming conventions, and design themes for parks and public open spaces.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.4.2"
-          },
-          {
-           "id": "LMP:s6.3.4.2.3",
-           "kind": "subaction",
-           "code": "6.3.4.2.3",
-           "title": "",
-           "text": "Provide interpretive signage highlighting native vegetation, biodiversity, ecological functions, and the cultural significance of public spaces.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.4.2"
-          },
-          {
-           "id": "LMP:s6.3.4.2.4",
-           "kind": "subaction",
-           "code": "6.3.4.2.4",
-           "title": "",
-           "text": "Integrate public art, sculptures, feature planting, and artistic landscape elements that strengthen local identity and enhance the visitor experience.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.4.2"
-          },
-          {
-           "id": "LMP:s6.3.4.2.5",
-           "kind": "subaction",
-           "code": "6.3.4.2.5",
-           "title": "",
-           "text": "Design attractive gathering spaces and flexible public areas that support recreation, community events, markets, and cultural activities.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 6 Theme 1 > Action 6.3.4.2"
-          }
-         ],
-         "loc": "Chapter 6 Theme 1 > Action 6.3.4.2"
-        }
-       ],
-       "loc": "Chapter 6 Theme 1 > Objective 6.3.4"
       }
      ],
      "loc": "Chapter 6 Theme 1"
@@ -18911,154 +18345,52 @@
      "id": "LMP:t2",
      "kind": "theme",
      "code": "Theme 2",
-     "title": "GREEN DEVELOPMENT",
-     "text": "Public open spaces are fundamental to creating healthy, vibrant, and resilient communities. They provide opportunities for recreation, relaxation, social interaction, environmental enhancement, and cultural expression while contributing significantly to the overall quality of urban life. As Hulhumalé continues to expand and accommodate a growing population, the demand for diverse, accessible, and high-quality public spaces will continue to increase.\nHulhumalé has been planned with an extensive network of neighbourhood parks, community parks, waterfronts, beaches, plazas, sports facilities, and recreational areas that form the backbone of the city's landscape structure. These spaces not only provide recreational opportunities but also contribute to environmental resilience, biodiversity, climate adaptation, and public health. Despite this strong foundation, opportunities remain to improve the diversity, accessibility, functionality, and long-term management of these public spaces to better respond to changing community needs and future urban growth.\nThis theme establishes a comprehensive framework for strengthening Hulhumalé's public open space network by improving the quality and distribution of parks, enhancing recreational opportunities, promoting inclusive and age-friendly design, integrating environmental functions, and creating vibrant public spaces that encourage community interaction. The implementation of this theme will reinforce Hulhumalé's identity as the Garden Island by ensuring that green spaces become an integral part of everyday life while supporting environmental sustainability, social wellbeing, and economic vitality.",
+     "title": "URBAN REWILDING",
+     "text": "The purpose of the theme is to ensure a coordinated approach is adapted to plant existing and future trees as a connected citywide network rather than as isolated planting interventions.\nThe theme establishes a framework for strengthening tree coverage across various public realms, coastal landscapes, and future development areas. It focuses on expanding and connecting the city’s tree canopy while ensuring that tree planting is appropriate to site conditions, infrastructure requirements, available growing space, and the long-term landscape vision for Hulhumalé.\nA key component of this theme is the establishment of a citywide GIS-based tree inventory and database. Through coordinated planning, tree planting, mapping, and asset management,\nDeveloping an accurate record of existing tree assets will enable HDC to understand the distribution, species composition, condition, and maturity of the city’s trees and provide an evidence base for future planting, protection, replacement, and management decisions.",
      "fields": {
-      "Key issues introduction": "The preparation of the Landscape Masterplan identified several issues affecting the quality and functionality of public open spaces throughout Hulhumalé.",
-      "Implementation matrix": [
-       "The successful implementation of Theme 2 requires coordinated planning, investment, and management across HDC and relevant government agencies. Priority should be given to projects that improve equitable access to public open spaces, enhance recreational opportunities, strengthen environmental performance, and encourage greater community use. Implementation should be phased according to available resources, development priorities, and community needs, while maintaining flexibility to respond to future urban growth and changing recreational demands."
-      ]
+      "Key issues introduction": "The preparation of the Landscape Masterplan identified several issues affecting the development and long-term sustainability of Hulhumalé's urban green network.",
+      "Implementation": "The successful implementation of Theme 2 requires a coordinated approach to urban green network that integrates planning, biodiversity conservation, climate adaptation, and long-term management. Priority should be given to initiatives that expand tree canopy, strengthen ecological connectivity, improve climate resilience, and establish effective governance systems. Collaboration between HDC, government agencies, educational institutions, environmental organizations, and the community will be essential to achieving the long-term objectives of the urban green network programme.",
+      "Lead": "Urban Planning and Development, Landscape Planning and Design, Social and Environment",
+      "Internal supporting teams": "Social and Environment, Central Operations, CSR, Construction Management, Surveying and Environment"
      },
      "children": [
       {
        "id": "LMP:o7.3.1",
        "kind": "objective",
        "code": "Objective 7.3.1",
-       "title": "Develop City Parks and Destination Parks",
-       "text": "City parks and destination parks are the primary recreational and social hubs of Hulhumalé, providing opportunities for recreation, community events, cultural activities, environmental education, and everyday leisure. As the city's population continues to grow, there is increasing demand for larger, multifunctional parks that serve diverse user groups while strengthening the city's green identity.\nThe Land Use Plan identifies several locations for future city parks and major public open spaces that will complement existing facilities such as Central Park. These parks should be developed as destination landscapes with distinctive identities, high-quality recreational facilities, attractive planting, and flexible public spaces capable of accommodating both everyday activities and large community events. A coordinated park hierarchy and design approach will ensure that major parks contribute to a balanced and connected open space network throughout Hulhumalé.",
+       "title": "Establish an Urban Green Network",
+       "text": "An interconnected network of trees, vegetation, parks, streetscapes, coastal landscapes, and ecological corridors that collectively support environmental resilience and urban livability. Rather than viewing trees as isolated landscape elements, contemporary urban planning recognizes the urban green network as critical infrastructure that delivers ecosystem services across the city.\nAlthough Hulhumalé already contains significant areas of landscape planting, opportunities remain to strengthen ecological connectivity between parks, streets, waterfronts, community spaces, and future development areas. Expanding and connecting the green network will improve biodiversity, enhance climate resilience, increase shade, reduce urban heat, and create continuous green corridors that support both ecological processes and everyday public life.",
        "fields": {},
        "children": [
         {
          "id": "LMP:a7.3.1.1",
          "kind": "action",
          "code": "Action 7.3.1.1",
-         "title": "Develop Planned City Parks",
-         "text": "Develop the city parks identified within the Hulhumalé Land Use Plan to provide equitable access to high-quality public open spaces across the city.",
+         "title": "Develop a Master Plan",
+         "text": "Develop a long-term framework to guide the planning, expansion, protection, and management of Hulhumalé's green network. Locate priority areas for tree planting, urban greening, and ecological enhancement, and increase tree canopy within neighborhoods, schools, public facilities, and transport corridors",
          "fields": {},
-         "children": [
-          {
-           "id": "LMP:s7.3.1.1.1",
-           "kind": "subaction",
-           "code": "7.3.1.1.1",
-           "title": "",
-           "text": "prioritize the development of city parks identified within the Land Use Plan.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.1.1"
-          },
-          {
-           "id": "LMP:s7.3.1.1.2",
-           "kind": "subaction",
-           "code": "7.3.1.1.2",
-           "title": "",
-           "text": "Prepare detailed masterplans for each city park based on surrounding community needs.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.1.1"
-          },
-          {
-           "id": "LMP:s7.3.1.1.3",
-           "kind": "subaction",
-           "code": "7.3.1.1.3",
-           "title": "",
-           "text": "Ensure parks are integrated with pedestrian, cycling, and public transport networks.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.1.1"
-          },
-          {
-           "id": "LMP:s7.3.1.1.4",
-           "kind": "subaction",
-           "code": "7.3.1.1.4",
-           "title": "",
-           "text": "Provide supporting public amenities including seating, lighting, toilets, drinking fountains, and wayfinding.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.1.1"
-          },
-          {
-           "id": "LMP:s7.3.1.1.5",
-           "kind": "subaction",
-           "code": "7.3.1.1.5",
-           "title": "",
-           "text": "Incorporate flexible spaces that support both passive and active recreation.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.1.1"
-          }
-         ],
+         "children": [],
          "loc": "Chapter 7 Theme 2 > Action 7.3.1.1"
         },
         {
          "id": "LMP:a7.3.1.2",
          "kind": "action",
          "code": "Action 7.3.1.2",
-         "title": "Enhance Recreational Facilities and Community Spaces",
-         "text": "Develop diverse recreational facilities and multifunctional community spaces that encourage active lifestyles, social interaction, and year-round use of city parks and destination parks.",
+         "title": "Establish a GIS-Based Urban Tree Database",
+         "text": "A record of existing tree assets to monitor tree locations, species, health conditions, and canopy coverage. Information can be used for inventory management, maintenance and made available for the public as interactive maps for monitoring and engagement.",
          "fields": {},
-         "children": [
-          {
-           "id": "LMP:s7.3.1.2.1",
-           "kind": "subaction",
-           "code": "7.3.1.2.1",
-           "title": "",
-           "text": "Provide a balanced mix of active and passive recreational facilities that cater to different age groups and user needs.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.1.2"
-          },
-          {
-           "id": "LMP:s7.3.1.2.2",
-           "kind": "subaction",
-           "code": "7.3.1.2.2",
-           "title": "",
-           "text": "Develop multifunctional event lawns, plazas, and gathering spaces capable of accommodating community events, cultural activities, and public celebrations.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.1.2"
-          },
-          {
-           "id": "LMP:s7.3.1.2.3",
-           "kind": "subaction",
-           "code": "7.3.1.2.3",
-           "title": "",
-           "text": "Upgrade playgrounds, outdoor fitness areas, sports facilities, seating, shelters, drinking fountains, and public conveniences.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.1.2"
-          },
-          {
-           "id": "LMP:s7.3.1.2.4",
-           "kind": "subaction",
-           "code": "7.3.1.2.4",
-           "title": "",
-           "text": "Strengthen waterfront recreation by integrating beaches, promenades, and coastal public spaces with destination parks where appropriate.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.1.2"
-          },
-          {
-           "id": "LMP:s7.3.1.2.5",
-           "kind": "subaction",
-           "code": "7.3.1.2.5",
-           "title": "",
-           "text": "Expand walking and jogging circuits and provide flexible open spaces that encourage healthy and active lifestyles.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.1.2"
-          },
-          {
-           "id": "LMP:s7.3.1.2.6",
-           "kind": "subaction",
-           "code": "7.3.1.2.6",
-           "title": "",
-           "text": "Ensure recreational facilities are adaptable and capable of supporting changing community needs over time.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.1.2"
-          }
-         ],
+         "children": [],
          "loc": "Chapter 7 Theme 2 > Action 7.3.1.2"
+        },
+        {
+         "id": "LMP:a7.3.1.3",
+         "kind": "action",
+         "code": "Action 7.3.1.3",
+         "title": "Enhance Street Landscaping",
+         "text": "planting on roads based on road typologies with specific plant types that are distinctive to each road type and its functions. This includes road verges, medians, and roundabouts. planting palettes that reflect Hulhumalé's coastal landscape character and provide seasonal color and year-round visual interest.",
+         "fields": {},
+         "children": [],
+         "loc": "Chapter 7 Theme 2 > Action 7.3.1.3"
         }
        ],
        "loc": "Chapter 7 Theme 2 > Objective 7.3.1"
@@ -19067,318 +18399,52 @@
        "id": "LMP:o7.3.2",
        "kind": "objective",
        "code": "Objective 7.3.2",
-       "title": "Develop Neighborhood Parks and Pocket Parks",
-       "text": "Neighbourhood parks and pocket parks form the foundation of Hulhumalé's public open space network by providing convenient, accessible, and attractive recreational spaces within residential communities. These local parks support everyday recreation, informal social interaction, children's play, relaxation, and community wellbeing while contributing to the environmental quality and visual character of neighborhoods.\nAs urban density continues to increase, it is important to ensure that every resident has access to well-distributed public open spaces within a comfortable walking distance. Smaller parks, community greens, and pocket parks provide valuable opportunities to introduce greenery into highly urbanized areas while improving walkability, encouraging active lifestyles, and strengthening neighbourhood identity. Future neighbourhood parks should be planned as multifunctional spaces that respond to local community needs and complement the wider network of city parks and destination parks.",
+       "title": "Strengthen Environmental Resilience",
+       "text": "Strategic tree planting and management help reduce urban heat, improve air quality, strengthen stormwater management, protect coastal landscapes, and create healthier public spaces. As the urban green network expands, a coordinated planning and management framework will be required to protect existing tree assets, guide future planting, and ensure that urban green network continues to support the city's environmental, social, and climate adaptation objectives.",
        "fields": {},
        "children": [
         {
          "id": "LMP:a7.3.2.1",
          "kind": "action",
          "code": "Action 7.3.2.1",
-         "title": "Develop Neighborhood Parks in Underserved Areas",
-         "text": "Provide neighborhood parks in residential areas that currently have limited access to public open spaces to ensure an equitable distribution of recreational opportunities across Hulhumalé.",
+         "title": "Climate-Responsive Planting",
+         "text": "Strengthen the environmental performance and climate resilience of Hulhumalé by integrating climate-resilient, drought-tolerant, and salt-tolerant tree species, with a focus on planting native plants to create livable habitat for native wildlife and pollinators.",
          "fields": {},
-         "children": [
-          {
-           "id": "LMP:s7.3.2.1.1",
-           "kind": "subaction",
-           "code": "7.3.2.1.1",
-           "title": "",
-           "text": "Identify underserved residential areas through public open space accessibility assessments.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.2.1"
-          },
-          {
-           "id": "LMP:s7.3.2.1.2",
-           "kind": "subaction",
-           "code": "7.3.2.1.2",
-           "title": "",
-           "text": "Develop new neighbourhood parks in accordance with future residential growth and population demand.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.2.1"
-          },
-          {
-           "id": "LMP:s7.3.2.1.3",
-           "kind": "subaction",
-           "code": "7.3.2.1.3",
-           "title": "",
-           "text": "Ensure all residents have convenient walking access to neighbourhood parks.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.2.1"
-          },
-          {
-           "id": "LMP:s7.3.2.1.4",
-           "kind": "subaction",
-           "code": "7.3.2.1.4",
-           "title": "",
-           "text": "Integrate neighbourhood parks with surrounding pedestrian and cycling networks.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.2.1"
-          },
-          {
-           "id": "LMP:s7.3.2.1.5",
-           "kind": "subaction",
-           "code": "7.3.2.1.5",
-           "title": "",
-           "text": "Provide facilities that respond to the recreational needs of surrounding communities.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.2.1"
-          },
-          {
-           "id": "LMP:s7.3.2.1.6",
-           "kind": "subaction",
-           "code": "7.3.2.1.6",
-           "title": "",
-           "text": "Coordinate Park delivery with future urban development projects.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.2.1"
-          }
-         ],
+         "children": [],
          "loc": "Chapter 7 Theme 2 > Action 7.3.2.1"
         },
         {
          "id": "LMP:a7.3.2.2",
          "kind": "action",
          "code": "Action 7.3.2.2",
-         "title": "Establish Pocket Parks and Community Green Spaces",
-         "text": "Transform small and underutilized spaces into attractive neighbourhood parks that improve local amenity and strengthen community identity.",
+         "title": "Integrate nature-based solutions",
+         "text": "Encourage the use of NBS such as bioswales, rain gardens, permeable landscapes, and other green infrastructure into public open spaces where appropriate.",
          "fields": {},
-         "children": [
-          {
-           "id": "LMP:s7.3.2.2.1",
-           "kind": "subaction",
-           "code": "7.3.2.2.1",
-           "title": "",
-           "text": "Identify vacant or underutilized sites suitable for pocket park development.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.2.2"
-          },
-          {
-           "id": "LMP:s7.3.2.2.2",
-           "kind": "subaction",
-           "code": "7.3.2.2.2",
-           "title": "",
-           "text": "Convert residual public spaces into attractive community green spaces.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.2.2"
-          },
-          {
-           "id": "LMP:s7.3.2.2.3",
-           "kind": "subaction",
-           "code": "7.3.2.2.3",
-           "title": "",
-           "text": "Incorporate seating, landscaping, shade, and passive recreational opportunities.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.2.2"
-          },
-          {
-           "id": "LMP:s7.3.2.2.4",
-           "kind": "subaction",
-           "code": "7.3.2.2.4",
-           "title": "",
-           "text": "Encourage flexible spaces for informal gathering and neighbourhood activities.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.2.2"
-          },
-          {
-           "id": "LMP:s7.3.2.2.5",
-           "kind": "subaction",
-           "code": "7.3.2.2.5",
-           "title": "",
-           "text": "Integrate public art and landscape elements that reflect local character.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.2.2"
-          },
-          {
-           "id": "LMP:s7.3.2.2.6",
-           "kind": "subaction",
-           "code": "7.3.2.2.6",
-           "title": "",
-           "text": "Connect pocket parks with surrounding pedestrian routes and public facilities.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.2.2"
-          }
-         ],
+         "children": [],
          "loc": "Chapter 7 Theme 2 > Action 7.3.2.2"
+        },
+        {
+         "id": "LMP:a7.3.2.3",
+         "kind": "action",
+         "code": "Action 7.3.2.3",
+         "title": "Management and Protection of Existing Trees",
+         "text": "Establish ways to protect and monitor Hulhumalé's urban green network as a long-term public asset. Protect significant trees and valuable landscape asset. highlight actions to take when planned trees are damaged, in poor health or removed for maintenance or resolving public inconvenience. Ways to monitor tree inventory needs established as well, to replace the removed trees.",
+         "fields": {},
+         "children": [],
+         "loc": "Chapter 7 Theme 2 > Action 7.3.2.3"
+        },
+        {
+         "id": "LMP:a7.3.2.4",
+         "kind": "action",
+         "code": "Action 7.3.2.4",
+         "title": "Create Placemaking Opportunities",
+         "text": "In order to create a sense of place within the community, frameworks can be created for planting opportunities within open spaces, and specified road verges. Establish community planting programmes involving residents, schools, businesses, NGOs, and community organizations to encourage stewardship, environmental awareness, and a shared sense of ownership of public spaces bbbbbcreate attractive and vibrant streetscapes.",
+         "fields": {},
+         "children": [],
+         "loc": "Chapter 7 Theme 2 > Action 7.3.2.4"
         }
        ],
        "loc": "Chapter 7 Theme 2 > Objective 7.3.2"
-      },
-      {
-       "id": "LMP:o7.3.3",
-       "kind": "objective",
-       "code": "Objective 7.3.3",
-       "title": "Promote Inclusive and Family-Oriented Public Spaces",
-       "text": "Public open spaces should provide safe, welcoming, and enjoyable environments for people of all ages and abilities. As Hulhumalé's population continues to grow, parks should be designed to accommodate the diverse recreational and social needs of children, youth, families, older persons, and people with disabilities. Inclusive and family-oriented public spaces encourage healthy lifestyles, strengthen community interaction, and improve the overall quality of life by ensuring that everyone can comfortably access and enjoy the city's open space network.",
-       "fields": {},
-       "children": [
-        {
-         "id": "LMP:a7.3.3.1",
-         "kind": "action",
-         "code": "Action 7.3.3.1",
-         "title": "Develop Inclusive and Family-Friendly Park Facilities",
-         "text": "Provide recreational facilities and public amenities that cater to different age groups and promote inclusive use of parks and public open spaces.",
-         "fields": {},
-         "children": [
-          {
-           "id": "LMP:s7.3.3.1.1",
-           "kind": "subaction",
-           "code": "7.3.3.1.1",
-           "title": "",
-           "text": "Develop inclusive playgrounds with equipment suitable for children of different ages and abilities.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.3.1"
-          },
-          {
-           "id": "LMP:s7.3.3.1.2",
-           "kind": "subaction",
-           "code": "7.3.3.1.2",
-           "title": "",
-           "text": "Provide family-friendly facilities including picnic areas, shaded seating, public toilets, and drinking fountains.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.3.1"
-          },
-          {
-           "id": "LMP:s7.3.3.1.3",
-           "kind": "subaction",
-           "code": "7.3.3.1.3",
-           "title": "",
-           "text": "Establish recreational spaces for youth, including outdoor fitness areas and flexible activity spaces.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.3.1"
-          },
-          {
-           "id": "LMP:s7.3.3.1.4",
-           "kind": "subaction",
-           "code": "7.3.3.1.4",
-           "title": "",
-           "text": "Create elderly-friendly spaces with accessible seating, walking loops, exercise equipment, and quiet resting areas.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.3.1"
-          },
-          {
-           "id": "LMP:s7.3.3.1.5",
-           "kind": "subaction",
-           "code": "7.3.3.1.5",
-           "title": "",
-           "text": "Incorporate sensory and therapeutic gardens within selected parks to support relaxation, wellbeing, and environmental education.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.3.1"
-          },
-          {
-           "id": "LMP:s7.3.3.1.6",
-           "kind": "subaction",
-           "code": "7.3.3.1.6",
-           "title": "",
-           "text": "Ensure all major parks provide a balanced mix of active and passive recreational opportunities that meet the needs of diverse user groups.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.3.1"
-          }
-         ],
-         "loc": "Chapter 7 Theme 2 > Action 7.3.3.1"
-        }
-       ],
-       "loc": "Chapter 7 Theme 2 > Objective 7.3.3"
-      },
-      {
-       "id": "LMP:o7.3.4",
-       "kind": "objective",
-       "code": "Objective 7.3.4",
-       "title": "Establish Park Planning and Design Standards",
-       "text": "A consistent approach to park planning and design is essential to ensure that Hulhumalé's public open space network is functional, attractive, inclusive, and capable of meeting the needs of a growing urban population. As new parks and recreational spaces are developed, clear planning and design standards are required to guide their location, size, character, facilities, landscape quality, and long-term performance.\nA comprehensive park planning framework will ensure that all public open spaces contribute to a connected and balanced park system while maintaining a consistent standard of design and user experience across the city. Establishing Park hierarchy, service catchments, minimum facility requirements, vegetation standards, and design guidelines will provide a coordinated approach to future park development and help reinforce Hulhumalé's identity as the Garden Island City.",
-       "fields": {},
-       "children": [
-        {
-         "id": "LMP:a7.3.4.1",
-         "kind": "action",
-         "code": "Action 7.3.4.1",
-         "title": "Develop Park Planning and Design Standards",
-         "text": "Develop a comprehensive framework that establishes the planning, design, landscape, and vegetation standards for all public parks and open spaces to ensure a consistent, high-quality, and well-distributed park network throughout Hulhumalé.",
-         "fields": {},
-         "children": [
-          {
-           "id": "LMP:s7.3.4.1.1",
-           "kind": "subaction",
-           "code": "7.3.4.1.1",
-           "title": "",
-           "text": "Establish a park hierarchy that defines the role, function, and service catchment of city parks and destination parks.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.4.1"
-          },
-          {
-           "id": "LMP:s7.3.4.1.2",
-           "kind": "subaction",
-           "code": "7.3.4.1.2",
-           "title": "",
-           "text": "Prepare planning and design standards for park layout, recreational facilities, public amenities, and visitor services.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.4.1"
-          },
-          {
-           "id": "LMP:s7.3.4.1.3",
-           "kind": "subaction",
-           "code": "7.3.4.1.3",
-           "title": "",
-           "text": "Develop landscape and vegetation guidelines, including planting palettes, tree canopy targets, and thematic planting.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.4.1"
-          },
-          {
-           "id": "LMP:s7.3.4.1.4",
-           "kind": "subaction",
-           "code": "7.3.4.1.4",
-           "title": "",
-           "text": "Incorporate flexible spaces for recreation, events, education, and community activities within future park developments.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.4.1"
-          },
-          {
-           "id": "LMP:s7.3.4.1.5",
-           "kind": "subaction",
-           "code": "7.3.4.1.5",
-           "title": "",
-           "text": "Integrate climate-responsive landscape design and environmentally sustainable practices into all city park projects.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.4.1"
-          },
-          {
-           "id": "LMP:s7.3.4.1.6",
-           "kind": "subaction",
-           "code": "7.3.4.1.6",
-           "title": "",
-           "text": "Ensure all future city parks and destination parks are planned and designed in accordance with the adopted park planning and design standards.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 7 Theme 2 > Action 7.3.4.1"
-          }
-         ],
-         "loc": "Chapter 7 Theme 2 > Action 7.3.4.1"
-        }
-       ],
-       "loc": "Chapter 7 Theme 2 > Objective 7.3.4"
       }
      ],
      "loc": "Chapter 7 Theme 2"
@@ -19387,173 +18453,41 @@
      "id": "LMP:t3",
      "kind": "theme",
      "code": "Theme 3",
-     "title": "URBAN TREE NETWORK",
-     "text": "Trees are a fundamental component of Hulhumalé’s landscape identity and public realm, contributing to shade, environmental quality, visual character, pedestrian comfort, and the overall liveability of the city. As Hulhumalé continues to urbanise, a coordinated approach is required to ensure that existing and future trees are planned as a connected citywide network rather than as isolated planting interventions.\nThe Urban Tree Network theme establishes a strategic framework for strengthening tree coverage across streets, parks, public open spaces, institutional areas, coastal landscapes, and future development areas. It focuses on expanding and connecting the city’s tree canopy while ensuring that tree planting is appropriate to site conditions, infrastructure requirements, available growing space, and the long-term landscape vision for Hulhumalé.\nA key component of this theme is the establishment of a citywide GIS-based tree inventory and database. Developing an accurate record of existing tree assets will enable HDC to understand the distribution, species composition, condition, and maturity of the city’s trees and provide an evidence base for future planting, protection, replacement, and management decisions.\nThrough coordinated planning, tree planting, mapping, and asset management, the Urban Tree Network will support the long-term development of Hulhumalé as a greener, more comfortable, and distinctive Garden Island City.",
+     "title": "ENHANCING PEDESTRIAN EXPERIENCE",
+     "text": "A safe, accessible, and well-connected pedestrian environment is fundamental to creating a healthy, inclusive, and resilient city.\nThis theme establishes a comprehensive framework for improving pedestrian movement throughout Hulhumalé by strengthening connectivity, enhancing accessibility, improving pedestrian comfort, creating a distinctive public realm identity, and establishing effective streetscape management practices.",
      "fields": {
-      "Key issues introduction": "The preparation of the Landscape Masterplan identified several issues affecting the development and long-term sustainability of Hulhumalé's urban forest.",
-      "Implementation matrix": [
-       "The successful implementation of Theme 3 requires a coordinated approach to urban forestry that integrates planning, biodiversity conservation, climate adaptation, and long-term management. Priority should be given to initiatives that expand tree canopy, strengthen ecological connectivity, improve climate resilience, and establish effective governance systems. Collaboration between HDC, government agencies, educational institutions, environmental organizations, and the community will be essential to achieving the long-term objectives of the urban forest programme."
-      ]
+      "Key issues introduction": "The preparation of the Landscape Masterplan identified several issues affecting the quality of the pedestrian environment throughout Hulhumalé.",
+      "Implementation": "To ensure the successful implementation of Theme 3, actions shall be prioritized based on urgency, available resources, and their contribution towards achieving the Landscape Masterplan vision. Implementation should be coordinated across HDC divisions and relevant government agencies, with regular monitoring to evaluate progress and adapt implementation where required",
+      "Lead": "Urban Planning and Development, Landscape Planning and Design, Social and Environment",
+      "Internal supporting teams": "Social and Environment, Central Operations, CSR, Construction Management, Surveying and Environment"
      },
      "children": [
       {
        "id": "LMP:o8.3.1",
        "kind": "objective",
        "code": "Objective 8.3.1",
-       "title": "Develop a Connected Urban Forest Network",
-       "text": "An urban forest functions as an interconnected network of trees, vegetation, parks, streetscapes, coastal landscapes, and ecological corridors that collectively support environmental resilience and urban livability. Rather than viewing trees as isolated landscape elements, contemporary urban planning recognizes the urban forest as critical infrastructure that delivers ecosystem services across the city.\nAlthough Hulhumalé already contains significant areas of landscape planting, opportunities remain to strengthen ecological connectivity between parks, streets, waterfronts, community spaces, and future development areas. Expanding and connecting the urban forest will improve biodiversity, enhance climate resilience, increase shade, reduce urban heat, and create continuous green corridors that support both ecological processes and everyday public life.",
+       "title": "Improve Connectivity and Walkability",
+       "text": "A connected pedestrian network forms the foundation of a livable and sustainable city. Safe, direct, and attractive walking routes encourage active mobility, strengthen neighborhood connectivity, improve public health, and reduce dependence of private vehicles. As Hulhumalé continues to develop, pedestrian movement should become increasingly integrated with parks, beaches, community facilities, commercial areas, and public transport.\nAlthough Hulhumalé possesses a comprehensive pedestrian network, discontinuous routes, conflicts with vehicles, inconsistent streetscape quality, and missing links reduce the effectiveness of the existing system.",
        "fields": {},
        "children": [
         {
          "id": "LMP:a8.3.1.1",
          "kind": "action",
          "code": "Action 8.3.1.1",
-         "title": "Prepare an Urban Forest Master Plan",
-         "text": "Develop a long-term strategic framework to guide the planning, expansion, protection, and management of Hulhumalé's urban forest.",
+         "title": "Develop a Citywide Pedestrian Network",
+         "text": "Develop an integrated pedestrian network that provides continuous, safe, and convenient connections between neighborhoods and key destinations throughout Hulhumalé.",
          "fields": {},
-         "children": [
-          {
-           "id": "LMP:s8.3.1.1.1",
-           "kind": "subaction",
-           "code": "8.3.1.1.1",
-           "title": "",
-           "text": "Prepare a comprehensive Urban Forest Master Plan for Hulhumalé.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.1.1"
-          },
-          {
-           "id": "LMP:s8.3.1.1.2",
-           "kind": "subaction",
-           "code": "8.3.1.1.2",
-           "title": "",
-           "text": "Establish long-term urban tree canopy targets for the city.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.1.1"
-          },
-          {
-           "id": "LMP:s8.3.1.1.3",
-           "kind": "subaction",
-           "code": "8.3.1.1.3",
-           "title": "",
-           "text": "Identify priority areas for tree planting, urban greening, and ecological enhancement.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.1.1"
-          },
-          {
-           "id": "LMP:s8.3.1.1.4",
-           "kind": "subaction",
-           "code": "8.3.1.1.4",
-           "title": "",
-           "text": "Integrate urban forestry objectives into future land use planning and public realm projects.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.1.1"
-          },
-          {
-           "id": "LMP:s8.3.1.1.5",
-           "kind": "subaction",
-           "code": "8.3.1.1.5",
-           "title": "",
-           "text": "Develop urban forestry planning and design guidelines for different landscape typologies.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.1.1"
-          },
-          {
-           "id": "LMP:s8.3.1.1.6",
-           "kind": "subaction",
-           "code": "8.3.1.1.6",
-           "title": "",
-           "text": "Periodically review and update the Urban Forest Master Plan to respond to future urban growth.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.1.1"
-          }
-         ],
+         "children": [],
          "loc": "Chapter 8 Theme 3 > Action 8.3.1.1"
         },
         {
          "id": "LMP:a8.3.1.2",
          "kind": "action",
          "code": "Action 8.3.1.2",
-         "title": "Expand the Urban Forest Network",
-         "text": "Strengthen the continuity and extent of Hulhumalé's urban forest by increasing tree canopy and improving landscape connectivity throughout the city.",
+         "title": "Establish Green Links",
+         "text": "Create attractive green pedestrian links through secondary streets and alleyways to provide safe, comfortable, and well-connected walking routes between key destinations.",
          "fields": {},
-         "children": [
-          {
-           "id": "LMP:s8.3.1.2.1",
-           "kind": "subaction",
-           "code": "8.3.1.2.1",
-           "title": "",
-           "text": "Expand tree planting along streets, boulevards, parks, public open spaces, and civic areas.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.1.2"
-          },
-          {
-           "id": "LMP:s8.3.1.2.2",
-           "kind": "subaction",
-           "code": "8.3.1.2.2",
-           "title": "",
-           "text": "Establish continuous green corridors connecting parks, beaches, wetlands, and other significant open spaces.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.1.2"
-          },
-          {
-           "id": "LMP:s8.3.1.2.3",
-           "kind": "subaction",
-           "code": "8.3.1.2.3",
-           "title": "",
-           "text": "Increase tree canopy within neighborhoods, schools, public facilities, and transport corridors.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.1.2"
-          },
-          {
-           "id": "LMP:s8.3.1.2.4",
-           "kind": "subaction",
-           "code": "8.3.1.2.4",
-           "title": "",
-           "text": "Protect existing mature trees and incorporate them into future landscape developments wherever feasible.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.1.2"
-          },
-          {
-           "id": "LMP:s8.3.1.2.5",
-           "kind": "subaction",
-           "code": "8.3.1.2.5",
-           "title": "",
-           "text": "Replace removed trees in accordance with approved tree replacement policies.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.1.2"
-          },
-          {
-           "id": "LMP:s8.3.1.2.6",
-           "kind": "subaction",
-           "code": "8.3.1.2.6",
-           "title": "",
-           "text": "Coordinate tree planting programmes to maximize environmental, ecological, and urban cooling benefits.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.1.2"
-          },
-          {
-           "id": "LMP:s8.3.1.2.7",
-           "kind": "subaction",
-           "code": "8.3.1.2.7",
-           "title": "",
-           "text": "Establish a GIS-based urban tree database to record tree assets, monitor canopy coverage, and support urban forest planning.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.1.2"
-          }
-         ],
+         "children": [],
          "loc": "Chapter 8 Theme 3 > Action 8.3.1.2"
         }
        ],
@@ -19563,154 +18497,94 @@
        "id": "LMP:o8.3.2",
        "kind": "objective",
        "code": "Objective 8.3.2",
-       "title": "Strengthen Climate Resilience and Urban Forest Management",
-       "text": "Urban forests are essential green infrastructure that improves climate resilience, environmental quality, and the long-term sustainability of Hulhumalé. Strategic tree planting and effective urban forest management help reduce urban heat, improve air quality, strengthen stormwater management, protect coastal landscapes, and create healthier public spaces. As the urban forest expands, a coordinated planning and management framework will be required to protect existing tree assets, guide future planting, and ensure that urban forestry continues to support the city's environmental, social, and climate adaptation objectives.",
+       "title": "Promote Universal Accessibility",
+       "text": "Public spaces should be designed to enable safe, convenient, and independent movement for people of all ages and abilities, including children, elderly, persons with disabilities, parents with strollers, and individuals with temporary mobility limitations.\nUneven paving surfaces, inaccessible crossings, inadequate tactile guidance, physical obstructions, and limited accessible public amenities continue to create barriers that restrict movement and reduce equitable access to parks, beaches, public facilities, and community spaces.",
        "fields": {},
        "children": [
         {
          "id": "LMP:a8.3.2.1",
          "kind": "action",
          "code": "Action 8.3.2.1",
-         "title": "Integrate Climate-Responsive Urban Forestry",
-         "text": "Strengthen the environmental performance and climate resilience of Hulhumalé by integrating urban forestry principles into the planning and design of public landscapes and future developments.",
+         "title": "Establish Universal Design Standards",
+         "text": "Develop a consistent framework for incorporating Universal Design principles into all public realm, landscape, and streetscape projects.",
          "fields": {},
-         "children": [
-          {
-           "id": "LMP:s8.3.2.1.1",
-           "kind": "subaction",
-           "code": "8.3.2.1.1",
-           "title": "",
-           "text": "Prioritize tree planting within streets, parks, public facilities, transport corridors, and urban heat hotspots to increase canopy cover and improve thermal comfort.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.2.1"
-          },
-          {
-           "id": "LMP:s8.3.2.1.2",
-           "kind": "subaction",
-           "code": "8.3.2.1.2",
-           "title": "",
-           "text": "Promote the use of native, climate-resilient, drought-tolerant, and salt-tolerant tree species suitable for Hulhumalé's coastal environment.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.2.1"
-          },
-          {
-           "id": "LMP:s8.3.2.1.3",
-           "kind": "subaction",
-           "code": "8.3.2.1.3",
-           "title": "",
-           "text": "Integrate nature-based solutions such as bioswales, rain gardens, permeable landscapes, and other green infrastructure into public open spaces where appropriate.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.2.1"
-          },
-          {
-           "id": "LMP:s8.3.2.1.4",
-           "kind": "subaction",
-           "code": "8.3.2.1.4",
-           "title": "",
-           "text": "Strengthen coastal landscapes through appropriate planting and landscape treatments that improve environmental resilience.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.2.1"
-          },
-          {
-           "id": "LMP:s8.3.2.1.5",
-           "kind": "subaction",
-           "code": "8.3.2.1.5",
-           "title": "",
-           "text": "Encourage green roofs, vertical greening, and urban greening initiatives where appropriate.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.2.1"
-          },
-          {
-           "id": "LMP:s8.3.2.1.6",
-           "kind": "subaction",
-           "code": "8.3.2.1.6",
-           "title": "",
-           "text": "Incorporate urban forestry and climate adaptation principles into future landscape planning and development.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.2.1"
-          }
-         ],
+         "children": [],
          "loc": "Chapter 8 Theme 3 > Action 8.3.2.1"
         },
         {
          "id": "LMP:a8.3.2.2",
          "kind": "action",
          "code": "Action 8.3.2.2",
-         "title": "Strengthen Urban Forest Protection and Management",
-         "text": "Establish a coordinated framework to protect, manage, and enhance Hulhumalé's urban forest as a long-term public asset.",
+         "title": "Improve Accessible Public Facilities",
+         "text": "Ensure that public parks, beaches, and community facilities are accessible and inclusive for all users and age groups.",
          "fields": {},
-         "children": [
-          {
-           "id": "LMP:s8.3.2.2.1",
-           "kind": "subaction",
-           "code": "8.3.2.2.1",
-           "title": "",
-           "text": "Prepare an Urban Forest Management Plan to guide the protection, maintenance, and long-term enhancement of the city's urban forest.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.2.2"
-          },
-          {
-           "id": "LMP:s8.3.2.2.2",
-           "kind": "subaction",
-           "code": "8.3.2.2.2",
-           "title": "",
-           "text": "Protect significant trees and valuable landscape assets through appropriate planning, tree protection measures, and replacement planting where necessary.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.2.2"
-          },
-          {
-           "id": "LMP:s8.3.2.2.3",
-           "kind": "subaction",
-           "code": "8.3.2.2.3",
-           "title": "",
-           "text": "Develop and maintain a GIS-based urban tree inventory to support tree management, planning, and future planting programmes.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.2.2"
-          },
-          {
-           "id": "LMP:s8.3.2.2.4",
-           "kind": "subaction",
-           "code": "8.3.2.2.4",
-           "title": "",
-           "text": "Integrate urban forestry requirements into future development planning, including tree retention, planting requirements, and coordination with infrastructure.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.2.2"
-          },
-          {
-           "id": "LMP:s8.3.2.2.5",
-           "kind": "subaction",
-           "code": "8.3.2.2.5",
-           "title": "",
-           "text": "Establish urban forestry planning and management guidelines to support consistent implementation across the city.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.2.2"
-          },
-          {
-           "id": "LMP:s8.3.2.2.6",
-           "kind": "subaction",
-           "code": "8.3.2.2.6",
-           "title": "",
-           "text": "Periodically review urban forest strategies and management practices to respond to future environmental and urban development needs.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 8 Theme 3 > Action 8.3.2.2"
-          }
-         ],
+         "children": [],
          "loc": "Chapter 8 Theme 3 > Action 8.3.2.2"
         }
        ],
        "loc": "Chapter 8 Theme 3 > Objective 8.3.2"
+      },
+      {
+       "id": "LMP:o8.3.3",
+       "kind": "objective",
+       "code": "Objective 8.3.3",
+       "title": "Create a Comfortable Public Realm",
+       "text": "A comfortable pedestrian environment is essential to encouraging walking and increasing the use of public spaces. In Hulhumalé's tropical climate, prolonged exposure to sunlight, high humidity, and heat reflected from paved surfaces can discourage walking, reduce the use of parks and streets, and negatively affect public health and wellbeing. Creating comfortable outdoor environments therefore requires a combination of urban greening, climate-responsive design, and high-quality public amenities.\nTrees and vegetation play a vital role in improving thermal comfort by providing shade, reducing ambient temperatures, improving air quality, and enhancing biodiversity. When combined with well-designed seating areas, pedestrian amenities, lighting, and attractive landscape features, these interventions create vibrant public spaces.",
+       "fields": {},
+       "children": [
+        {
+         "id": "LMP:a8.3.3.1",
+         "kind": "action",
+         "code": "Action 8.3.3.1",
+         "title": "Develop a Street Shade Strategy",
+         "text": "Develop and implement a coordinated strategy to increase shade coverage along pedestrian corridors and public spaces.",
+         "fields": {},
+         "children": [],
+         "loc": "Chapter 8 Theme 3 > Action 8.3.3.1"
+        },
+        {
+         "id": "LMP:a8.3.3.2",
+         "kind": "action",
+         "code": "Action 8.3.3.2",
+         "title": "Improve Pedestrian Comfort and Public Amenities",
+         "text": "Provide public amenities such as urban furniture lighting, and waste management systems that enhances the pedestrian experience.",
+         "fields": {},
+         "children": [],
+         "loc": "Chapter 8 Theme 3 > Action 8.3.3.2"
+        }
+       ],
+       "loc": "Chapter 8 Theme 3 > Objective 8.3.3"
+      },
+      {
+       "id": "LMP:o8.3.4",
+       "kind": "objective",
+       "code": "Objective 8.3.4",
+       "title": "Strengthen Wayfinding and Public Realm Identity",
+       "text": "A well-designed public realm should be intuitive to navigate, visually cohesive, and reflective of the city's identity. Wayfinding extends beyond directional signage. It encompasses the coordinated design of streets, parks, public spaces, landmarks, landscape character, and public amenities to create a legible and memorable urban environment.\nAs Hulhumalé continues to expand, the increasing number of neighborhoods, parks, beaches, and public facilities will require a coordinated wayfinding and placemaking approach. Establishing a consistent public realm identity will strengthen the city's visual character, and foster a greater sense of place and community pride.",
+       "fields": {},
+       "children": [
+        {
+         "id": "LMP:a8.3.4.1",
+         "kind": "action",
+         "code": "Action 8.3.4.1",
+         "title": "Develop a Citywide Wayfinding System",
+         "text": "Develop a user-friendly navigation tool such as maps and signage throughout the city and integrated to public green and open spaces.",
+         "fields": {},
+         "children": [],
+         "loc": "Chapter 8 Theme 3 > Action 8.3.4.1"
+        },
+        {
+         "id": "LMP:a8.3.4.2",
+         "kind": "action",
+         "code": "Action 8.3.4.2",
+         "title": "Strengthen Placemaking and the Identity of Parks and Public Spaces",
+         "text": "Enhance the identity, character, and attractiveness of parks and public spaces through coordinated branding, landscape design, interpretation, and placemaking initiatives that celebrate Hulhumalé's natural environment and foster community interaction.",
+         "fields": {},
+         "children": [],
+         "loc": "Chapter 8 Theme 3 > Action 8.3.4.2"
+        }
+       ],
+       "loc": "Chapter 8 Theme 3 > Objective 8.3.4"
       }
      ],
      "loc": "Chapter 8 Theme 3"
@@ -19720,72 +18594,41 @@
      "kind": "theme",
      "code": "Theme 4",
      "title": "GREEN ECONOMIC ACTIVATION",
-     "text": "Landscapes are not only environmental and recreational assets but also important drivers of economic growth, community livelihoods, and urban resilience. Well-designed public open spaces can stimulate local enterprise, support tourism, strengthen food security, create employment opportunities, and enhance the attractiveness of the city. When planned as multifunctional environments, landscapes become productive assets that contribute to both economic development and community wellbeing.\nAs Hulhumalé continues to develop as a regional urban center, its parks, waterfronts, streetscapes, and public spaces should support a broader range of economic activities while maintaining their environmental quality and public accessibility. Opportunities exist to integrate community markets, local entrepreneurship, urban agriculture and productive landscapes into the city's open space network. These initiatives will strengthen the local economy, encourage sustainable lifestyles, and reinforce Hulhumalé's identity as the Garden Island City.\nThis theme establishes a framework for leveraging landscapes as productive urban infrastructure through community market spaces, flexible commercial environments and urban agriculture. The proposed actions seek to create vibrant public spaces that support local businesses, strengthen community resilience, improve food security, and contribute to long-term economic sustainability.",
+     "text": "Landscapes are multifunctional assets that contribute to both economic development and community wellbeing. As Hulhumalé continues to develop as a regional urban center, its parks, waterfronts, streetscapes, and public spaces should support a broader range of economic activities while maintaining their environmental quality and public accessibility. Opportunities exist to integrate community markets, local entrepreneurship, urban agriculture and productive landscapes into the city's open space network.\nThis theme seeks to create vibrant public spaces that support local businesses, strengthen community resilience, improve food security, and contribute to long-term economic sustainability through flexible community market spaces, and urban agriculture.",
      "fields": {
       "Key issues introduction": "The preparation of the Landscape Masterplan identified several opportunities to strengthen the economic role of Hulhumalé's landscape network.",
-      "Implementation matrix": [
-       "The implementation of this theme will diversify local economic opportunities, strengthen entrepreneurship, improve food security, enhance tourism, and encourage long-term investment in the city's public realm. Together with the preceding themes, Green Economic Activation completes the Landscape Masterplan by ensuring that Hulhumalé's landscape network is connected, inclusive, resilient, productive, and economically vibrant. These four themes collectively establish a comprehensive framework for achieving the vision of Hulhumalé as a sustainable, livable, and internationally recognized Garden Island City."
-      ]
+      "Implementation": "The implementation of this theme will diversify local economic opportunities, strengthen entrepreneurship, improve food security, enhance tourism, and encourage long-term investment in the city's public realm. Together with the preceding themes, Green Economic Activation completes the Landscape Masterplan by ensuring that Hulhumalé's landscape network is connected, inclusive, resilient, productive, and economically vibrant. These four themes collectively establish a comprehensive framework for achieving the vision of Hulhumalé as a sustainable, livable, and internationally recognized Garden Island City.",
+      "Lead": "Urban Planning and Development, Landscape Planning and Design, Social and Environment",
+      "Internal supporting teams": "Social and Environment, Central Operations, CSR, Construction Management, Surveying and Environment"
      },
      "children": [
       {
        "id": "LMP:o9.3.1",
        "kind": "objective",
        "code": "Objective 9.3.1",
-       "title": "Support Landscape-Integrated Market Spaces",
-       "text": "Well-designed public spaces can accommodate community markets and small businesses that activate parks, support local entrepreneurship, and create vibrant public destinations without compromising the quality of the landscape.",
+       "title": "Support Landscape-Integrated Commercial Activities",
+       "text": "Public spaces should accommodate community markets and small businesses that activate parks, support local entrepreneurship, and create vibrant public destinations without compromising the quality of the landscape.",
        "fields": {},
        "children": [
         {
          "id": "LMP:a9.3.1.1",
          "kind": "action",
          "code": "Action 9.3.1.1",
-         "title": "Develop Landscape-Integrated Community Market Spaces",
-         "text": "Provide dedicated market spaces within suitable public open spaces that support local businesses and community activities.",
+         "title": "Develop a Guideline for Community Market Spaces",
+         "text": "Establish ways to integrate commercial activities seamlessly into public spaces without disrupting the function and use of the space. Commercial areas should be integrated as a secondary, supporting amenity that enhances the primary green space.",
          "fields": {},
-         "children": [
-          {
-           "id": "LMP:s9.3.1.1.1",
-           "kind": "subaction",
-           "code": "9.3.1.1.1",
-           "title": "",
-           "text": "Identify suitable locations within parks, plazas, and neighbourhood centers for community markets.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 9 Theme 4 > Action 9.3.1.1"
-          },
-          {
-           "id": "LMP:s9.3.1.1.2",
-           "kind": "subaction",
-           "code": "9.3.1.1.2",
-           "title": "",
-           "text": "Integrate market spaces with seating, shade, lighting, utilities, and other supporting infrastructure.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 9 Theme 4 > Action 9.3.1.1"
-          },
-          {
-           "id": "LMP:s9.3.1.1.3",
-           "kind": "subaction",
-           "code": "9.3.1.1.3",
-           "title": "",
-           "text": "Encourage flexible market spaces that accommodate local vendors, seasonal markets, and community events.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 9 Theme 4 > Action 9.3.1.1"
-          },
-          {
-           "id": "LMP:s9.3.1.1.4",
-           "kind": "subaction",
-           "code": "9.3.1.1.4",
-           "title": "",
-           "text": "Prepare landscape design guidelines to ensure market spaces complement the surrounding public realm.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 9 Theme 4 > Action 9.3.1.1"
-          }
-         ],
+         "children": [],
          "loc": "Chapter 9 Theme 4 > Action 9.3.1.1"
+        },
+        {
+         "id": "LMP:a9.3.1.2",
+         "kind": "action",
+         "code": "Action 9.3.1.2",
+         "title": "Encourage Flexible Commercial Activities",
+         "text": "Incorporate temporary market spaces, such as weekend market spaces within parks, plazas, and neighbourhood centers with supporting amenities and infrastructure.",
+         "fields": {},
+         "children": [],
+         "loc": "Chapter 9 Theme 4 > Action 9.3.1.2"
         }
        ],
        "loc": "Chapter 9 Theme 4 > Objective 9.3.1"
@@ -19795,59 +18638,28 @@
        "kind": "objective",
        "code": "Objective 9.3.2",
        "title": "Promote Urban Agriculture and Productive Landscapes",
-       "text": "Productive landscapes contribute to food security, environmental education, and community resilience by integrating food production into parks and public open spaces.",
+       "text": "Integrating food production into parks and public open spaces, contribute to food security, environmental education, active community participation, and lowers municipal maintenance costs.",
        "fields": {},
        "children": [
         {
          "id": "LMP:a9.3.2.1",
          "kind": "action",
          "code": "Action 9.3.2.1",
-         "title": "Develop Urban Agriculture and Productive Landscapes",
-         "text": "Integrate productive planting into suitable public open spaces to support local food production and community participation.",
+         "title": "Develop guidelines for integrating productive landscapes",
+         "text": "This guideline will provide a framework for incorporating ornamental, edible, and pollinator-friendly plants into public spaces, and streetscaping by highlighting locations, organic practices for planting, and resilient, low-maintenance species.",
          "fields": {},
-         "children": [
-          {
-           "id": "LMP:s9.3.2.1.1",
-           "kind": "subaction",
-           "code": "9.3.2.1.1",
-           "title": "",
-           "text": "Establish community gardens within suitable parks and neighbourhood open spaces.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 9 Theme 4 > Action 9.3.2.1"
-          },
-          {
-           "id": "LMP:s9.3.2.1.2",
-           "kind": "subaction",
-           "code": "9.3.2.1.2",
-           "title": "",
-           "text": "Introduce edible landscapes and edible streetscape planting where appropriate.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 9 Theme 4 > Action 9.3.2.1"
-          },
-          {
-           "id": "LMP:s9.3.2.1.3",
-           "kind": "subaction",
-           "code": "9.3.2.1.3",
-           "title": "",
-           "text": "Support local produce markets through designated spaces within community parks and market areas.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 9 Theme 4 > Action 9.3.2.1"
-          },
-          {
-           "id": "LMP:s9.3.2.1.4",
-           "kind": "subaction",
-           "code": "9.3.2.1.4",
-           "title": "",
-           "text": "Prepare guidelines for integrating productive landscapes into future public open space developments.",
-           "fields": {},
-           "children": [],
-           "loc": "Chapter 9 Theme 4 > Action 9.3.2.1"
-          }
-         ],
+         "children": [],
          "loc": "Chapter 9 Theme 4 > Action 9.3.2.1"
+        },
+        {
+         "id": "LMP:a9.3.2.2",
+         "kind": "action",
+         "code": "Action 9.3.2.2",
+         "title": "Develop Edible Landscapes with Community Participation",
+         "text": "Identify areas for community gardens within parks and neighbourhood open spaces to support local food production and community placemaking.",
+         "fields": {},
+         "children": [],
+         "loc": "Chapter 9 Theme 4 > Action 9.3.2.2"
         }
        ],
        "loc": "Chapter 9 Theme 4 > Objective 9.3.2"
@@ -19861,392 +18673,203 @@
      "id": "LMP:m1",
      "group": "Major issues (Chapter 5)",
      "title": "Poor pedestrian connectivity and walkability",
-     "text": "",
+     "text": "• Limited wayfinding and directional signage\n• Fragmented links between key destinations",
      "links": [],
      "basis": "none",
-     "loc": "Chapter 5 Existing Landscape and Open Space Assessment"
+     "loc": "Chapter 5 > 5.4 Major issues Identified from Existing Landscape"
     },
     {
      "id": "LMP:m2",
      "group": "Major issues (Chapter 5)",
-     "title": "Inadequate shading along streets and walkways",
-     "text": "",
+     "title": "Accessibility barriers for persons with disabilities",
+     "text": "• High curbs, missing ramps, and uneven pavers restrict people with disabilities, stroller users, and the elderly.\n• Conflicts between vehicles and pedestrian safety",
      "links": [],
      "basis": "none",
-     "loc": "Chapter 5 Existing Landscape and Open Space Assessment"
+     "loc": "Chapter 5 > 5.4 Major issues Identified from Existing Landscape"
     },
     {
      "id": "LMP:m3",
      "group": "Major issues (Chapter 5)",
-     "title": "Limited wayfinding and directional signage",
-     "text": "",
+     "title": "Insufficient Public Spaces and Lack of Amenities",
+     "text": "• Insufficient neighborhood parks and recreational spaces\n• Limited sports, youth, and inclusive public facilities\n• Beach accessibility and public amenity deficiencies\n• Pressure on existing parks and community spaces",
      "links": [],
      "basis": "none",
-     "loc": "Chapter 5 Existing Landscape and Open Space Assessment"
+     "loc": "Chapter 5 > 5.4 Major issues Identified from Existing Landscape"
     },
     {
      "id": "LMP:m4",
      "group": "Major issues (Chapter 5)",
-     "title": "Accessibility barriers for persons with disabilities",
-     "text": "",
+     "title": "Urban heat exposure and climate comfort concerns",
+     "text": "• Paved surfaces and wide unshaded asphalt corridors elevate radiant heat and surface temperatures\n• Limited tree canopy coverage and urban shade",
      "links": [],
      "basis": "none",
-     "loc": "Chapter 5 Existing Landscape and Open Space Assessment"
+     "loc": "Chapter 5 > 5.4 Major issues Identified from Existing Landscape"
     },
     {
      "id": "LMP:m5",
      "group": "Major issues (Chapter 5)",
-     "title": "Fragmented links between key destinations",
-     "text": "",
+     "title": "Flooding and green infrastructure challenges",
+     "text": "Compacted sand along roads prevents passive rainwater infiltration and causes localized surface pooling",
      "links": [],
      "basis": "none",
-     "loc": "Chapter 5 Existing Landscape and Open Space Assessment"
+     "loc": "Chapter 5 > 5.4 Major issues Identified from Existing Landscape"
     },
     {
      "id": "LMP:m6",
      "group": "Major issues (Chapter 5)",
-     "title": "Conflicts between vehicles and pedestrian safety",
-     "text": "",
+     "title": "Unmonitored Tree Assets",
+     "text": "• Need for stronger landscape maintenance and community participation\n• Excessive tree pruning and weak urban green network management\n• Declining biodiversity and insufficient native vegetation",
      "links": [],
      "basis": "none",
-     "loc": "Chapter 5 Existing Landscape and Open Space Assessment"
+     "loc": "Chapter 5 > 5.4 Major issues Identified from Existing Landscape"
     },
     {
-     "id": "LMP:m7",
-     "group": "Major issues (Chapter 5)",
-     "title": "Insufficient neighborhood parks and recreational spaces",
-     "text": "",
-     "links": [],
-     "basis": "none",
-     "loc": "Chapter 5 Existing Landscape and Open Space Assessment"
-    },
-    {
-     "id": "LMP:m8",
-     "group": "Major issues (Chapter 5)",
-     "title": "Limited sports, youth, and inclusive public facilities",
-     "text": "",
-     "links": [],
-     "basis": "none",
-     "loc": "Chapter 5 Existing Landscape and Open Space Assessment"
-    },
-    {
-     "id": "LMP:m9",
-     "group": "Major issues (Chapter 5)",
-     "title": "Beach accessibility and public amenity deficiencies",
-     "text": "",
-     "links": [],
-     "basis": "none",
-     "loc": "Chapter 5 Existing Landscape and Open Space Assessment"
-    },
-    {
-     "id": "LMP:m10",
-     "group": "Major issues (Chapter 5)",
-     "title": "Pressure on existing parks and community spaces",
-     "text": "",
-     "links": [],
-     "basis": "none",
-     "loc": "Chapter 5 Existing Landscape and Open Space Assessment"
-    },
-    {
-     "id": "LMP:m11",
-     "group": "Major issues (Chapter 5)",
-     "title": "Limited tree canopy coverage and urban shade",
-     "text": "",
-     "links": [],
-     "basis": "none",
-     "loc": "Chapter 5 Existing Landscape and Open Space Assessment"
-    },
-    {
-     "id": "LMP:m12",
-     "group": "Major issues (Chapter 5)",
-     "title": "Excessive tree pruning and weak urban forestry management",
-     "text": "",
-     "links": [],
-     "basis": "none",
-     "loc": "Chapter 5 Existing Landscape and Open Space Assessment"
-    },
-    {
-     "id": "LMP:m13",
-     "group": "Major issues (Chapter 5)",
-     "title": "Declining biodiversity and insufficient native vegetation",
-     "text": "",
-     "links": [],
-     "basis": "none",
-     "loc": "Chapter 5 Existing Landscape and Open Space Assessment"
-    },
-    {
-     "id": "LMP:m14",
-     "group": "Major issues (Chapter 5)",
-     "title": "Urban heat exposure and climate comfort concerns",
-     "text": "",
-     "links": [],
-     "basis": "none",
-     "loc": "Chapter 5 Existing Landscape and Open Space Assessment"
-    },
-    {
-     "id": "LMP:m15",
-     "group": "Major issues (Chapter 5)",
-     "title": "Flooding and green infrastructure challenges",
-     "text": "",
-     "links": [],
-     "basis": "none",
-     "loc": "Chapter 5 Existing Landscape and Open Space Assessment"
-    },
-    {
-     "id": "LMP:m16",
-     "group": "Major issues (Chapter 5)",
-     "title": "Need for stronger landscape maintenance and community participation",
-     "text": "",
-     "links": [],
-     "basis": "none",
-     "loc": "Chapter 5 Existing Landscape and Open Space Assessment"
-    },
-    {
-     "id": "LMP:i17",
-     "group": "Theme 1 – ENHANCING PEDESTRIAN EXPERIENCE",
-     "title": "Fragmented pedestrian connectivity.",
-     "text": "",
-     "links": [
-      "LMP:t1"
-     ],
-     "basis": "theme",
-     "loc": "Chapter 6 Theme 1 > Key Issues"
-    },
-    {
-     "id": "LMP:i18",
-     "group": "Theme 1 – ENHANCING PEDESTRIAN EXPERIENCE",
-     "title": "Inconsistent accessibility standards.",
-     "text": "",
-     "links": [
-      "LMP:t1"
-     ],
-     "basis": "theme",
-     "loc": "Chapter 6 Theme 1 > Key Issues"
-    },
-    {
-     "id": "LMP:i19",
-     "group": "Theme 1 – ENHANCING PEDESTRIAN EXPERIENCE",
-     "title": "Insufficient shade and pedestrian comfort.",
-     "text": "",
-     "links": [
-      "LMP:t1"
-     ],
-     "basis": "theme",
-     "loc": "Chapter 6 Theme 1 > Key Issues"
-    },
-    {
-     "id": "LMP:i20",
-     "group": "Theme 1 – ENHANCING PEDESTRIAN EXPERIENCE",
-     "title": "Weak wayfinding and public realm identity.",
-     "text": "",
-     "links": [
-      "LMP:t1"
-     ],
-     "basis": "theme",
-     "loc": "Chapter 6 Theme 1 > Key Issues"
-    },
-    {
-     "id": "LMP:i21",
-     "group": "Theme 1 – ENHANCING PEDESTRIAN EXPERIENCE",
-     "title": "Conflicts between pedestrians and vehicles.",
-     "text": "",
-     "links": [
-      "LMP:t1"
-     ],
-     "basis": "theme",
-     "loc": "Chapter 6 Theme 1 > Key Issues"
-    },
-    {
-     "id": "LMP:i22",
-     "group": "Theme 1 – ENHANCING PEDESTRIAN EXPERIENCE",
-     "title": "Poor streetscape maintenance and management.",
-     "text": "",
-     "links": [
-      "LMP:t1"
-     ],
-     "basis": "theme",
-     "loc": "Chapter 6 Theme 1 > Key Issues"
-    },
-    {
-     "id": "LMP:i23",
-     "group": "Theme 1 – ENHANCING PEDESTRIAN EXPERIENCE",
-     "title": "Limited pedestrian amenities and supporting infrastructure.",
-     "text": "",
-     "links": [
-      "LMP:t1"
-     ],
-     "basis": "theme",
-     "loc": "Chapter 6 Theme 1 > Key Issues"
-    },
-    {
-     "id": "LMP:i24",
-     "group": "Theme 2 – GREEN DEVELOPMENT",
-     "title": "Uneven distribution of recreational facilities across neighborhoods.",
-     "text": "",
-     "links": [
-      "LMP:t2"
-     ],
-     "basis": "theme",
-     "loc": "Chapter 7 Theme 2 > Key Issues"
-    },
-    {
-     "id": "LMP:i25",
-     "group": "Theme 2 – GREEN DEVELOPMENT",
-     "title": "Limited diversity of park experiences and recreational opportunities.",
-     "text": "",
-     "links": [
-      "LMP:t2"
-     ],
-     "basis": "theme",
-     "loc": "Chapter 7 Theme 2 > Key Issues"
-    },
-    {
-     "id": "LMP:i26",
-     "group": "Theme 2 – GREEN DEVELOPMENT",
+     "id": "LMP:i7",
+     "group": "Theme 1 – OPEN GREEN SPACES",
      "title": "Underutilized public spaces and inactive landscapes.",
      "text": "",
      "links": [
-      "LMP:t2"
+      "LMP:t1"
      ],
      "basis": "theme",
-     "loc": "Chapter 7 Theme 2 > Key Issues"
+     "loc": "Chapter 6 Theme 1 > Key Issues"
     },
     {
-     "id": "LMP:i27",
-     "group": "Theme 2 – GREEN DEVELOPMENT",
-     "title": "Insufficient facilities for children, youth, older persons, and persons with disabilities.",
+     "id": "LMP:i8",
+     "group": "Theme 1 – OPEN GREEN SPACES",
+     "title": "Limited diversity of recreational opportunities and supporting amenities in parks for all age groups, and persons with disabilities.",
      "text": "",
      "links": [
-      "LMP:t2"
+      "LMP:t1"
      ],
      "basis": "theme",
-     "loc": "Chapter 7 Theme 2 > Key Issues"
+     "loc": "Chapter 6 Theme 1 > Key Issues"
     },
     {
-     "id": "LMP:i28",
-     "group": "Theme 2 – GREEN DEVELOPMENT",
+     "id": "LMP:i9",
+     "group": "Theme 1 – OPEN GREEN SPACES",
      "title": "Limited community gathering and event spaces.",
      "text": "",
      "links": [
-      "LMP:t2"
+      "LMP:t1"
      ],
      "basis": "theme",
-     "loc": "Chapter 7 Theme 2 > Key Issues"
+     "loc": "Chapter 6 Theme 1 > Key Issues"
     },
     {
-     "id": "LMP:i29",
-     "group": "Theme 2 – GREEN DEVELOPMENT",
-     "title": "Inconsistent Park design, landscape quality, and supporting amenities.",
+     "id": "LMP:i10",
+     "group": "Theme 1 – OPEN GREEN SPACES",
+     "title": "Insufficient integration of ecological functions and landscape quality.",
      "text": "",
      "links": [
-      "LMP:t2"
+      "LMP:t1"
      ],
      "basis": "theme",
-     "loc": "Chapter 7 Theme 2 > Key Issues"
+     "loc": "Chapter 6 Theme 1 > Key Issues"
     },
     {
-     "id": "LMP:i30",
-     "group": "Theme 2 – GREEN DEVELOPMENT",
-     "title": "Limited integration of ecological functions within parks.",
-     "text": "",
-     "links": [
-      "LMP:t2"
-     ],
-     "basis": "theme",
-     "loc": "Chapter 7 Theme 2 > Key Issues"
-    },
-    {
-     "id": "LMP:i31",
-     "group": "Theme 2 – GREEN DEVELOPMENT",
+     "id": "LMP:i11",
+     "group": "Theme 1 – OPEN GREEN SPACES",
      "title": "Need for improved park management, programming, and long-term maintenance.",
      "text": "",
      "links": [
+      "LMP:t1"
+     ],
+     "basis": "theme",
+     "loc": "Chapter 6 Theme 1 > Key Issues"
+    },
+    {
+     "id": "LMP:i12",
+     "group": "Theme 2 – URBAN REWILDING",
+     "title": "Limited urban tree canopy in some development areas.",
+     "text": "",
+     "links": [
       "LMP:t2"
      ],
      "basis": "theme",
      "loc": "Chapter 7 Theme 2 > Key Issues"
     },
     {
-     "id": "LMP:i32",
-     "group": "Theme 3 – URBAN TREE NETWORK",
-     "title": "Limited urban tree canopy in some development areas.",
-     "text": "",
-     "links": [
-      "LMP:t3"
-     ],
-     "basis": "theme",
-     "loc": "Chapter 8 Theme 3 > Key Issues"
-    },
-    {
-     "id": "LMP:i33",
-     "group": "Theme 3 – URBAN TREE NETWORK",
+     "id": "LMP:i13",
+     "group": "Theme 2 – URBAN REWILDING",
      "title": "Fragmented ecological connectivity between green spaces.",
      "text": "",
      "links": [
-      "LMP:t3"
+      "LMP:t2"
      ],
      "basis": "theme",
-     "loc": "Chapter 8 Theme 3 > Key Issues"
+     "loc": "Chapter 7 Theme 2 > Key Issues"
     },
     {
-     "id": "LMP:i34",
-     "group": "Theme 3 – URBAN TREE NETWORK",
+     "id": "LMP:i14",
+     "group": "Theme 2 – URBAN REWILDING",
      "title": "Limited diversity of native and climate-resilient tree species.",
      "text": "",
      "links": [
-      "LMP:t3"
+      "LMP:t2"
      ],
      "basis": "theme",
-     "loc": "Chapter 8 Theme 3 > Key Issues"
+     "loc": "Chapter 7 Theme 2 > Key Issues"
     },
     {
-     "id": "LMP:i35",
-     "group": "Theme 3 – URBAN TREE NETWORK",
+     "id": "LMP:i15",
+     "group": "Theme 2 – URBAN REWILDING",
      "title": "Urban heat island effects within highly paved environments.",
      "text": "",
      "links": [
-      "LMP:t3"
+      "LMP:t2"
      ],
      "basis": "theme",
-     "loc": "Chapter 8 Theme 3 > Key Issues"
+     "loc": "Chapter 7 Theme 2 > Key Issues"
     },
     {
-     "id": "LMP:i36",
-     "group": "Theme 3 – URBAN TREE NETWORK",
+     "id": "LMP:i16",
+     "group": "Theme 2 – URBAN REWILDING",
      "title": "Limited habitat for native wildlife and pollinators.",
      "text": "",
      "links": [
-      "LMP:t3"
+      "LMP:t2"
      ],
      "basis": "theme",
-     "loc": "Chapter 8 Theme 3 > Key Issues"
+     "loc": "Chapter 7 Theme 2 > Key Issues"
     },
     {
-     "id": "LMP:i37",
-     "group": "Theme 3 – URBAN TREE NETWORK",
+     "id": "LMP:i17",
+     "group": "Theme 2 – URBAN REWILDING",
      "title": "Inconsistent urban tree management and monitoring.",
      "text": "",
      "links": [
-      "LMP:t3"
+      "LMP:t2"
      ],
      "basis": "theme",
-     "loc": "Chapter 8 Theme 3 > Key Issues"
+     "loc": "Chapter 7 Theme 2 > Key Issues"
     },
     {
-     "id": "LMP:i38",
-     "group": "Theme 3 – URBAN TREE NETWORK",
+     "id": "LMP:i18",
+     "group": "Theme 2 – URBAN REWILDING",
      "title": "Vulnerability of vegetation to coastal conditions and climate change.",
      "text": "",
      "links": [
-      "LMP:t3"
+      "LMP:t2"
      ],
      "basis": "theme",
-     "loc": "Chapter 8 Theme 3 > Key Issues"
+     "loc": "Chapter 7 Theme 2 > Key Issues"
     },
     {
-     "id": "LMP:i39",
-     "group": "Theme 3 – URBAN TREE NETWORK",
+     "id": "LMP:i19",
+     "group": "Theme 2 – URBAN REWILDING",
      "title": "Need for stronger community participation in urban greening initiatives.",
+     "text": "",
+     "links": [
+      "LMP:t2"
+     ],
+     "basis": "theme",
+     "loc": "Chapter 7 Theme 2 > Key Issues"
+    },
+    {
+     "id": "LMP:i20",
+     "group": "Theme 3 – ENHANCING PEDESTRIAN EXPERIENCE",
+     "title": "Fragmented pedestrian connectivity.",
      "text": "",
      "links": [
       "LMP:t3"
@@ -20255,7 +18878,73 @@
      "loc": "Chapter 8 Theme 3 > Key Issues"
     },
     {
-     "id": "LMP:i40",
+     "id": "LMP:i21",
+     "group": "Theme 3 – ENHANCING PEDESTRIAN EXPERIENCE",
+     "title": "Inconsistent accessibility standards.",
+     "text": "",
+     "links": [
+      "LMP:t3"
+     ],
+     "basis": "theme",
+     "loc": "Chapter 8 Theme 3 > Key Issues"
+    },
+    {
+     "id": "LMP:i22",
+     "group": "Theme 3 – ENHANCING PEDESTRIAN EXPERIENCE",
+     "title": "Insufficient shade and pedestrian comfort.",
+     "text": "",
+     "links": [
+      "LMP:t3"
+     ],
+     "basis": "theme",
+     "loc": "Chapter 8 Theme 3 > Key Issues"
+    },
+    {
+     "id": "LMP:i23",
+     "group": "Theme 3 – ENHANCING PEDESTRIAN EXPERIENCE",
+     "title": "Weak wayfinding and public realm identity.",
+     "text": "",
+     "links": [
+      "LMP:t3"
+     ],
+     "basis": "theme",
+     "loc": "Chapter 8 Theme 3 > Key Issues"
+    },
+    {
+     "id": "LMP:i24",
+     "group": "Theme 3 – ENHANCING PEDESTRIAN EXPERIENCE",
+     "title": "Conflicts between pedestrians and vehicles.",
+     "text": "",
+     "links": [
+      "LMP:t3"
+     ],
+     "basis": "theme",
+     "loc": "Chapter 8 Theme 3 > Key Issues"
+    },
+    {
+     "id": "LMP:i25",
+     "group": "Theme 3 – ENHANCING PEDESTRIAN EXPERIENCE",
+     "title": "Poor streetscape maintenance and management.",
+     "text": "",
+     "links": [
+      "LMP:t3"
+     ],
+     "basis": "theme",
+     "loc": "Chapter 8 Theme 3 > Key Issues"
+    },
+    {
+     "id": "LMP:i26",
+     "group": "Theme 3 – ENHANCING PEDESTRIAN EXPERIENCE",
+     "title": "Limited pedestrian amenities and supporting infrastructure.",
+     "text": "",
+     "links": [
+      "LMP:t3"
+     ],
+     "basis": "theme",
+     "loc": "Chapter 8 Theme 3 > Key Issues"
+    },
+    {
+     "id": "LMP:i27",
      "group": "Theme 4 – GREEN ECONOMIC ACTIVATION",
      "title": "Limited opportunities for local entrepreneurship within public spaces.",
      "text": "",
@@ -20266,7 +18955,7 @@
      "loc": "Chapter 9 Theme 4 > Key Issues"
     },
     {
-     "id": "LMP:i41",
+     "id": "LMP:i28",
      "group": "Theme 4 – GREEN ECONOMIC ACTIVATION",
      "title": "Lack of dedicated community market spaces.",
      "text": "",
@@ -20277,7 +18966,7 @@
      "loc": "Chapter 9 Theme 4 > Key Issues"
     },
     {
-     "id": "LMP:i42",
+     "id": "LMP:i29",
      "group": "Theme 4 – GREEN ECONOMIC ACTIVATION",
      "title": "Limited provision for flexible and temporary market activities.",
      "text": "",
@@ -20288,7 +18977,7 @@
      "loc": "Chapter 9 Theme 4 > Key Issues"
     },
     {
-     "id": "LMP:i43",
+     "id": "LMP:i30",
      "group": "Theme 4 – GREEN ECONOMIC ACTIVATION",
      "title": "Underutilized waterfronts with untapped economic potential.",
      "text": "",
@@ -20299,7 +18988,7 @@
      "loc": "Chapter 9 Theme 4 > Key Issues"
     },
     {
-     "id": "LMP:i44",
+     "id": "LMP:i31",
      "group": "Theme 4 – GREEN ECONOMIC ACTIVATION",
      "title": "Limited landscape-based tourism experiences.",
      "text": "",
@@ -20310,31 +18999,9 @@
      "loc": "Chapter 9 Theme 4 > Key Issues"
     },
     {
-     "id": "LMP:i45",
+     "id": "LMP:i32",
      "group": "Theme 4 – GREEN ECONOMIC ACTIVATION",
      "title": "Limited opportunities for urban agriculture and edible landscapes.",
-     "text": "",
-     "links": [
-      "LMP:t4"
-     ],
-     "basis": "theme",
-     "loc": "Chapter 9 Theme 4 > Key Issues"
-    },
-    {
-     "id": "LMP:i46",
-     "group": "Theme 4 – GREEN ECONOMIC ACTIVATION",
-     "title": "Heavy reliance on imported food and limited local food production.",
-     "text": "",
-     "links": [
-      "LMP:t4"
-     ],
-     "basis": "theme",
-     "loc": "Chapter 9 Theme 4 > Key Issues"
-    },
-    {
-     "id": "LMP:i47",
-     "group": "Theme 4 – GREEN ECONOMIC ACTIVATION",
-     "title": "Limited integration of productive landscapes into the public realm.",
      "text": "",
      "links": [
       "LMP:t4"
@@ -20344,7 +19011,7 @@
     }
    ],
    "linkMode": "theme",
-   "linkQuote": "To provide a structured framework for addressing the identified challenges and opportunities, the issues were consolidated and classified into four strategic themes that reflect the key priorities of the Landscape Masterplan. These themes comprise: Enhancing Pedestrian Experience, focusing on connectivity, accessibility, safety, and public realm improvements; Green Development, focusing on the delivery and enhancement of parks, open spaces, and recreational destinations identified within the Land Use Plan; Green Forest, focusing on urban forestry, biodiversity, climate resilience, and environmental performance; and Green Economic Activation, focusing on leveraging landscapes and public spaces to support local enterprise, recreation, tourism, and community-based economic opportunities. Together, these themes establish the strategic foundation for the Landscape Masterplan and guide future investment, planning, design, and management interventions across Hulhumalé open space network.",
+   "linkQuote": "To provide a structured framework for addressing the identified challenges and opportunities, the issues were consolidated and classified into four strategic themes that reflect the key priorities of the Landscape Masterplan.",
    "linkNote": "Each theme chapter lists its Key Issues followed by the objectives and actions for that theme. Issues link to the theme as a whole, not to individual actions."
   }
  ],
@@ -20430,34 +19097,24 @@
    "quote": null
   },
   {
-   "plan": "LMP",
-   "note": "A sub-action under Action 6.3.2.2 has no number.",
-   "quote": "Ensure recreational facilities incorporate inclusive design principles."
-  },
-  {
-   "plan": "LMP",
-   "note": "The Executive Summary names Theme 3 \"Green Forest\", while the Chapter 8 heading names it \"URBAN TREE NETWORK\".",
-   "quote": null
-  },
-  {
-   "plan": "LMP",
-   "note": "The Theme 1 Implementation matrix says \"[separate attachment]\"; the attachment was not part of the files provided.",
-   "quote": null
-  },
-  {
-   "plan": "LMP",
-   "note": "The cover table points to an \"Actions and issues excel doc\" that was not part of the files provided.",
-   "quote": null
-  },
-  {
-   "plan": "LMP",
-   "note": "The 16 Major issues in Chapter 5 are stated to be \"consolidated and classified into four strategic themes\", but each theme chapter lists its own Key Issues in different wording. The tool shows both and links only the theme-chapter Key Issues to themes.",
-   "quote": null
-  },
-  {
    "plan": "TMP",
    "note": "Chapter 1 Executive Summary contains placeholder notes only.",
    "quote": "High-level overview of the plan (LAST WRITE-UP) / Vision, goals, and key recommendations / Priority projects and investment needs (FROM MAJOR PROJECTS SHEETS)"
+  },
+  {
+   "plan": "LMP",
+   "note": "Chapter 5 has section headings with no text under them: 5.1 Existing Landscape Structure; 5.3 Urban Street Tree Planning.",
+   "quote": null
+  },
+  {
+   "plan": "LMP",
+   "note": "Chapter 5 uses the section number 5.3 twice.",
+   "quote": null
+  },
+  {
+   "plan": "LMP",
+   "note": "Chapter 3 has a \"Themes\" heading with no text under it.",
+   "quote": null
   }
  ],
  "verification": {
@@ -20473,6 +19130,14 @@
     "failed": 0,
     "date": "26 November 2026",
     "note": "The Transport Master Plan was replaced with V3 and re-extracted on its own; its 1,103 text strings were re-checked word for word. The other five plans are unchanged from the 15 November check."
+   },
+   {
+    "plan": "LMP",
+    "file": "2026 11 28 Landscape Design Masterplan.docx",
+    "checked": 163,
+    "failed": 0,
+    "date": "30 November 2026",
+    "note": "The Landscape Masterplan was replaced with the 28 November 2026 Landscape Design Masterplan and re-extracted on its own; its 163 text strings were re-checked word for word. Everything from the previous document (LDM_V2) was removed."
    }
   ]
  }

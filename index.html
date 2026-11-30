@@ -6,21 +6,21 @@
 <script src="theme.js"></script>
 <script src="nav.js"></script>
 <title>Hulhumalé Master Plan Validation Workshop</title>
-<meta name="description" content="Trace 163 issues identified for Hulhumalé to the vision, objectives and actions of HDC’s Urban Development Framework and five masterplans, quoted from the validation drafts.">
+<meta name="description" content="Trace 148 issues identified for Hulhumalé to the vision, objectives and actions of HDC’s Urban Development Framework and five masterplans, quoted from the validation drafts.">
 <link rel="canonical" href="https://hulhumale-plan-validation.vercel.app/">
 <meta name="theme-color" content="#f5f2ef" data-follow-theme>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hulhumalé Master Plan Validation Workshop">
 <meta property="og:title" content="Hulhumalé Master Plan Validation Workshop">
-<meta property="og:description" content="Trace 163 issues identified for Hulhumalé to the vision, objectives and actions of HDC’s Urban Development Framework and five masterplans, quoted from the validation drafts.">
+<meta property="og:description" content="Trace 148 issues identified for Hulhumalé to the vision, objectives and actions of HDC’s Urban Development Framework and five masterplans, quoted from the validation drafts.">
 <meta property="og:url" content="https://hulhumale-plan-validation.vercel.app/">
 <meta property="og:image" content="https://hulhumale-plan-validation.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Hulhumalé Plans Validation: issues traced to the vision, objectives and actions of six plans">
+<meta property="og:image:alt" content="Hulhumalé Master Plan Validation Workshop: issues traced to the vision, objectives and actions of six plans">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Hulhumalé Master Plan Validation Workshop">
-<meta name="twitter:description" content="Trace 163 issues identified for Hulhumalé to the vision, objectives and actions of HDC’s Urban Development Framework and five masterplans, quoted from the validation drafts.">
+<meta name="twitter:description" content="Trace 148 issues identified for Hulhumalé to the vision, objectives and actions of HDC’s Urban Development Framework and five masterplans, quoted from the validation drafts.">
 <meta name="twitter:image" content="https://hulhumale-plan-validation.vercel.app/og.png">
 <link rel="icon" type="image/png" href="hdc-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -342,7 +342,7 @@ function toast(msg){ const t = $("#toast"); t.textContent = msg; t.hidden = fals
 const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch {} } };
 
 /* ---------- index ---------- */
-// Show a title written in capitals in sentence case ("GREEN DEVELOPMENT" -> "Green development").
+// Show a title written in capitals in sentence case ("OPEN GREEN SPACES" -> "Open green spaces").
 function sentenceCase(s){ const t = s.toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); }
 function buildIndex(){
   for (const p of D.plans){
@@ -356,6 +356,7 @@ function buildIndex(){
     p.themes.forEach((t, i) => walk(t, null, null, i));
     for (const i of p.issues){
       i._p = p.key; i.kind = "issue"; N.set(i.id, i);
+      if (i.group) i.group = i.group.split(" – ").map(x => /[A-Z]{3}/.test(x) && x === x.toUpperCase() ? sentenceCase(x) : x).join(" – ");
       for (const l of i.links){ if (!REV.has(l)) REV.set(l, []); REV.get(l).push(i.id); }
     }
   }
