@@ -84,6 +84,7 @@ main{padding-block:16px 120px}
 .live .dot{width:9px;height:9px;border-radius:50%;background:var(--no);display:inline-block}
 .live .dot.on{background:var(--yes)}
 .switch{display:inline-flex;align-items:center;gap:6px}
+.live .facil{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .card-head{padding:16px 18px 12px;display:flex;flex-direction:column;gap:6px}
 .meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:.8rem;color:var(--ink-3)}
@@ -180,10 +181,10 @@ textarea{min-height:90px;resize:vertical}
             <li><a href="../#search">Search all plans</a></li>
             <li class="sep" role="presentation"></li>
             <li><a href="../#say">How to take part</a></li>
-            <li><a href="../#comments">All comments</a></li>
+            <li class="fac-only" hidden><a href="../#comments">All comments</a></li>
             <li><a href="../facilitator.html">Facilitator sign-in</a></li>
           </ul></li>
-          <li><a href="#cards">Cards</a></li><li><a href="#results">Results</a></li><li><a href="#about">About</a></li>
+          <li><a href="#cards">Cards</a></li><li class="fac-only" hidden><a href="#results">Results</a></li><li><a href="#about">About</a></li>
         </ul>
       </nav>
       <button type="button" class="theme-toggle" data-theme-toggle aria-label="Dark mode">Dark</button>
@@ -217,7 +218,7 @@ const QUESTIONS = {
 const GROUPS = ["Government ministry or agency", "Utility or service provider", "NGO / civil society", "Resident or community member", "Private sector / business", "HDC staff", "Academic / research", "Other"];
 let C, cards = [], byId = {}, db = null, user = null, downloads = null, myId = null, canEdit = false;
 let mine = {}, all = [], live = null, writing = Promise.resolve();
-const S = {view: "cards", plan: "EMP", idx: {}, follow: true, lead: false, rplan: "", rgroup: "", rsort: "concern", open: {}};
+const S = {view: "cards", plan: "EMP", idx: {}, follow: false, lead: false, rplan: "", rgroup: "", rsort: "concern", open: {}};
 const store = {get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch {} }};
 function toast(m){ const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2400); }
 const planCards = k => cards.filter(c => c.plan === k);
@@ -252,7 +253,7 @@ function welcome(){
   return `<div class="panel welcome">
     
     <h2>Tell us whether the plans respond to what was raised</h2>
-    <p class="hint">Each card shows what a plan heard or found and what it proposes in response, quoted directly from the draft. For each card, answer one question and add a comment if you want. Pick a plan at the top to start at that station. Your answers are saved as you go and you can change them at any time.</p>
+    <p class="hint">Each card shows what a plan heard or found and what it proposes in response, quoted directly from the draft. For each card, answer one question and add a comment if you want. Go at your own pace: start with any plan at the top, answer the cards in any order, skip any you don't want to answer, and come back later from the same device to carry on. Your answers are saved as you go and you can change them at any time.</p>
     <div><label class="lbl">Which group are you here with?</label><p class="hint" style="margin:2px 0 8px">Results show your group, not your name.</p>
       <div class="groups">${GROUPS.map(g => `<button class="grp" data-group="${esc(g)}" aria-pressed="${mine.group === g}">${esc(g)}</button>`).join("")}</div></div>
   </div>`;
@@ -262,8 +263,13 @@ function welcome(){
 function liveBar(){
   if (!db) return `<div class="live">${window.claude && !window.claude.__web ? "Open this page signed in to claude.ai to save answers. You can still read the cards." : "Saving answers isn't switched on for this web version yet. You can read every card."}</div>`;
   const lv = live && live.card && byId[live.card];
-  return `<div class="live"><span class="dot ${lv ? "on" : ""}"></span>${lv ? `Facilitator is on: <b>${esc(SHORT[lv.plan])} · ${esc(lv.title)}</b>` : "No facilitator is leading right now"}
-    <label class="switch"><input type="checkbox" id="follow" ${S.follow ? "checked" : ""}> Follow the facilitator</label>
+  const done = cards.filter(c => ans(c.id)?.r).length, next = nextUnanswered();
+  const onLive = lv && cur() === lv;
+  return `<div class="live">
+    <span><b>${done}</b> of ${cards.length} cards answered</span>
+    ${next && next !== cur() ? `<button class="more" id="nextopen">Next unanswered card</button>` : done === cards.length ? `<span>All done, thank you.</span>` : ""}
+    ${lv && !S.lead ? `<span class="facil"><span class="dot on"></span>Facilitator is on <b>${esc(SHORT[lv.plan])} · ${esc(lv.title)}</b>${onLive ? "" : ` <button class="more" id="golive">Go to their card</button>`}
+      <label class="switch"><input type="checkbox" id="follow" ${S.follow ? "checked" : ""}> Follow automatically</label></span>` : ""}
     ${canEdit ? `<label class="switch"><input type="checkbox" id="lead" ${S.lead ? "checked" : ""}> Lead the room from this screen</label>` : ""}
     <span style="margin-left:auto">Group: <b>${esc(mine.group || "–")}</b> <button class="more" id="chgroup">change</button></span></div>`;
 }
@@ -323,9 +329,7 @@ function wireCard(){
   $("#conf").addEventListener("change", e => { $("#confbox").hidden = !e.target.checked; });
   $("#txt").addEventListener("input", () => { $("#savedmsg").textContent = "Not saved yet"; $("#savedmsg").className = "saved"; });
   $("#save").addEventListener("click", async () => { await saveAnswer(c.id); go(1); });
-  $("#follow")?.addEventListener("change", e => { S.follow = e.target.checked; store.set("follow", S.follow ? "1" : "0"); if (S.follow) applyLive(); });
-  $("#lead")?.addEventListener("change", e => { S.lead = e.target.checked; if (S.lead) pushLive(); else clearLive(); render(); });
-  $("#chgroup")?.addEventListener("click", () => { mine.group = ""; render(); });
+  wireBar();
 }
 function readForm(id){
   const a = Object.assign({}, ans(id) || {});
@@ -360,6 +364,27 @@ function go(step){
   render(); window.scrollTo(0, 0);
 }
 
+/* ---------- self-paced navigation ---------- */
+function nextUnanswered(){
+  const seq = ORDER.flatMap(planCards), at = Math.max(0, seq.indexOf(cur()));
+  for (let k = 1; k <= seq.length; k++){ const c = seq[(at + k) % seq.length]; if (!ans(c.id)?.r) return c; }
+  return null;
+}
+async function openCard(c){
+  if (!c) return;
+  if (db && $("#txt")) await saveAnswerQuiet();
+  S.plan = c.plan; S.idx[c.plan] = planCards(c.plan).indexOf(c);
+  if (S.lead) pushLive();
+  render(); window.scrollTo(0, 0);
+}
+function wireBar(){
+  $("#follow")?.addEventListener("change", e => { S.follow = e.target.checked; store.set("follow", S.follow ? "1" : "0"); if (S.follow) applyLive(); });
+  $("#lead")?.addEventListener("change", e => { S.lead = e.target.checked; if (S.lead) pushLive(); else clearLive(); render(); });
+  $("#chgroup")?.addEventListener("click", () => { mine.group = ""; render(); });
+  $("#nextopen")?.addEventListener("click", () => openCard(nextUnanswered()));
+  $("#golive")?.addEventListener("click", () => openCard(live?.card && byId[live.card]));
+}
+
 /* ---------- live facilitation ---------- */
 async function pushLive(){ const c = cur(); if (!db || !canEdit || !c) return; try { await db.doc("live/state").set({card: c.id, by: myId, at: new Date().toISOString()}); } catch { toast("Couldn't update the room"); } }
 async function clearLive(){ try { await db.doc("live/state").set({card: "", by: myId, at: new Date().toISOString()}); } catch {} }
@@ -388,6 +413,7 @@ function tally(cardId){
   return t;
 }
 function results(){
+  if (!canEdit) return `<div class="panel" style="display:flex;flex-direction:column;gap:10px;max-width:640px"><h2 style="font-size:1.3rem">Results are for facilitators</h2><p class="hint">The combined answers and comments are shown only to facilitators. If you are running the workshop, sign in on the <a href="../facilitator.html">facilitator page</a> on this device, then come back here.</p></div>`;
   const people = all.filter(d => !S.rgroup || d.group === S.rgroup);
   const answers = people.reduce((a, d) => a + Object.keys(d).filter(k => k.startsWith("a_")).length, 0);
   let list = cards.filter(c => !S.rplan || c.plan === S.rplan).map(c => ({c, t: tally(c.id)}));
@@ -410,6 +436,7 @@ function results(){
     </div>`).join("")}</div></div>`;
 }
 function wireResults(){
+  if (!canEdit) return;   // results are gated for participants
   ["rplan", "rgroup", "rsort"].forEach(id => $("#" + id).addEventListener("change", e => { S[id] = e.target.value; render(); }));
   document.querySelectorAll("[data-ropen]").forEach(d => d.addEventListener("toggle", () => S.open["r:" + d.dataset.ropen] = d.open));
   $("#csv")?.addEventListener("click", async () => {
@@ -429,7 +456,7 @@ function about(){
     <h2 style="font-size:1.4rem">About these cards</h2>
     <p>There is one card for each theme, consultation category or focus area in the five masterplans, plus the vision of each plan and of the Urban Development Framework. ${cards.length} cards in all.</p>
     <p>Issue and response text on every card is quoted from the validation drafts, including their spelling and numbering. A card only pairs issues with responses where the document itself places them together: Environment issues with the actions Appendix G names, Transport issues with the actions Annex 01 names, and Social and Landscape issues with the objectives in the same theme chapter. ${v.checked ? `All plan text was checked word for word against the source documents (${v.checked.toLocaleString("en-GB")} text segments, ${v.failed} not found).` : ""}</p>
-    <p>Answers are stored with your group, not your name, and everyone with access to this page can see the combined results. Facilitators with edit access can lead the room: participants who leave “Follow the facilitator” on move to the same card.${window.claude && window.claude.__web ? ' On this web version, facilitators sign in at <a href="../facilitator.html">the facilitator page</a>.' : ""}</p>
+    <p>Answers are stored with your group, not your name. The combined results are shown only to the workshop facilitators. You can fill the cards in at your own pace, in any order. If a facilitator leads the room, you'll see which card they are on and can jump to it, or turn on “Follow automatically” to move with them.${window.claude && window.claude.__web ? ' On this web version, facilitators sign in at <a href="../facilitator.html">the facilitator page</a>.' : ""}</p>
     <h3 style="font-size:1rem">Source documents</h3>
     <ul>${ORDER.map(k => `<li>${esc(C.plans[k].name)}</li>`).join("")}</ul>
   </div>`;
@@ -457,25 +484,24 @@ async function initCaps(){
   try {
     [db, user, downloads] = await Promise.all([claude.use("db"), claude.use("user"), claude.use("downloads")]);
     if (user){ myId = await user.id(); canEdit = await user.canEdit(); }
+    document.querySelectorAll(".fac-only").forEach(el => el.hidden = !canEdit);   // facilitator-only menu entries
     if (!myId) db = null;
     if (db){
       const t = setTimeout(() => toast("Answers are taking a while to load…"), 10000);
       try { const s = await db.doc("responses/" + myId).get(); clearTimeout(t); if (s.exists) mine = JSON.parse(JSON.stringify(s.data())); } catch { clearTimeout(t); }
       if (!mine.group){ const g = store.get("group"); if (g) mine.group = g; }
       db.collection("responses").onSnapshot(snap => { all = snap.docs.filter(x => x.exists).map(x => x.data()); if (S.view === "results"){ const y = scrollY; render(); scrollTo(0, y); } }, () => {});
-      db.doc("live/state").onSnapshot(s => { live = s.exists ? s.data() : null; if (S.view === "cards" && !$("#txt")?.matches(":focus")) { applyLive(); const lb = document.querySelector(".live"); if (lb && !S.lead) lb.outerHTML = liveBar(), rewireLive(); } }, () => {});
+      db.doc("live/state").onSnapshot(s => { live = s.exists ? s.data() : null; if (S.view === "cards" && !$("#txt")?.matches(":focus")) { applyLive(); const lb = document.querySelector(".live"); if (lb && !S.lead) { lb.outerHTML = liveBar(); wireBar(); } } }, () => {});
     }
   } catch {}
   render();
 }
 function rewireLive(){
-  $("#follow")?.addEventListener("change", e => { S.follow = e.target.checked; store.set("follow", S.follow ? "1" : "0"); if (S.follow) applyLive(); });
-  $("#lead")?.addEventListener("change", e => { S.lead = e.target.checked; if (S.lead) pushLive(); else clearLive(); render(); });
-  $("#chgroup")?.addEventListener("click", () => { mine.group = ""; render(); });
+  wireBar();
 }
 
 /* ---------- boot ---------- */
-S.follow = store.get("follow") !== "0";
+S.follow = store.get("follow") === "1";   // off unless the participant turned it on
 fetch("cards.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => {
   C = j; cards = C.cards; cards.forEach(c => byId[c.id] = c);
   // Titles written in capitals (Landscape themes) are shown in sentence case: "Theme 1 – OPEN GREEN SPACES" -> "Theme 1 – Open green spaces".

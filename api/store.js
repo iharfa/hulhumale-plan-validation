@@ -249,9 +249,16 @@ module.exports = async (req, res) => {
   try {
     await ensureSchema();
     if (req.method === "GET") {
-      if (id != null) return res.json({ id, data: await db.get(col, id) });
+      // Results and feedback are for facilitators: card answers and comments are only listed in full
+      // with the facilitator key. Everyone else sees only their own records (their saved answers and
+      // the comments they wrote). The live card stays public so the room can follow it.
+      const own = (rowId, data) => col === "responses" ? rowId === me : col === "comments" ? !!me && data?.author === me : true;
+      if (id != null) {
+        const data = await db.get(col, id);
+        return res.json({ id, data: fac || data == null || own(id, data) ? data : null });
+      }
       const rows = await db.list(col);
-      return res.json({ docs: rows.map(r => ({ id: r.id, data: r.data })) });
+      return res.json({ docs: rows.filter(r => fac || own(r.id, r.data)).map(r => ({ id: r.id, data: r.data })) });
     }
     if (req.method === "POST") {
       if (!rule.add) return deny(res, 405, "not_allowed");

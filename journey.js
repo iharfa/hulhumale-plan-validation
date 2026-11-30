@@ -90,7 +90,8 @@ const SECTIONS = {
 const PARENT = {browse: "overview", search: "overview", comments: "say", engagement: "told"};
 function subnavHTML(view){
   let items = SECTIONS[view]; if (typeof items === "string") items = SECTIONS[items];
-  if (!items) return "";
+  if (items) items = items.filter(([k]) => k !== "comments" || canEdit);   // the full comment list is facilitator-only
+  if (!items || items.length < 2) return "";
   return `<nav class="subnav" aria-label="In this section">${items.map(([k, l]) => `<a href="#${k}" aria-current="${k === view ? "page" : "false"}">${esc(l)}</a>`).join("")}</nav>`;
 }
 const _baseRender = render;
@@ -322,7 +323,7 @@ function vSay(){
   <div class="steps">
     <div class="step"><h3>Rate the plans, card by card</h3><p>One card for each theme or issue category in the plans. Answer one question per card on your phone: Yes, Partly, No or Not sure.</p><a class="btn" href="cards/">Open the validation cards</a></div>
     <div class="step"><h3>Comment on a plan objective or action</h3><p>Browse any plan and comment on an objective, strategy or action directly.</p><a class="btn ghost" href="#browse">Browse a plan</a></div>
-    <div class="step"><h3>See what others said</h3><p>All comments in one list, with the issue or plan item each one is about.</p><a class="btn ghost" href="#comments">All comments</a></div>
+    ${canEdit ? `<div class="step"><h3>See what others said</h3><p>All comments in one list, with the issue or plan item each one is about.</p><a class="btn ghost" href="#comments">All comments</a></div>` : ""}
   </div>`;
 }
 

@@ -90,6 +90,30 @@ const GOOD = process.env.FACILITATOR_KEY;
   r = await call({ method: "POST", col: "comments", token: X, body: { ...c, text: "y".repeat(400) } });
   assert.strictEqual(r.code, 507, "a write past the byte budget is refused");
 
+  // ---- results and feedback are facilitator-only ----
+  caps.responses.docs = 2000; caps.comments.bytes = 3000000;
+  const P1 = tok("readerone"), P2 = tok("readertwo");
+  await call({ method: "PUT", col: "responses", id: idOf(P1), token: P1, body: { group: "Other" } });
+  await call({ method: "PUT", col: "responses", id: idOf(P2), token: P2, body: { group: "HDC staff" } });
+  await call({ method: "POST", col: "comments", token: P1, body: { ...c, text: "mine, from reader one" } });
+  await call({ method: "POST", col: "comments", token: P2, body: { ...c, text: "from reader two" } });
+  r = await call({ col: "responses", token: P1 });
+  assert.deepStrictEqual(r.body.docs.map(d => d.id), [idOf(P1)], "a participant lists only their own answers");
+  r = await call({ col: "responses", id: idOf(P2), token: P1 });
+  assert.strictEqual(r.body.data, null, "another participant's answers read as empty");
+  r = await call({ col: "responses", id: idOf(P1), token: P1 });
+  assert.strictEqual(r.body.data.group, "Other", "a participant can read their own answers");
+  r = await call({ col: "comments", token: P1 });
+  assert.ok(r.body.docs.length >= 1 && r.body.docs.every(d => d.data.author === idOf(P1)), "a participant lists only their own comments");
+  r = await call({ col: "comments" });
+  assert.strictEqual(r.body.docs.length, 0, "an anonymous visitor lists no comments");
+  r = await call({ col: "responses", ip: "10.0.0.9", token: F, fkey: GOOD });
+  assert.ok(r.body.docs.length >= 2, "the facilitator lists every answer");
+  r = await call({ col: "comments", ip: "10.0.0.9", token: F, fkey: GOOD });
+  assert.ok(r.body.docs.some(d => d.data.author === idOf(P2)) && r.body.docs.some(d => d.data.author === idOf(P1)), "the facilitator lists every comment");
+  r = await call({ col: "live", id: "state", token: P1 });
+  assert.ok(r.body.data && "card" in r.body.data, "the live card stays public");
+
   // ---- CSV formula guard (the exact helper from both pages) ----
   for (const page of ["index.html", "cards/index.html"]) {
     const line = fs.readFileSync(path.join(root, page), "utf8").match(/const q = v => \{.*?\};/)[0];
@@ -98,5 +122,5 @@ const GOOD = process.env.FACILITATOR_KEY;
     for (const lead of ["+", "-", "@"]) assert.ok(q(lead + "1").startsWith("\"'"), page + ": " + lead + " is neutralised");
     assert.strictEqual(q("plain text"), "\"plain text\"", page + ": ordinary text unchanged");
   }
-  console.log("ok: lockout keeps remembered facilitator devices, caps refuse new rows and oversized writes, CSV formulas neutralised");
+  console.log("ok: lockout keeps remembered facilitator devices, caps refuse new rows and oversized writes, answers and comments are facilitator-only, CSV formulas neutralised");
 })().catch(e => { console.error(e); process.exit(1); });

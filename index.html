@@ -302,10 +302,10 @@ mark{background:var(--accent-soft);color:inherit;padding:0 1px;border-radius:2px
         <li class="dd"><button type="button" aria-expanded="false" aria-controls="dd-say">Have your say<svg class="chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <ul class="dd-panel" id="dd-say" hidden>
             <li><a href="#say" data-view="say">How to take part</a></li>
-            <li><a href="#comments" data-view="comments">All comments</a></li>
+            <li class="fac-only" hidden><a href="#comments" data-view="comments">All comments</a></li>
             <li class="sep" role="presentation"></li>
             <li><a href="cards/">Validation cards</a></li>
-            <li><a href="cards/#results">Live card results</a></li>
+            <li class="fac-only" hidden><a href="cards/#results">Live card results</a></li>
             <li><a href="facilitator.html">Facilitator sign-in</a></li>
           </ul></li>
       </ul>
@@ -718,6 +718,7 @@ function runSearch(){
 
 /* ---------- comments view ---------- */
 function vComments(){
+  if (!canEdit) return `<div class="panel" style="display:flex;flex-direction:column;gap:10px;max-width:640px"><h2 style="font-size:1.3rem">Results are for facilitators</h2><p class="muted">The combined answers and comments are shown only to facilitators. If you are running the workshop, sign in on the <a href="facilitator.html">facilitator page</a> on this device, then come back here.</p></div>`;
   const f = S.cFilter;
   const list = comments.filter(c => (!f.plan || c.plan === f.plan) && (!f.kind || c.kind === f.kind) && (!f.status || (c.status || "open") === f.status)).sort((a, b) => a.createdAt < b.createdAt ? 1 : -1);
   const counts = Object.keys(KINDS).map(k => `<span class="kind ${k}">${KINDS[k]} · ${comments.filter(c => c.kind === k).length}</span>`).join(" ");
@@ -736,6 +737,7 @@ function vComments(){
     </tbody></table></div>` : `<div class="panel empty">No comments yet${f.plan || f.kind || f.status ? " for this filter" : ""}. Open any issue or action in <a href="#browse">Browse</a> and use the comment box under its details.</div>`}`;
 }
 after.comments = () => {
+  if (!canEdit) return;   // the full comment list is gated for participants
   ["fplan", "fkind", "fstatus"].forEach(id => $("#" + id).addEventListener("change", e => { S.cFilter[{fplan:"plan", fkind:"kind", fstatus:"status"}[id]] = e.target.value; render(); }));
   $("#csv")?.addEventListener("click", exportCSV);
 };
@@ -799,6 +801,7 @@ async function initCaps(){
     const [d, u, dl] = await Promise.all([claude.use("db"), claude.use("user"), claude.use("downloads")]);
     db = d; user = u; downloads = dl;
     if (user){ myId = await user.id(); canEdit = await user.canEdit(); }
+    document.querySelectorAll(".fac-only").forEach(el => el.hidden = !canEdit);   // facilitator-only menu entries
     if (db){
       const timer = setTimeout(() => toast("Comments are taking a while to load…"), 10000);
       db.collection("comments").onSnapshot(async snap => {
