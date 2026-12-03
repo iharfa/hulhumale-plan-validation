@@ -359,9 +359,11 @@ def do_tmp():
 
     # Chapter 6: themes > strategic directions (with their focus area) > numbered actions
     i6 = idx('# Chapter 6: Strategic Actions'); iA1 = idx('# Annex 01', starts=True)
+    try: i6a = idx('# Chapter 6A', i6, starts=True)
+    except KeyError: i6a = iA1
     themes = []; th = None; sds = {}; acts = {}; ch6_issues = {}
     intable = False
-    for l in L[i6 + 1:iA1]:
+    for l in L[i6 + 1:i6a]:
         m = re.match(r'^## Theme (\d): (.+)$', l)
         if m:
             n = int(m.group(1)); th = node(f'TMP:t{n}', 'theme', f'Theme {n}', m.group(2), '', loc=f'Chapter 6 > Theme {n}')
@@ -387,6 +389,27 @@ def do_tmp():
         for code in re.findall(r'I-\d\d', addressed):
             ch6_issues.setdefault(code, set()).add(no)
 
+    # Chapter 6A: the time frame of each action (short, medium or long term)
+    if i6a < iA1:
+        intable = False; header = None
+        for l in L[i6a + 1:iA1]:
+            if l.startswith('[TABLE'): intable = True; header = None; continue
+            if l == '[/TABLE]': intable = False; continue
+            if not intable: continue
+            c = cells(l)
+            if c[0] == 'Time frame':
+                header = 'bands'; continue
+            if header == 'bands': continue   # the time-band definitions table
+            if c[0] == 'Focus Area': continue
+            if len(c) < 5 or not re.match(r'^\d+\.\d+[a-z]$', c[2]):
+                note('TMP', 'Unparsed Chapter 6A table row', l[:120]); continue
+            a = acts.get(f'TMP:{c[2]}')
+            if not a: note('TMP', f'Chapter 6A gives a time frame for {c[2]}, which is not in Chapter 6.'); continue
+            if norm(a['text']) != norm(c[3]): note('TMP', f'Action {c[2]} is worded differently in Chapter 6 and Chapter 6A. The tool follows Chapter 6.')
+            if c[4]: a['fields']['Time frame'] = c[4]
+        for a in acts.values():
+            if 'Time frame' not in a['fields']: note('TMP', f'Action {a["code"]} has no time frame in Chapter 6A.')
+
     # Chapter 5: theme introductions and the description of each strategic direction
     i5 = idx('# Chapter 5: Strategic Themes')
     ch5_intro = L[i5 + 1]
@@ -403,18 +426,25 @@ def do_tmp():
                 if L[j]: cth['text'] = (cth['text'] + NL + L[j]).strip()
                 j += 1
             continue
-        mf = re.match(r'^### (Focus \d+ – .+)$', L[k])
-        if mf: cfo = mf.group(1); continue
-        if cth is None or cfo is None or not L[k].startswith('- '): continue
-        name = strip_bullet(L[k])
+        mf = re.match(r'^### (Focus \d+) [–-] (.+)$', L[k])   # some headings use a hyphen instead of an en dash
+        if mf: cfo = f'{mf.group(1)} – {mf.group(2)}'; continue
+        if cth is None or cfo is None or not L[k]: continue
+        name = strip_bullet(L[k]) if L[k].startswith('- ') else L[k]
         match = [o for o in cth['children'] if loose(o['title']) == loose(name) and o['code'] == cfo.split(' – ')[0]]
         if not match: continue
         desc = []
         for l in L[k + 1:i6]:
             if not l: continue
-            if l.startswith('- ') or l.startswith('#') or l.startswith('Issues addressed:'): break
+            if l.startswith('- ') or l.startswith('#') or l.startswith('Issues addressed:') or l.startswith('[TABLE'): break
             desc.append(l)
         if desc and not match[0]['text']: match[0]['text'] = NL.join(desc)
+        for j in range(k + 1, min(k + 12, i6)):
+            if L[j] == 'Lead Agency | Supporting Partners':
+                c = cells(L[j + 1])
+                match[0]['fields']['Lead agency'] = c[0]
+                if len(c) > 1: match[0]['fields']['Supporting partners'] = c[1]
+                break
+            if j > k + 1 and (L[j].startswith('- ') or L[j].startswith('#')): break
 
     # Chapter 3A: the 33 issues, grouped by category
     i3 = idx('# Chapter 3A: Key Issues and Findings'); i4 = idx('# Chapter 4', i3, starts=True)
@@ -474,7 +504,8 @@ def do_tmp():
         vision.append({'label': 'Goal ' + c[0], 'text': c[1], 'loc': 'Chapter 2A > Goals'})
 
     ex = L[idx('# Chapter 1: Executive Summary') + 1: idx('# Chapter 2: Introduction to the Transport Master Plan')]
-    note('TMP', 'Chapter 1 Executive Summary contains placeholder notes only.', ' / '.join(ex))
+    if any(l.startswith('High-level overview') for l in ex):
+        note('TMP', 'Chapter 1 Executive Summary contains placeholder notes only.', ' / '.join(ex))
     intro = [l for l in L[idx('# Chapter 2: Introduction to the Transport Master Plan') + 1: i2a] if l]
     consult = [l for l in L[idx('### 3.2.2 Stakeholder Consultation Sessions') + 1: idx('## 3.3 Development of Themes')] if l.startswith('Stakeholder consultation sessions were held')]
     plans.append({
